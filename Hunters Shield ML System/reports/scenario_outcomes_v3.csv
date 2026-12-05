@@ -1,0 +1,13 @@
+attempt_scenario,attempts,successful_fraud,failed_attempts,success_rate_percent
+account_takeover,361,215,146,59.56
+collect_request_scam,328,174,154,53.05
+electricity_bill_scam,372,172,200,46.24
+fake_customer_care,402,235,167,58.46
+impersonation_scam,360,202,158,56.11
+investment_scam,315,130,185,41.27
+job_scam,335,135,200,40.3
+kyc_update_scam,336,214,122,63.69
+parcel_customs_scam,348,167,181,47.99
+qr_code_scam,356,193,163,54.21
+remote_access_scam,347,225,122,64.84
+task_scam,360,152,208,42.22

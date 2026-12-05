@@ -1,0 +1,54 @@
+{
+  "scam_exposure": {
+    "threshold": 0.9000000000000001,
+    "accuracy": 0.9725333333333334,
+    "precision": 0.8811188811188811,
+    "recall": 0.7850467289719626,
+    "f1": 0.8303130148270181,
+    "roc_auc": 0.9748966348053845,
+    "pr_auc": 0.8989320125407625,
+    "confusion_matrix": [
+      [
+        6790,
+        68
+      ],
+      [
+        138,
+        504
+      ]
+    ],
+    "selected_model": "logistic_regression",
+    "target": "scam_attempt",
+    "train_rows": 35000,
+    "validation_rows": 7500,
+    "test_rows": 7500,
+    "positive_rate_all_percent": 8.44,
+    "warning": "Synthetic data only; metrics do not establish real-world performance."
+  },
+  "transaction_fraud": {
+    "threshold": 0.8200000000000002,
+    "accuracy": 0.9601333333333333,
+    "precision": 0.5125725338491296,
+    "recall": 0.8493589743589743,
+    "f1": 0.6393244873341375,
+    "roc_auc": 0.977346949331507,
+    "pr_auc": 0.674700099709154,
+    "confusion_matrix": [
+      [
+        6936,
+        252
+      ],
+      [
+        47,
+        265
+      ]
+    ],
+    "selected_model": "logistic_regression",
+    "target": "is_fraud",
+    "train_rows": 35000,
+    "validation_rows": 7500,
+    "test_rows": 7500,
+    "positive_rate_all_percent": 4.428,
+    "warning": "Synthetic data only; metrics do not establish real-world performance."
+  }
+}

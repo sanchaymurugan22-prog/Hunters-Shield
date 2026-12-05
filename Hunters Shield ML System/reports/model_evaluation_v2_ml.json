@@ -1,0 +1,111 @@
+{
+  "model": "random_forest",
+  "threshold": 0.5799999999999998,
+  "accuracy": 0.9450666666666667,
+  "precision": 0.45604395604395603,
+  "recall": 0.6840659340659341,
+  "f1": 0.5472527472527473,
+  "roc_auc": 0.9303057858621201,
+  "pr_auc": 0.47270299255986936,
+  "confusion_matrix": [
+    [
+      6839,
+      297
+    ],
+    [
+      115,
+      249
+    ]
+  ],
+  "classification_report": {
+    "Genuine": {
+      "precision": 0.9834627552487777,
+      "recall": 0.9583800448430493,
+      "f1-score": 0.9707594038325054,
+      "support": 7136.0
+    },
+    "Fraud": {
+      "precision": 0.45604395604395603,
+      "recall": 0.6840659340659341,
+      "f1-score": 0.5472527472527473,
+      "support": 364.0
+    },
+    "accuracy": 0.9450666666666667,
+    "macro avg": {
+      "precision": 0.7197533556463669,
+      "recall": 0.8212229894544917,
+      "f1-score": 0.7590060755426263,
+      "support": 7500.0
+    },
+    "weighted avg": {
+      "precision": 0.9578653628607037,
+      "recall": 0.9450666666666667,
+      "f1-score": 0.9502052140998344,
+      "support": 7500.0
+    }
+  },
+  "selected_model": "random_forest",
+  "validation_model_comparison": [
+    {
+      "model": "random_forest",
+      "accuracy": 0.9196,
+      "precision": 0.3504492939666239,
+      "recall": 0.7378378378378379,
+      "f1": 0.4751958224543081,
+      "roc_auc": 0.9145472120086426,
+      "pr_auc": 0.4007105425411155
+    },
+    {
+      "model": "logistic_regression",
+      "accuracy": 0.8758666666666667,
+      "precision": 0.2592274678111588,
+      "recall": 0.8162162162162162,
+      "f1": 0.393485342019544,
+      "roc_auc": 0.9186547136196506,
+      "pr_auc": 0.4373782927097558
+    },
+    {
+      "model": "hist_gradient_boosting",
+      "accuracy": 0.9522666666666667,
+      "precision": 0.5370370370370371,
+      "recall": 0.23513513513513515,
+      "f1": 0.32706766917293234,
+      "roc_auc": 0.9177984155263258,
+      "pr_auc": 0.42027600779114577
+    }
+  ],
+  "fraud_rate_percent": 5.008,
+  "split_sizes": {
+    "train": 35000,
+    "validation": 7500,
+    "test": 7500
+  },
+  "feature_count": 24,
+  "features": [
+    "amount_inr",
+    "transaction_hour",
+    "transaction_day_of_week",
+    "amount_ratio",
+    "device_changed",
+    "location_changed",
+    "unusual_hour",
+    "recipient_known",
+    "previous_transaction_count",
+    "minutes_since_previous",
+    "customer_history_count",
+    "customer_prior_avg_amount",
+    "customer_prior_max_amount",
+    "recipient_prior_tx_count",
+    "recipient_prior_unique_senders",
+    "recipient_prior_total_inflow",
+    "recipient_prior_unique_sender_ratio",
+    "user_reported_urgency",
+    "call_or_message_reported",
+    "identity_verified_independently",
+    "remote_access_requested",
+    "pin_or_otp_requested",
+    "qr_claims_receive_money",
+    "independent_contact_verification"
+  ],
+  "warning": "Synthetic data only. These metrics do not establish real-world fraud detection performance."
+}

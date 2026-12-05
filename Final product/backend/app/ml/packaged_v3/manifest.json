@@ -1,0 +1,49 @@
+{
+  "package_version": "v3",
+  "generated_at_utc": "2026-12-05T17:59:34.644788+00:00",
+  "synthetic_data_warning": "V3 artifacts were trained on synthetic data only; prototype use.",
+  "runtime_environment": {
+    "python": "3.14.10",
+    "scikit_learn": "1.8.0",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "joblib": "1.6.0"
+  },
+  "files": [
+    {
+      "artifact": "models/scam_exposure_v3.pkl",
+      "source_relative_path": "Hunters Shield ML System/models/scam_exposure_v3.pkl",
+      "version": "v3",
+      "size_bytes": 3441,
+      "sha256": "24f843543027e4bf9b837501d09481341dcbf7f8bedd4595a33d214f89bf2efe"
+    },
+    {
+      "artifact": "models/transaction_fraud_v3.pkl",
+      "source_relative_path": "Hunters Shield ML System/models/transaction_fraud_v3.pkl",
+      "version": "v3",
+      "size_bytes": 3441,
+      "sha256": "b0e01644c80565a8409b33eff56e0f53e40a2f255b138b321b5bdc2c54528a07"
+    },
+    {
+      "artifact": "models/model_features_v3.json",
+      "source_relative_path": "Hunters Shield ML System/models/model_features_v3.json",
+      "version": "v3",
+      "size_bytes": 700,
+      "sha256": "c14004e7fe2e5f0943a8c69867d54ff05908e7cc7d06f5332002aca6e49a4b35"
+    },
+    {
+      "artifact": "reports/model_evaluation_v3.json",
+      "source_relative_path": "Hunters Shield ML System/reports/model_evaluation_v3.json",
+      "version": "v3",
+      "size_bytes": 1380,
+      "sha256": "fe60a755dbeab157b9643c69f06abed5841fc706698201b8a4203a0c1d251b73"
+    },
+    {
+      "artifact": "reports/scenario_outcomes_v3.csv",
+      "source_relative_path": "Hunters Shield ML System/reports/scenario_outcomes_v3.csv",
+      "version": "v3",
+      "size_bytes": 509,
+      "sha256": "4334f0e84e086b5543ca9d529acb56d0e477e05e6c28b6c9f18c1ad0070d7d6b"
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+# Secrets & Environment Files (NEVER commit)
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+.streamlit/secrets.toml
+*firebase-adminsdk*.json
+*service-account*.json
+
+# Dependencies & Virtual Environments
+node_modules/
+**/node_modules/
+.venv/
+**/.venv/
+venv/
+**/venv/
+
+# Build Outputs & Caches
+dist/
+**/dist/
+.vite/
+**/.vite/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+**/.pytest_cache/
+.firebase/
+**/.firebase/
+playwright-report/
+test-results/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+*.log
+*.tsbuildinfo
+**/*.tsbuildinfo
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+
+# Exclude large synthetic datasets & legacy V1/V2 models from Hunters Shield ML System
+# Keep V3 runtime artifacts, src/, reports/, and packaged_v3/
+Hunters Shield ML System/data/*.csv
+!Hunters Shield ML System/data/sample_transactions_v3.csv
+Hunters Shield ML System/data/baseline/
+Hunters Shield ML System/data/processed/
+Hunters Shield ML System/data/plots/
+Hunters Shield ML System/models/baseline/
+Hunters Shield ML System/models/fraud_detection_model.pkl
+Hunters Shield ML System/models/fraud_detection_model_v2_ml.pkl
+Hunters Shield ML System/models/model_features.txt
+Hunters Shield ML System/models/model_features_v2_ml.txt

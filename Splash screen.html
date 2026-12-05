@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f4f7fb">
+<title>Hunter's Shield — Splash</title>
+<style>
+
+:root{
+ --navy:#10284b;--navy2:#183b68;--blue:#1769d2;--blue2:#eaf2ff;
+ --orange:#f28a32;--green:#159768;--ink:#17263c;--muted:#718096;
+ --line:#e5ebf2;--paper:#ffffff;--canvas:#f4f7fb;--shadow:0 24px 70px rgba(22,43,73,.10);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+button,input{font:inherit}
+.topbar{height:76px;padding:0 clamp(20px,5vw,76px);display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.92);border-bottom:1px solid rgba(220,229,239,.85);position:sticky;top:0;z-index:10;backdrop-filter:blur(16px)}
+.brand{display:flex;align-items:center;gap:12px;color:var(--navy);font-size:15px;font-weight:850;letter-spacing:1.3px}
+.brand-mark{width:36px;height:42px}
+.brand span em{font-style:normal;color:var(--orange)}
+.nav{display:flex;gap:7px;padding:5px;background:#f2f5f9;border:1px solid #e8edf3;border-radius:999px}
+.nav button{border:0;background:transparent;color:#718096;padding:10px 17px;border-radius:999px;font-size:12px;font-weight:750;cursor:pointer;transition:.2s}
+.nav button.active{background:#fff;color:var(--blue);box-shadow:0 3px 12px rgba(28,57,91,.09)}
+main{max-width:1280px;margin:34px auto;padding:0 24px 48px}
+.screen{display:none;min-height:740px;background:var(--paper);border:1px solid #e7edf4;border-radius:28px;overflow:hidden;box-shadow:var(--shadow)}
+.screen.active{display:flex}
+.kicker{font-size:11px;font-weight:850;text-transform:uppercase;letter-spacing:2px;color:var(--green)}
+h1,h2,h3,p{margin-top:0}
+.btn{border:0;border-radius:13px;padding:15px 23px;background:linear-gradient(105deg,#1769d2,#3287e8);color:#fff;font-size:14px;font-weight:800;letter-spacing:.1px;cursor:pointer;box-shadow:0 10px 22px rgba(23,105,210,.20);transition:transform .18s,box-shadow .18s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 14px 26px rgba(23,105,210,.25)}
+.btn-outline{border:1px solid #d8e3ef;background:#fff;color:var(--navy);box-shadow:none}
+.btn-outline:hover{box-shadow:0 8px 20px rgba(22,43,73,.07)}
+/* splash */
+.splash{position:relative;align-items:center;justify-content:center;text-align:center;background:
+ radial-gradient(ellipse at 14% 18%,rgba(42,129,225,.16),transparent 34%),
+ radial-gradient(ellipse at 86% 82%,rgba(21,151,104,.14),transparent 31%),
+ radial-gradient(ellipse at 78% 12%,rgba(242,138,50,.10),transparent 25%),
+ linear-gradient(135deg,#ffffff 0%,#f2f7ff 48%,#f2fbf7 100%)}
+.splash:before{content:"";position:absolute;width:540px;height:540px;border:1px solid rgba(23,105,210,.13);border-radius:50%;left:-270px;top:-275px;box-shadow:0 0 0 35px rgba(23,105,210,.025),0 0 0 75px rgba(23,105,210,.018)}
+.splash:after{content:"";position:absolute;width:430px;height:430px;border:1px solid rgba(242,138,50,.18);border-radius:50%;right:-225px;bottom:-235px;box-shadow:0 0 0 32px rgba(242,138,50,.025),0 0 0 68px rgba(21,151,104,.02)}
+.splash-inner{position:relative;z-index:1;width:min(670px,90%);padding:82px 20px}
+.logo-halo{width:142px;height:152px;margin:0 auto 28px;display:grid;place-items:center;position:relative}
+.logo-halo:before{content:"";position:absolute;inset:0;border-radius:42px;background:linear-gradient(145deg,#edf5ff,#fff7ed);transform:rotate(7deg);box-shadow:0 18px 42px rgba(23,61,106,.10)}
+.hero-logo{width:104px;height:118px;position:relative;filter:drop-shadow(0 12px 14px rgba(16,40,75,.15))}
+.splash h1{font-size:clamp(42px,6vw,68px);letter-spacing:-2.8px;line-height:1.02;color:var(--navy);margin:0 0 18px;font-weight:850}
+.splash h1 span{color:var(--blue)}
+.tagline{font-size:18px;line-height:1.7;color:#61738a;max-width:500px;margin:0 auto 32px}
+.splash-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.splash-foot{margin-top:60px;display:flex;align-items:center;justify-content:center;gap:10px;color:#8b98a9;font-size:11px;letter-spacing:.35px}
+.dot{width:5px;height:5px;background:var(--orange);border-radius:50%}
+/* language */
+.language{width:100%;padding:65px 7%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:
+ radial-gradient(ellipse at 0% 0%,rgba(23,105,210,.13),transparent 34%),
+ radial-gradient(ellipse at 100% 100%,rgba(21,151,104,.11),transparent 32%),
+ radial-gradient(ellipse at 100% 0%,rgba(242,138,50,.075),transparent 25%),
+ linear-gradient(145deg,#f5f9ff 0%,#ffffff 48%,#f5fbf8 100%)}
+.lang-heading{text-align:center;margin-bottom:34px}
+.lang-heading h2{font-size:38px;letter-spacing:-1.2px;color:var(--navy);margin:12px 0 10px}
+.lang-heading p{font-size:14px;color:var(--muted);line-height:1.65;margin:0}
+.lang-grid{width:min(850px,100%);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.lang-card{display:flex;align-items:center;gap:15px;min-height:76px;text-align:left;padding:13px 17px;border:1px solid #e5ebf2;border-radius:15px;background:rgba(255,255,255,.94);cursor:pointer;transition:.18s;box-shadow:0 7px 22px rgba(20,45,77,.045),inset 0 1px 0 rgba(255,255,255,.9)}
+.lang-card:hover{border-color:#a8c8ee;transform:translateY(-1px);box-shadow:0 8px 20px rgba(20,45,77,.06)}
+.lang-card.selected{border:1.5px solid var(--blue);background:linear-gradient(120deg,#f3f8ff,#ffffff);box-shadow:0 0 0 3px rgba(23,105,210,.08),0 10px 24px rgba(23,105,210,.07)}
+.lang-symbol{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:#f1f6fd;color:var(--navy2);font-size:18px;font-weight:750;flex:none}
+.lang-copy{flex:1;min-width:0}
+.lang-copy strong{display:block;font-size:14px;color:#21334c;margin-bottom:4px}
+.lang-copy small{font-size:11px;color:#8290a2}
+.check{width:19px;height:19px;border:1.5px solid #cbd5e1;border-radius:50%;flex:none;display:grid;place-items:center}
+.selected .check{border-color:var(--blue);background:var(--blue)}
+.selected .check:after{content:"";width:5px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg);margin-top:-2px}
+.lang-bottom{width:min(850px,100%);display:flex;align-items:center;justify-content:space-between;margin-top:26px}
+.selected-label{font-size:12px;color:#7b899b}.selected-label strong{color:var(--navy)}
+/* auth */
+.auth{width:100%;display:grid;grid-template-columns: .88fr 1.12fr;min-height:740px}
+.auth-visual{padding:58px 52px;background:
+ radial-gradient(ellipse at 8% 12%,rgba(73,151,245,.30),transparent 34%),
+ radial-gradient(ellipse at 92% 88%,rgba(30,190,139,.25),transparent 32%),
+ radial-gradient(ellipse at 90% 5%,rgba(242,138,50,.18),transparent 26%),
+ linear-gradient(150deg,#0c2142 0%,#164a83 58%,#0c705f 115%);color:white;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.auth-visual:before{content:"";position:absolute;width:520px;height:520px;border:1px solid rgba(255,255,255,.16);border-radius:50%;right:-310px;top:50px;box-shadow:0 0 0 48px rgba(255,255,255,.035),0 0 0 96px rgba(255,255,255,.025),0 0 0 145px rgba(255,255,255,.018)}
+.auth-visual:after{content:"";position:absolute;width:270px;height:270px;border-radius:50%;background:rgba(242,138,50,.12);filter:blur(55px);left:-100px;bottom:70px}
+.visual-brand{position:relative;z-index:1;display:flex;align-items:center;gap:12px;font-weight:850;letter-spacing:1.1px;font-size:13px}
+.visual-message{position:relative;z-index:1;max-width:390px}
+.visual-message .kicker{color:#a8e7cf}
+.visual-message h2{font-size:43px;line-height:1.12;letter-spacing:-1.7px;margin:15px 0 18px}
+.visual-message p{color:#d5e4f5;font-size:14px;line-height:1.8;max-width:350px;margin:0}
+.visual-bottom{position:relative;z-index:1;color:#c8d9eb;font-size:11px;display:flex;align-items:center;gap:9px}
+.visual-bottom span{width:7px;height:7px;background:#55d39a;border-radius:50%;box-shadow:0 0 0 4px rgba(85,211,154,.13)}
+.auth-main{display:flex;align-items:center;justify-content:center;padding:58px 8%;background:radial-gradient(ellipse at 100% 0%,rgba(23,105,210,.065),transparent 36%),radial-gradient(ellipse at 0% 100%,rgba(21,151,104,.055),transparent 34%),linear-gradient(135deg,#fff,#f9fbff)}
+.formbox{width:min(430px,100%)}
+.form-top{margin-bottom:25px}
+.form-top .kicker{color:var(--blue)}
+.formbox h2{font-size:32px;letter-spacing:-1.1px;color:var(--navy);margin:10px 0 8px}
+.form-intro{font-size:13px;line-height:1.6;color:var(--muted);margin:0}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:#f1f4f8;border-radius:12px;padding:4px;margin-bottom:25px}
+.tabs button{border:0;border-radius:9px;padding:11px;background:transparent;color:#78869a;font-size:12px;font-weight:800;cursor:pointer}
+.tabs button.active{background:#fff;color:var(--blue);box-shadow:0 2px 9px rgba(21,44,74,.08)}
+.field-group{margin-bottom:16px}
+.field-group label{display:block;color:#394a60;font-size:12px;font-weight:750;margin:0 0 8px}
+.input-wrap{position:relative}
+.field{width:100%;height:49px;border:1px solid #dfe6ee;border-radius:11px;padding:0 14px;color:var(--ink);font-size:13px;background:#fff;outline:none;transition:.15s}
+.field::placeholder{color:#a5afbd}
+.field:focus{border-color:#75a9e6;box-shadow:0 0 0 3px #edf5ff}
+.form-options{display:flex;align-items:center;justify-content:space-between;margin:4px 0 21px;font-size:11px;color:#718096}
+.form-options label{display:flex;align-items:center;gap:7px;cursor:pointer}
+.form-options input{accent-color:var(--blue)}
+.text-link{color:var(--blue);font-weight:750;cursor:pointer}
+.submit{width:100%;height:50px}
+.legal{font-size:10px;line-height:1.65;color:#97a2b1;text-align:center;margin:17px 0 0}
+.security-note{display:flex;justify-content:center;align-items:center;gap:7px;margin-top:22px;font-size:11px;color:#78879a}
+.security-note b{color:var(--green);font-size:14px}
+.hidden{display:none!important}
+.preview-note{margin-top:13px;text-align:center;font-size:10px;color:#a0aab7}
+@media(max-width:850px){.auth{grid-template-columns:1fr}.auth-visual{display:none}.auth-main{padding:55px 8%}.screen{min-height:700px}}
+@media(max-width:620px){.topbar{height:auto;min-height:70px;padding:12px 16px;gap:10px;flex-wrap:wrap}.brand{font-size:12px}.brand-mark{width:29px}.nav{width:100%;justify-content:center}.nav button{flex:1;padding:9px 5px;font-size:10px}main{margin:18px auto;padding:0 12px 30px}.screen{border-radius:20px;min-height:680px}.splash-inner{padding:68px 12px}.logo-halo{width:120px;height:130px}.hero-logo{width:90px}.splash h1{font-size:43px}.tagline{font-size:15px}.splash-foot{margin-top:42px}.language{padding:48px 18px}.lang-heading h2{font-size:30px}.lang-grid{gap:9px}.lang-card{min-height:69px;padding:10px;gap:9px}.lang-symbol{width:34px;height:34px;font-size:15px}.lang-copy strong{font-size:12px}.lang-copy small{font-size:10px}.lang-bottom{gap:10px}.lang-bottom .btn{padding:13px 16px}.auth-main{padding:44px 23px}.formbox h2{font-size:29px}}
+@media(max-width:380px){.lang-grid{grid-template-columns:1fr}.language{padding:35px 20px}.lang-card{min-height:62px}}
+
+body{min-height:100vh;background:radial-gradient(ellipse at 0 0,rgba(23,105,210,.08),transparent 30%),radial-gradient(ellipse at 100% 100%,rgba(21,151,104,.07),transparent 28%),#f4f7fb}
+main{max-width:1280px;margin:0 auto;padding:clamp(14px,3vw,34px) 20px 40px}
+.screen{display:flex!important;min-height:min(790px,calc(100vh - 100px));border-radius:26px}
+@media(max-width:700px){main{padding:0}.screen{min-height:100vh;border:0;border-radius:0;box-shadow:none}}
+</style>
+</head>
+<body>
+<main>
+<section class="screen splash active" id="splash">
+ <div class="splash-inner">
+  <div class="logo-halo">
+   <svg class="hero-logo" viewBox="0 0 120 136" role="img" aria-label="Hunter's Shield emblem"><defs><linearGradient id="shieldBlue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2e88ed"/><stop offset="1" stop-color="#10284b"/></linearGradient></defs><path d="M60 5 108 22v39c0 33-20 55-48 69C32 116 12 94 12 61V22Z" fill="url(#shieldBlue)"/><path d="M60 17 96 30v31c0 25-14 43-36 55Z" fill="#159768"/><path d="M60 17 24 30v31c0 25 14 43 36 55Z" fill="#f4f8ff"/><path d="m39 66 14 14 29-32" fill="none" stroke="#f28a32" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <div class="kicker">Your trusted digital safety companion</div>
+  <h1>Hunter's <span>Shield</span></h1>
+  <p class="tagline">A little more confidence with every digital payment. Stay alert, verify every request, and keep control in your hands.</p>
+  <div class="splash-actions"><button class="btn" onclick="location.href='02_Language.html'">Get started&nbsp; →</button></div>
+  <div class="splash-foot"><span class="dot"></span> PAUSE&nbsp; · &nbsp;VERIFY&nbsp; · &nbsp;PAY WITH CONFIDENCE</div>
+ </div>
+</section>
+</main>
+<script>
+function showScreen(id){ if(id==="language") location.href="02_Language.html"; }
+</script>
+</body>
+</html>

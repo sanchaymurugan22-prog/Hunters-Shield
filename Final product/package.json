@@ -1,0 +1,12 @@
+{
+  "name": "hunters-shield-workspace",
+  "private": true,
+  "description": "Convenience wrapper scripts delegating to Final product/frontend",
+  "scripts": {
+    "dev": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "preview": "npm --prefix frontend run preview",
+    "test": "npm --prefix frontend test",
+    "deploy:hosting": "npm --prefix frontend run build && npx firebase-tools deploy --only hosting"
+  }
+}

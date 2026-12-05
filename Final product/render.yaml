@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: hunters-shield-api
+    runtime: python
+    rootDir: Final product/backend
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.14.10
+      - key: APP_ENV
+        value: production
+      - key: ML_ARTIFACT_SOURCE
+        value: packaged
+      - key: ML_SYSTEM_PATH
+        value: ../../Hunters Shield ML System
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: FIREBASE_PROJECT_ID
+        sync: false
+      - key: FIREBASE_SERVICE_ACCOUNT_JSON
+        sync: false
+      - key: FIREBASE_AUTH_REQUIRED
+        value: "true"
+      - key: DEV_ALLOW_MOCK_AUTH
+        value: "false"

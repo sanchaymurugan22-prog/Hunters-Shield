@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f4f7fb">
+<title>Hunter's Shield — Payments Home</title>
+<style>
+:root{--navy:#10284b;--navy2:#183b68;--blue:#1769d2;--blue2:#eaf2ff;--orange:#f28a32;--green:#159768;--ink:#17263c;--muted:#718096;--line:#e5ebf2;--white:#fff;--bg:#f4f7fb;--shadow:0 12px 34px rgba(22,43,73,.07)}
+*{box-sizing:border-box}html,body{margin:0;max-width:100%;overflow-x:hidden}body{font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--ink);background:radial-gradient(ellipse at 0 0,rgba(23,105,210,.08),transparent 28%),radial-gradient(ellipse at 100% 100%,rgba(21,151,104,.07),transparent 26%),var(--bg);-webkit-font-smoothing:antialiased}button{font:inherit;cursor:pointer}
+.app{max-width:1500px;margin:auto;height:100vh;overflow:hidden;display:grid;grid-template-columns:245px minmax(0,1fr)}
+.sidebar{height:100vh;position:relative;top:0;overflow-y:auto;overscroll-behavior:contain;padding:25px 17px;background:linear-gradient(180deg,#10284b,#153d69 67%,#116d5d);color:white;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:10px;padding:0 9px 27px;font-size:13px;font-weight:900;letter-spacing:1px}.brand svg{width:34px;height:40px;flex:none}.brand em{font-style:normal;color:#ffad62}
+.user-card{display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;background:rgba(255,255,255,.09);margin-bottom:24px}.avatar{width:37px;height:37px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#ffc184,#f28a32);font-weight:850}.user-card strong{display:block;font-size:12px}.user-card small{display:block;font-size:10px;color:#c5d8eb;margin-top:3px}
+.nav-label{font-size:9px;letter-spacing:1.6px;text-transform:uppercase;color:#a9c0d8;padding:0 12px 9px;font-weight:800}.nav{display:grid;gap:5px}.nav button{width:100%;display:flex;align-items:center;gap:12px;border:0;border-radius:11px;padding:11px 12px;background:transparent;color:#d7e5f4;text-align:left;font-size:11px;font-weight:700}.nav button.active{background:rgba(255,255,255,.15);color:white;box-shadow:inset 3px 0 #ff9b49}.nav button:hover{background:rgba(255,255,255,.09)}.nav-icon{width:20px;text-align:center;font-size:16px}
+.sidebar-note{margin-top:auto;padding:14px 11px 4px;color:#c7d8e9;font-size:9px;line-height:1.65}.sidebar-note b{display:block;color:white;font-size:10px;margin-bottom:5px}
+.mobile-header{display:none}
+main{min-width:0;height:100vh;overflow-y:auto;overscroll-behavior:contain;padding:28px clamp(20px,4vw,52px) 44px;scrollbar-gutter:stable;background:radial-gradient(ellipse at 12% 4%,rgba(216,231,251,.62),transparent 34%),radial-gradient(ellipse at 92% 36%,rgba(222,244,237,.52),transparent 30%),linear-gradient(145deg,#fbfdff 0%,#f5f8fc 48%,#f8fbff 100%);position:relative}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:23px}.greeting .eyebrow{font-size:9px;color:var(--green);font-weight:900;letter-spacing:1.6px;text-transform:uppercase}.greeting h1{font-size:26px;letter-spacing:-.9px;color:var(--navy);margin:6px 0 4px}.greeting p{font-size:11px;color:var(--muted);margin:0}.top-actions{display:flex;gap:9px}.icon-btn{height:39px;width:39px;border-radius:12px;border:1px solid var(--line);background:white;color:#53667e;box-shadow:0 3px 10px rgba(22,43,73,.04);position:relative}.dot{position:absolute;right:8px;top:7px;width:6px;height:6px;border-radius:50%;background:var(--orange)}
+/* scan & pay hero */
+.scan-card{position:relative;overflow:hidden;border-radius:22px;padding:24px 27px;background:radial-gradient(circle at 88% 12%,rgba(255,255,255,.20),transparent 26%),linear-gradient(112deg,#10284b 0%,#1769b8 58%,#16866d 115%);color:white;box-shadow:0 16px 35px rgba(20,72,126,.17)}
+.scan-card:before{content:"";position:absolute;width:290px;height:290px;border:1px solid rgba(255,255,255,.16);border-radius:50%;right:70px;top:-205px;box-shadow:0 0 0 30px rgba(255,255,255,.035),0 0 0 64px rgba(255,255,255,.02)}
+.scan-layout{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:18px}.scan-copy{max-width:540px}.scan-kicker{font-size:9px;letter-spacing:1.7px;text-transform:uppercase;color:#bcebd9;font-weight:900}.scan-copy h2{font-size:25px;letter-spacing:-.7px;margin:8px 0}.scan-copy p{font-size:11px;color:#d9e9f7;line-height:1.65;margin:0;max-width:440px}.scan-button{border:0;border-radius:13px;background:white;color:var(--navy);padding:13px 18px;font-size:11px;font-weight:900;display:inline-flex;align-items:center;gap:10px;margin-top:17px;box-shadow:0 8px 20px rgba(0,0,0,.12)}.scan-button .qr{font-size:20px;color:var(--blue)}
+.qr-visual{width:112px;height:112px;flex:none;border-radius:22px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.23);display:grid;place-items:center;backdrop-filter:blur(8px);transform:rotate(2deg)}.qr-visual svg{width:70px;height:70px}
+/* quick payment actions */
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:25px 0 13px}.section-head h3{font-size:14px;color:var(--navy);margin:0;letter-spacing:-.2px}.section-head small{font-size:9px;color:#8b98a8}
+.payment-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.action{min-width:0;border:1px solid rgba(224,232,242,.95);border-radius:16px;background:linear-gradient(145deg,#fff,#fbfdff);padding:16px 10px 14px;display:flex;flex-direction:column;align-items:center;gap:9px;box-shadow:0 5px 16px rgba(22,43,73,.035);transition:.18s}
+.action:hover{transform:translateY(-2px);border-color:#b8d2ef;box-shadow:var(--shadow)}
+.action-icon{height:43px;width:43px;border-radius:14px;display:grid;place-items:center;font-size:20px;font-weight:800}
+.action strong{font-size:10px;color:#263951;text-align:center;line-height:1.35}
+.blue{background:#edf4ff;color:#1769d2}.green{background:#eaf7f0;color:#159768}.orange{background:#fff3e8;color:#d77a24}.violet{background:#f2efff;color:#7256c9}
+.balance-card{margin-top:14px;padding:15px 18px;border:1px solid #dce8f5;border-radius:15px;background:linear-gradient(100deg,#f4f8ff,#fff 62%,#f1faf6);display:flex;align-items:center;justify-content:space-between;gap:15px}.balance-left{display:flex;align-items:center;gap:12px}.balance-symbol{height:37px;width:37px;border-radius:12px;background:#e7f0ff;color:var(--blue);display:grid;place-items:center;font-size:18px}.balance-left strong{display:block;font-size:11px;color:var(--navy)}.balance-left small{display:block;font-size:9px;color:#8996a6;margin-top:3px}.balance-button{border:1px solid #cbdcf0;background:white;border-radius:10px;padding:9px 13px;color:var(--blue);font-size:10px;font-weight:850;white-space:nowrap}
+/* overview */
+.overview{display:grid;grid-template-columns:1.05fr .95fr;gap:15px}
+.overview-card,.chart-card{background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(250,252,255,.94));border:1px solid rgba(222,231,242,.92);border-radius:17px;padding:18px;box-shadow:0 9px 25px rgba(22,43,73,.055),inset 0 1px 0 rgba(255,255,255,.95);min-width:0}
+.overview-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.overview-title h3{font-size:13px;color:var(--navy);margin:0}.period{border:1px solid var(--line);border-radius:8px;padding:6px 8px;color:#748398;background:#fff;font-size:9px}
+.chart-wrap{display:flex;align-items:center;gap:22px;justify-content:center;min-height:158px}
+.donut{width:150px;height:150px;border-radius:50%;background:conic-gradient(#1769d2 0 62%,#159768 62% 79%,#f28a32 79% 88%,#e7edf5 88% 100%);display:grid;place-items:center;position:relative;flex:none}
+.donut:before{content:"";position:absolute;inset:15px;border-radius:50%;background:#fff}.donut-center{position:relative;text-align:center}.donut-center strong{display:block;font-size:24px;color:var(--navy);letter-spacing:-1px}.donut-center small{font-size:9px;color:#8a97a7}
+.legend{display:grid;gap:11px}.legend-row{display:flex;align-items:center;gap:8px;font-size:9px;color:#69798d;white-space:nowrap}.legend-row b{margin-left:auto;color:var(--navy);font-size:10px}.legend-dot{height:8px;width:8px;border-radius:3px;flex:none}
+.stats-list{display:grid;gap:10px}.stat-line{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #eef2f6}.stat-line:last-child{border:0}.stat-mark{height:32px;width:32px;border-radius:10px;display:grid;place-items:center;font-size:15px}.stat-text{flex:1}.stat-text strong{display:block;font-size:10px;color:#304158}.stat-text small{display:block;font-size:9px;color:#8b98a8;margin-top:3px}.stat-value{text-align:right}.stat-value strong{display:block;font-size:13px;color:var(--navy)}.stat-value small{font-size:8px;color:#8b98a8}
+/* bill services */
+.services{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+.service{border:1px solid rgba(224,232,242,.95);background:linear-gradient(145deg,#fff,#fbfdff);border-radius:14px;padding:14px 10px;display:flex;align-items:center;gap:10px;text-align:left;min-width:0;box-shadow:0 4px 13px rgba(22,43,73,.025);transition:.18s}
+.service:hover{border-color:#b8d2ef;transform:translateY(-1px)}
+.service-icon{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:17px;flex:none}
+.service strong{display:block;font-size:10px;color:#263951;line-height:1.35}.service small{display:block;font-size:8px;color:#8b98a8;margin-top:3px}
+.disclaimer{text-align:center;font-size:9px;line-height:1.6;color:#9aa5b3;margin:22px 10px 0}
+/* mobile navigation */
+.mobile-header,.mobile-nav{display:none}
+@media(max-width:950px){.app{grid-template-columns:210px minmax(0,1fr)}.payment-actions{gap:9px}.overview{grid-template-columns:1fr}.services{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){
+ .app{display:block;height:auto;min-height:100vh;overflow:visible;padding-bottom:78px}.sidebar{display:none}
+ .mobile-header{height:68px;padding:0 16px;display:flex;align-items:center;justify-content:center;background:linear-gradient(120deg,rgba(255,255,255,.98),rgba(244,248,255,.96));border-bottom:1px solid #e3eaf3;box-shadow:0 5px 18px rgba(25,55,91,.07);position:sticky;top:0;z-index:20;backdrop-filter:blur(15px)}
+ .mobile-header .brand{padding:0;color:var(--navy);font-size:13px;justify-content:center}.mobile-header .brand svg{width:31px;height:36px}.mobile-header .brand em{color:var(--orange)}
+ main{height:auto;overflow:visible;padding:20px 14px 30px;scrollbar-gutter:auto}.topbar{margin-bottom:17px}.greeting h1{font-size:22px}.greeting p{font-size:10px;line-height:1.5}.top-actions{display:none}
+ .scan-card{padding:20px 18px;border-radius:18px}.scan-copy h2{font-size:21px;line-height:1.2}.scan-copy p{font-size:10px}.qr-visual{width:75px;height:75px;border-radius:17px}.qr-visual svg{width:48px;height:48px}.scan-button{padding:11px 13px;font-size:10px}
+ .section-head{margin:22px 0 11px}.payment-actions{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.action{padding:12px 4px 11px;border-radius:13px;gap:7px}.action-icon{height:37px;width:37px;border-radius:12px;font-size:18px}.action strong{font-size:9px}
+ .balance-card{padding:12px 13px;margin-top:11px}.balance-left{gap:9px}.balance-left strong{font-size:10px}.balance-button{padding:9px 10px;font-size:9px}
+ .overview{grid-template-columns:1fr;gap:11px}.overview-card,.chart-card{padding:15px}.chart-wrap{gap:17px}.donut{width:132px;height:132px}.donut:before{inset:13px}.donut-center strong{font-size:21px}
+ .services{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.service{padding:11px 9px;gap:8px}.service-icon{width:32px;height:32px}.service strong{font-size:9px}
+ .mobile-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:30;padding:9px 5px calc(9px + env(safe-area-inset-bottom));background:linear-gradient(105deg,#10284b 0%,#153d69 60%,#116d5d 100%);border-top:1px solid rgba(255,255,255,.14);box-shadow:0 -8px 25px rgba(16,40,75,.20)}
+ .mobile-nav button{border:0;background:transparent;color:#c7d8e9;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 1px;font-size:8px;font-weight:800;min-width:0}
+ .mobile-nav button span:first-child{font-size:17px;line-height:1.2}.mobile-nav button.active{color:white}.mobile-nav button.active span:first-child{background:rgba(255,255,255,.16);border-radius:9px;padding:4px 12px}
+ .disclaimer{font-size:8px;margin-top:17px}
+}
+@media(max-width:360px){main{padding-left:10px;padding-right:10px}.payment-actions{gap:5px}.action strong{font-size:8px}.chart-wrap{gap:10px}.donut{width:116px;height:116px}.legend-row{font-size:8px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+ <div class="brand"><svg viewBox="0 0 80 90" aria-hidden="true"><path d="M40 4 70 15v25c0 21-12 36-30 46C22 76 10 61 10 40V15Z" fill="#fff"/><path d="M40 13 62 21v19c0 16-8 28-22 37Z" fill="#159768"/><path d="M40 13 18 21v19c0 16 8 28 22 37Z" fill="#eaf2ff"/><path d="m28 43 8 8 17-19" fill="none" stroke="#f28a32" stroke-width="6" stroke-linecap="round"/></svg><span>HUNTER'S <em>SHIELD</em></span></div>
+ <div class="user-card"><div class="avatar">U</div><div><strong>Welcome, User</strong><small>Your payment space</small></div></div>
+ <div class="nav-label">Menu</div><nav class="nav">
+  <button class="active"><span class="nav-icon">⌂</span>Home</button>
+  <button><span class="nav-icon">▦</span>Scan & Pay</button>
+  <button><span class="nav-icon">↗</span>Transfer Money</button>
+  <button><span class="nav-icon">◉</span>Overview</button>
+  <button><span class="nav-icon">▤</span>Bill Payments</button>
+  <button><span class="nav-icon">✦</span>Safety Assistant</button>
+  <button><span class="nav-icon">◷</span>Scam Awareness</button>
+  <button><span class="nav-icon">⚙</span>Settings</button>
+ </nav>
+ <div class="sidebar-note"><b>Stay safe while you pay</b>Never share your UPI PIN or OTP. Verify the recipient before approving a payment.</div>
+</aside>
+<header class="mobile-header">
+ <div class="brand"><svg viewBox="0 0 80 90" aria-hidden="true"><path d="M40 4 70 15v25c0 21-12 36-30 46C22 76 10 61 10 40V15Z" fill="#1769d2"/><path d="M40 13 62 21v19c0 16-8 28-22 37Z" fill="#159768"/><path d="M40 13 18 21v19c0 16 8 28 22 37Z" fill="#eaf2ff"/><path d="m28 43 8 8 17-19" fill="none" stroke="#f28a32" stroke-width="6" stroke-linecap="round"/></svg><span>HUNTER'S <em>SHIELD</em></span></div>
+</header>
+<main>
+ <header class="topbar">
+  <div class="greeting"><div class="eyebrow">Your everyday payments, with an extra layer of awareness</div><h1>Good evening, User ✦</h1><p>What would you like to do today?</p></div>
+  <div class="top-actions"><button class="icon-btn" aria-label="Notifications">♧<i class="dot"></i></button><button class="icon-btn" aria-label="Profile">U</button></div>
+ </header>
+
+ <section class="scan-card">
+  <div class="scan-layout">
+   <div class="scan-copy"><div class="scan-kicker">Fast · Simple · Safety-aware</div><h2>Scan & Pay</h2><p>Scan a merchant QR code to review payment details before continuing. Always verify the recipient and amount.</p><button class="scan-button" onclick="demo('QR scanner')"><span class="qr">▦</span> Scan any QR code <span>→</span></button></div>
+   <div class="qr-visual" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none" stroke="white" stroke-width="7"><path d="M8 34V8h26M66 8h26v26M92 66v26H66M34 92H8V66"/><path d="M25 25h17v17H25zM58 25h17v17H58zM25 58h17v17H25z" fill="white" stroke="none"/><path d="M58 58h8v8h-8zM75 58v17M58 75h17"/></svg></div>
+  </div>
+ </section>
+
+ <div class="section-head"><h3>Money transfers</h3><small>Choose how to pay</small></div>
+ <section class="payment-actions">
+  <button class="action" onclick="demo('Pay to mobile number')"><span class="action-icon blue">☎</span><strong>Pay to<br>Number</strong></button>
+  <button class="action" onclick="demo('Pay to bank account')"><span class="action-icon green">▤</span><strong>Pay to<br>Bank</strong></button>
+  <button class="action" onclick="demo('Self transfer')"><span class="action-icon violet">⇄</span><strong>Self<br>Transfer</strong></button>
+  <button class="action" onclick="demo('Check balance')"><span class="action-icon orange">₹</span><strong>Check<br>Balance</strong></button>
+ </section>
+ <section class="balance-card"><div class="balance-left"><span class="balance-symbol">◉</span><span><strong>Bank account balance</strong><small>Check your linked account balance securely</small></span></div><button class="balance-button" onclick="demo('Balance check')">Check balance&nbsp; →</button></section>
+
+ <div class="section-head"><h3>Your overview</h3><small>Illustrative demo data · This month</small></div>
+ <section class="overview">
+  <article class="overview-card">
+   <div class="overview-title"><h3>Payment & safety overview</h3><span class="period">This month ▾</span></div>
+   <div class="chart-wrap">
+    <div class="donut"><div class="donut-center"><strong>128</strong><small>Total checks</small></div></div>
+    <div class="legend">
+     <div class="legend-row"><i class="legend-dot" style="background:#1769d2"></i>Payments completed <b>80</b></div>
+     <div class="legend-row"><i class="legend-dot" style="background:#159768"></i>Safe checks <b>22</b></div>
+     <div class="legend-row"><i class="legend-dot" style="background:#f28a32"></i>Scam warnings <b>11</b></div>
+     <div class="legend-row"><i class="legend-dot" style="background:#e7edf5"></i>Other activity <b>15</b></div>
+    </div>
+   </div>
+  </article>
+  <article class="chart-card">
+   <div class="overview-title"><h3>Safety at a glance</h3><span class="period">Demo</span></div>
+   <div class="stats-list">
+    <div class="stat-line"><span class="stat-mark blue">✓</span><span class="stat-text"><strong>Payments completed</strong><small>Successful demo transactions</small></span><span class="stat-value"><strong>80</strong><small>This month</small></span></div>
+    <div class="stat-line"><span class="stat-mark orange">!</span><span class="stat-text"><strong>Scam warnings</strong><small>Suspicious activity flagged in demo</small></span><span class="stat-value"><strong>11</strong><small>Reviewed</small></span></div>
+    <div class="stat-line"><span class="stat-mark green">⌕</span><span class="stat-text"><strong>Safety checks</strong><small>Payment requests reviewed</small></span><span class="stat-value"><strong>102</strong><small>Completed</small></span></div>
+   </div>
+  </article>
+ </section>
+
+ <div class="section-head"><h3>Recharge & bill payments</h3><small>Everyday services</small></div>
+ <section class="services">
+  <button class="service" onclick="demo('Mobile recharge')"><span class="service-icon blue">▣</span><span><strong>Mobile recharge</strong><small>Prepaid & postpaid</small></span></button>
+  <button class="service" onclick="demo('Credit card bill')"><span class="service-icon violet">▤</span><span><strong>Credit card bill</strong><small>Pay your card bill</small></span></button>
+  <button class="service" onclick="demo('Insurance')"><span class="service-icon green">♡</span><span><strong>Insurance</strong><small>Premium payments</small></span></button>
+  <button class="service" onclick="demo('Electricity bill')"><span class="service-icon orange">ϟ</span><span><strong>Electricity</strong><small>Pay utility bills</small></span></button>
+  <button class="service" onclick="demo('DTH recharge')"><span class="service-icon violet">▤</span><span><strong>DTH recharge</strong><small>TV subscriptions</small></span></button>
+  <button class="service" onclick="demo('Water bill')"><span class="service-icon blue">◒</span><span><strong>Water bill</strong><small>Water services</small></span></button>
+  <button class="service" onclick="demo('Gas bill')"><span class="service-icon orange">♨</span><span><strong>Gas bill</strong><small>Piped gas & LPG</small></span></button>
+  <button class="service" onclick="demo('More services')"><span class="service-icon green">＋</span><span><strong>More services</strong><small>Explore all payments</small></span></button>
+ </section>
+ <p class="disclaimer">Payment actions in this preview are non-functional demonstrations. No money is transferred, no QR is scanned and no bank balance is accessed. Live payment services require authorised payment-provider integration and appropriate security controls.</p>
+</main>
+<nav class="mobile-nav" aria-label="Mobile navigation">
+ <button class="active"><span>⌂</span><span>Home</span></button><button onclick="demo('Scan & Pay')"><span>▦</span><span>Scan</span></button><button onclick="demo('Transfers')"><span>↗</span><span>Pay</span></button><button onclick="demo('Overview')"><span>◉</span><span>Overview</span></button><button onclick="demo('More')"><span>☰</span><span>More</span></button>
+</nav>
+</div>
+<script>function demo(name){alert(name+" is shown as a design preview only. Payment and bank integrations will be developed only after design approval and with authorised providers.");}</script>
+</body>
+</html>

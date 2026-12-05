@@ -1,0 +1,94 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function hasNoForbiddenSecrets(data) {
+      return !data.keys().hasAny([
+        'upiPin', 'upi_pin', 'pin', 'otp', 'password',
+        'bankPassword', 'bank_password', 'cvv', 'mpin'
+      ]);
+    }
+
+    // User profile
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create, update: if isOwner(userId) && hasNoForbiddenSecrets(request.resource.data);
+      allow delete: if false;
+    }
+
+    // User preferences (language, notification prefs)
+    match /user_preferences/{userId} {
+      allow read: if isOwner(userId);
+      allow create, update: if isOwner(userId) && hasNoForbiddenSecrets(request.resource.data);
+      allow delete: if false;
+    }
+
+    // User-scoped top-level collections
+    match /user_activity/{docId} {
+      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn()
+        && request.resource.data.userId == request.auth.uid
+        && hasNoForbiddenSecrets(request.resource.data);
+      allow update, delete: if false;
+    }
+
+    match /scam_assessments/{docId} {
+      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn()
+        && request.resource.data.userId == request.auth.uid
+        && hasNoForbiddenSecrets(request.resource.data);
+      allow update, delete: if false;
+    }
+
+    match /fraud_assessments/{docId} {
+      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn()
+        && request.resource.data.userId == request.auth.uid
+        && hasNoForbiddenSecrets(request.resource.data);
+      allow update, delete: if false;
+    }
+
+    match /transaction_records/{docId} {
+      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn()
+        && request.resource.data.userId == request.auth.uid
+        && hasNoForbiddenSecrets(request.resource.data);
+      allow update, delete: if false;
+    }
+
+    match /security_events/{docId} {
+      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn()
+        && request.resource.data.userId == request.auth.uid
+        && hasNoForbiddenSecrets(request.resource.data);
+      allow update, delete: if false;
+    }
+
+    match /user_reports/{docId} {
+      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn()
+        && request.resource.data.userId == request.auth.uid
+        && hasNoForbiddenSecrets(request.resource.data);
+      allow update, delete: if false;
+    }
+
+    // Analyst activity is backend-managed only (never exposed directly to client writes)
+    match /analyst_activity/{docId} {
+      allow read: if isSignedIn();
+      allow write: if false;
+    }
+
+    // Deny everything else
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

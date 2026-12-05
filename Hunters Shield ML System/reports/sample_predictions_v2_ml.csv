@@ -1,0 +1,11 @@
+amount_inr,transaction_hour,transaction_day_of_week,amount_ratio,device_changed,location_changed,unusual_hour,recipient_known,previous_transaction_count,minutes_since_previous,customer_history_count,customer_prior_avg_amount,customer_prior_max_amount,recipient_prior_tx_count,recipient_prior_unique_senders,recipient_prior_total_inflow,recipient_prior_unique_sender_ratio,user_reported_urgency,call_or_message_reported,identity_verified_independently,remote_access_requested,pin_or_otp_requested,qr_claims_receive_money,independent_contact_verification,fraud_probability,risk_decision
+882.01,0,0,0.7735504863139246,0,1,1,0,0,-1,0,1140.21,1140.21,0,0,0.0,0.0,0,0,1,0,0,0,1,0.09240003484889345,ALLOW
+1191.44,0,0,2.929458336406777,0,0,1,0,0,-1,0,406.71,406.71,0,0,0.0,0.0,0,0,1,0,0,0,1,0.08488680290332572,ALLOW
+990.03,0,0,2.662802582033351,0,0,1,0,0,-1,0,371.8,371.8,0,0,0.0,0.0,0,0,1,0,0,0,1,0.0845436478583709,ALLOW
+59.31,0,0,0.3671991084695393,0,0,1,0,0,-1,0,161.52,161.52,0,0,0.0,0.0,1,0,0,0,0,0,1,0.43370817277777374,VERIFY
+175.23,0,0,0.9191670163659252,0,0,1,0,0,-1,0,190.64,190.64,0,0,0.0,0.0,0,0,1,0,0,0,1,0.05401420504677244,ALLOW
+468.84,0,0,1.7508402419896931,0,0,1,0,0,-1,0,267.78,267.78,0,0,0.0,0.0,0,0,1,0,0,0,1,0.08250743268757378,ALLOW
+351.82,0,0,0.7866645797464391,0,0,1,0,0,-1,0,447.23,447.23,0,0,0.0,0.0,0,0,1,0,0,0,1,0.05606220391213531,ALLOW
+353.55,0,0,0.4770997517003131,0,0,1,0,0,-1,0,741.04,741.04,0,0,0.0,0.0,1,1,0,0,0,0,0,0.8008993688474381,BLOCK_RECOMMENDATION
+222.29,0,0,1.043566029763861,0,0,0,0,0,-1,0,213.01,213.01,0,0,0.0,0.0,1,0,1,0,0,0,1,0.3026628577917518,VERIFY
+519.77,1,0,0.9990773666506488,0,0,1,0,0,-1,0,520.25,520.25,0,0,0.0,0.0,0,0,1,0,0,0,1,0.06418957619182056,ALLOW

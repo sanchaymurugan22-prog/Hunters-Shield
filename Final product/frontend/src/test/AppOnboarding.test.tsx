@@ -1,0 +1,74 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { beforeEach, describe, expect, it } from 'vitest';
+import App from '../App';
+import { SUPPORTED_LANGUAGES } from '../utils/languages';
+
+describe("Hunter's Shield Onboarding & Core Navigation", () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it('lists all 10 supported languages in the exact approved order', () => {
+    expect(SUPPORTED_LANGUAGES.map((l) => l.englishName)).toEqual([
+      'English',
+      'Hindi',
+      'Tamil',
+      'Telugu',
+      'Kannada',
+      'Malayalam',
+      'Bengali',
+      'Marathi',
+      'Gujarati',
+      'Punjabi',
+    ]);
+  });
+
+  it('redirects unauthenticated users from protected /dashboard to /auth', async () => {
+    window.history.pushState({}, '', '/dashboard');
+    render(<App />);
+    expect(await screen.findByText(/Welcome back/i)).toBeInTheDocument();
+  });
+
+  it('navigates Splash -> Language -> Auth -> Dashboard and core modules', async () => {
+    window.history.pushState({}, '', '/');
+    render(<App />);
+
+    // Screen 1: Splash
+    expect(screen.getByText(/Pause/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Get started/i }));
+
+    // Screen 2: Language Selection
+    expect(screen.getByText(/Choose your language/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /हिन्दी/i }));
+    expect(screen.getByText(/Your language:/i)).toHaveTextContent('Hindi');
+    fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
+
+    // Screen 3: Login & Signup (including Google Sign-In button)
+    expect(screen.getByText(/Welcome back/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Continue with Google/i })).toBeInTheDocument();
+
+    // Enter Local Prototype Mode (when Firebase .env keys are not yet populated)
+    fireEvent.click(screen.getByRole('button', { name: /Continue in Local Prototype Mode/i }));
+
+    // Screen 4: Home Dashboard
+    expect(await screen.findByText(/Scan & Pay/i)).toBeInTheDocument();
+    expect(screen.getByText(/Pay to Number/i)).toBeInTheDocument();
+    expect(screen.getByText(/Recharge & bill payments/i)).toBeInTheDocument();
+
+    // Navigate to Scam Exposure Detection
+    fireEvent.click(screen.getByRole('link', { name: /Scam Exposure/i }));
+    expect(
+      await screen.findByText(/Check a Suspicious Call, Message, or QR/i),
+    ).toBeInTheDocument();
+
+    // Navigate to Transaction Fraud Check
+    fireEvent.click(screen.getByRole('link', { name: /Fraud Check/i }));
+    expect(
+      await screen.findByText(/Assess Transaction Fraud Risk Before Paying/i),
+    ).toBeInTheDocument();
+
+    // Navigate to Safety Assistant
+    fireEvent.click(screen.getByRole('link', { name: /Safety Assistant/i }));
+    expect(await screen.findByText(/V3 Rule-Based Safety Assistant/i)).toBeInTheDocument();
+  });
+});
