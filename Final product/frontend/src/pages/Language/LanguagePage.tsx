@@ -22,7 +22,7 @@ export const LanguagePage: React.FC = () => {
             </p>
           </div>
 
-          <div className="w-full max-w-[850px] grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div className="w-full max-w-[920px] grid grid-cols-1 sm:grid-cols-2 gap-3">
             {supportedLanguages.map((lang) => {
               const isSelected = language === lang.code;
               return (
@@ -58,7 +58,7 @@ export const LanguagePage: React.FC = () => {
             })}
           </div>
 
-          <div className="w-full max-w-[850px] flex items-center justify-between gap-2.5 mt-4 sm:mt-5 flex-wrap">
+          <div className="w-full max-w-[920px] flex items-center justify-between gap-2.5 mt-5 sm:mt-6 flex-wrap">
             <div className="text-[12px] text-[#7b899b]">
               Your language:{' '}
               <strong className="text-[#10284b]">{languageOption.englishName}</strong>

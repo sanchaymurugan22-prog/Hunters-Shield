@@ -148,7 +148,7 @@ export const AuthPage: React.FC = () => {
           </aside>
 
           <div className="flex items-center justify-center px-5 py-4 sm:px-[6%] sm:py-5 bg-[radial-gradient(ellipse_at_100%_0%,rgba(23,105,210,0.065),transparent_36%),radial-gradient(ellipse_at_0%_100%,rgba(21,151,104,0.055),transparent_34%),linear-gradient(135deg,#fff,#f9fbff)] min-w-0">
-            <div className="w-[min(420px,100%)]">
+            <div className="w-[min(460px,100%)]">
               <div className="mb-3">
                 <div className="flex items-center justify-between gap-2">
                   <div className="hs-kicker !text-[#1769d2]">Welcome to Hunter&apos;s Shield</div>
