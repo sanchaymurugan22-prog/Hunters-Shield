@@ -12,7 +12,7 @@ export const SplashPage: React.FC = () => {
 
       <main className="flex-1 flex w-full">
         <section
-          className="hs-onboarding-screen hs-splash-bg px-4 py-6"
+          className="flex-1 w-full flex hs-splash-bg px-4 py-5"
           aria-label="Hunter's Shield Splash"
         >
           <div className="relative z-10 w-[min(700px,94%)] mx-auto flex flex-col items-center justify-center hs-animate-enter">
