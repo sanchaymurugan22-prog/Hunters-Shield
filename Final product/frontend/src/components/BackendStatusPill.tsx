@@ -22,29 +22,32 @@ export const BackendStatusPill: React.FC = () => {
 
   if (state === 'checking') {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e5ebf2] bg-white px-3 py-1 text-[11px] font-semibold text-[#718096]">
-        <Loader2 className="w-3.5 h-3.5 animate-spin text-[#1769d2]" />
-        Checking V3 ML API...
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e2e8f0] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#64748b]">
+        <Loader2 className="w-3 h-3 animate-spin text-[#1769d2]" />
+        <span>V3 Engine</span>
       </span>
     );
   }
 
   if (state === 'online') {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-800">
+      <span
+        title={`Connected to ${API_BASE}`}
+        className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50/90 px-2.5 py-1 text-[11px] font-bold text-emerald-800 whitespace-nowrap"
+      >
         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-        V3 ML Backend Online
+        <span>V3 ML Online</span>
       </span>
     );
   }
 
   return (
     <span
-      title={`FastAPI server not reachable at ${API_BASE}`}
-      className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-[11px] font-bold text-amber-800"
+      title={`FastAPI server not reachable at ${API_BASE}. Start local backend or connect Render URL.`}
+      className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50/90 px-2.5 py-1 text-[11px] font-bold text-amber-800 whitespace-nowrap"
     >
       <WifiOff className="w-3.5 h-3.5 text-amber-600" />
-      V3 ML Backend Offline ({API_BASE})
+      <span>V3 ML Offline</span>
     </span>
   );
 };

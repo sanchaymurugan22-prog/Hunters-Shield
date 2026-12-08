@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AlertCircle, Loader2, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { AlertCircle, Loader2, ShieldAlert } from 'lucide-react';
+import scamGuardImg from '../../assets/scam-guard-3d.jpg';
 import { AssessmentResultCard } from '../../components/AssessmentResultCard';
 import { BackendStatusPill } from '../../components/BackendStatusPill';
 import { useAuth } from '../../context/AuthContext';
@@ -286,18 +287,32 @@ export const ScamDetectionPage: React.FC = () => {
               }
             />
           ) : (
-            <div className="hs-card-surface p-6 text-center space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-[#eaf2ff] text-[#1769d2] grid place-items-center mx-auto">
-                <ShieldCheck className="w-6 h-6" />
+            <div className="hs-card-surface p-6 text-center space-y-4">
+              <div className="w-40 h-40 mx-auto rounded-3xl overflow-hidden border border-[#dce6f2] shadow-[0_18px_40px_-10px_rgba(16,40,75,0.16)]">
+                <img
+                  src={scamGuardImg}
+                  alt="3D glassmorphic scam protection shield"
+                  className="w-full h-full object-cover"
+                />
               </div>
-              <h3 className="text-sm font-bold text-[#10284b] m-0">
-                Ready for Scam Exposure Assessment
-              </h3>
-              <p className="text-xs text-[#718096] leading-relaxed m-0">
-                Select the warning signs you experienced and click{' '}
-                <strong>Assess Scam Exposure</strong>. FastAPI will evaluate the 24-feature V3
-                Scam Exposure pipeline and explain the result.
-              </p>
+              <div>
+                <h3 className="text-base font-extrabold text-[#0c2142] m-0">
+                  Ready for Scam Exposure Assessment
+                </h3>
+                <p className="text-xs text-[#64748b] leading-relaxed mt-1.5 mb-0 max-w-sm mx-auto">
+                  Select the warning signs you experienced and click{' '}
+                  <strong>Assess Scam Exposure</strong>. FastAPI will evaluate the 24-feature V3
+                  Scam Exposure pipeline and explain the result.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                <span className="rounded-full bg-[#eef5ff] px-2.5 py-1 text-[10px] font-bold text-[#1769d2]">
+                  Threshold: 90%
+                </span>
+                <span className="rounded-full bg-[#eaf9f2] px-2.5 py-1 text-[10px] font-bold text-[#159768]">
+                  Detects Unsuccessful Attempts
+                </span>
+              </div>
             </div>
           )}
         </div>

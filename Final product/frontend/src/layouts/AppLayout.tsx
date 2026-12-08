@@ -1,8 +1,9 @@
 import React from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowLeftRight,
   BarChart3,
+  Bell,
   Bot,
   Home,
   LogOut,
@@ -10,7 +11,9 @@ import {
   Receipt,
   Settings,
   ShieldAlert,
+  ShieldCheck,
 } from 'lucide-react';
+import { BackendStatusPill } from '../components/BackendStatusPill';
 import { ShieldLogo } from '../components/ShieldLogo';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -40,12 +43,24 @@ const MOBILE_NAV: NavItem[] = [
   { to: '/assistant', label: 'Safety Assistant', mobileLabel: 'Assistant', icon: Bot },
 ];
 
+const ROUTE_TITLES: Record<string, string> = {
+  '/dashboard': 'Payments & Safety Console',
+  '/scam-detection': 'Scam Exposure Detection',
+  '/fraud-detection': 'Transaction Fraud Check',
+  '/analyst': 'Fraud Analyst Overview',
+  '/transactions': 'Activity & Simulated Bills',
+  '/assistant': 'Safety Assistant',
+  '/settings': 'Account & Security Settings',
+};
+
 export const AppLayout: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { user, logout } = useAuth();
   const { languageOption } = useLanguage();
 
   const initials = (user?.displayName || user?.email || 'U').trim().charAt(0).toUpperCase();
+  const currentTitle = ROUTE_TITLES[location.pathname] || "Hunter's Shield";
 
   const handleLogout = async () => {
     await logout();
@@ -53,35 +68,36 @@ export const AppLayout: React.FC = () => {
   };
 
   return (
-    <div className="w-full min-h-dvh md:h-dvh md:overflow-hidden grid grid-cols-1 md:grid-cols-[225px_minmax(0,1fr)] lg:grid-cols-[250px_minmax(0,1fr)] pb-[78px] md:pb-0">
-      {/* Desktop Sidebar full-height flush to left edge */}
-      <aside className="hidden md:flex flex-col h-dvh overflow-y-auto px-[17px] py-[22px] hs-sidebar-bg text-white">
-        <div className="flex items-center gap-2.5 px-[9px] pb-[22px] text-[13px] font-black tracking-[1px]">
+    <div className="w-full min-h-dvh md:h-dvh md:overflow-hidden grid grid-cols-1 md:grid-cols-[235px_minmax(0,1fr)] lg:grid-cols-[256px_minmax(0,1fr)] pb-[78px] md:pb-0">
+      {/* Desktop Sidebar */}
+      <aside className="hidden md:flex flex-col h-dvh overflow-y-auto px-4 py-5 hs-sidebar-bg text-white border-r border-white/10">
+        <div className="flex items-center gap-2.5 px-2.5 pb-5 text-[13.5px] font-black tracking-[1.1px]">
           <ShieldLogo variant="sidebar" className="w-[34px] h-[40px] flex-none" />
           <span>
             HUNTER&apos;S <em className="not-italic text-[#ffad62]">SHIELD</em>
           </span>
         </div>
 
-        <div className="flex items-center gap-2.5 p-3 rounded-[14px] bg-white/[0.09] mb-5">
-          <div className="w-[37px] h-[37px] rounded-full grid place-items-center bg-gradient-to-br from-[#ffc184] to-[#f28a32] text-[#10284b] font-extrabold text-sm flex-none">
+        <div className="flex items-center gap-3 p-3 rounded-2xl bg-white/[0.09] border border-white/10 backdrop-blur-sm mb-5">
+          <div className="w-9 h-9 rounded-full grid place-items-center bg-gradient-to-br from-[#ffc184] to-[#f28a32] text-[#0c2142] font-extrabold text-sm flex-none shadow-sm">
             {initials}
           </div>
-          <div className="min-w-0">
-            <strong className="block text-[12px] truncate">
+          <div className="min-w-0 flex-1">
+            <strong className="block text-[12px] font-bold truncate">
               {user?.displayName || 'User'}
             </strong>
-            <small className="block text-[10px] text-[#c5d8eb] mt-[3px] truncate">
+            <small className="flex items-center gap-1.5 text-[10px] text-[#c5d8eb] mt-0.5 truncate">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#38d399]" />
               {user?.isDemoUser ? 'Local Prototype' : languageOption.englishName}
             </small>
           </div>
         </div>
 
-        <div className="text-[9px] tracking-[1.6px] uppercase text-[#a9c0d8] px-3 pb-[9px] font-extrabold">
-          Menu
+        <div className="text-[9.5px] tracking-[1.8px] uppercase text-[#9db6d1] px-3 pb-2 font-extrabold">
+          Workspace
         </div>
 
-        <nav className="grid gap-[4px]" aria-label="Primary Navigation">
+        <nav className="grid gap-1" aria-label="Primary Navigation">
           {DESKTOP_NAV.map((item) => {
             const Icon = item.icon;
             return (
@@ -89,10 +105,10 @@ export const AppLayout: React.FC = () => {
                 key={item.to}
                 to={item.to}
                 className={({ isActive }) =>
-                  `w-full flex items-center gap-3 rounded-[11px] px-3 py-[10px] text-[11.5px] font-bold transition ${
+                  `w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-[12px] font-bold transition ${
                     isActive
-                      ? 'bg-white/[0.15] text-white shadow-[inset_3px_0_#ff9b49]'
-                      : 'text-[#d7e5f4] hover:bg-white/[0.09]'
+                      ? 'bg-white/[0.16] text-white shadow-[inset_3px_0_#ff9b49,0_8px_20px_rgba(0,0,0,0.12)]'
+                      : 'text-[#d7e5f4] hover:bg-white/[0.08] hover:text-white'
                   }`
                 }
               >
@@ -103,15 +119,18 @@ export const AppLayout: React.FC = () => {
           })}
         </nav>
 
-        <div className="mt-auto pt-4">
-          <div className="px-[11px] pb-3 text-[#c7d8e9] text-[9.5px] leading-[1.6]">
-            <b className="block text-white text-[10px] mb-[4px]">Stay safe while you pay</b>
+        <div className="mt-auto pt-4 space-y-2.5">
+          <div className="rounded-xl bg-white/[0.06] border border-white/10 p-3 text-[#c7d8e9] text-[10px] leading-[1.6]">
+            <b className="flex items-center gap-1.5 text-white text-[10.5px] mb-1">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#55d39a]" />
+              Stay safe while you pay
+            </b>
             {languageOption.safetyBanner}
           </div>
           <button
             type="button"
             onClick={handleLogout}
-            className="w-full flex items-center gap-2.5 rounded-[11px] px-3 py-2.5 text-[11.5px] font-bold text-[#ffd6b0] hover:bg-white/[0.09] transition"
+            className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[12px] font-bold text-[#ffd6b0] hover:bg-white/[0.08] transition cursor-pointer"
           >
             <LogOut className="w-4 h-4" />
             <span>Sign out</span>
@@ -120,9 +139,9 @@ export const AppLayout: React.FC = () => {
       </aside>
 
       {/* Mobile Sticky Header */}
-      <header className="md:hidden h-[64px] px-4 flex items-center justify-between bg-gradient-to-r from-white/98 to-[#f4f8ff]/96 border-b border-[#e3eaf3] shadow-[0_5px_18px_rgba(25,55,91,0.07)] sticky top-0 z-20 backdrop-blur-md">
-        <div className="flex items-center gap-2 text-[#10284b] text-[13px] font-black tracking-[1px]">
-          <ShieldLogo variant="mobile" className="w-[30px] h-[35px]" />
+      <header className="md:hidden h-[64px] px-4 flex items-center justify-between bg-white/95 border-b border-[#e2e8f0] shadow-[0_4px_18px_rgba(16,40,75,0.06)] sticky top-0 z-20 backdrop-blur-md">
+        <div className="flex items-center gap-2 text-[#0c2142] text-[13px] font-black tracking-[1px]">
+          <ShieldLogo variant="mobile" className="w-[29px] h-[34px]" />
           <span>
             HUNTER&apos;S <em className="not-italic text-[#f28a32]">SHIELD</em>
           </span>
@@ -132,7 +151,7 @@ export const AppLayout: React.FC = () => {
             type="button"
             onClick={() => navigate('/transactions')}
             aria-label="Activity and Bills"
-            className="h-9 w-9 rounded-xl border border-[#e5ebf2] bg-white text-[#53667e] grid place-items-center"
+            className="h-9 w-9 rounded-xl border border-[#e2e8f0] bg-white text-[#53667e] grid place-items-center"
           >
             <Receipt className="w-4 h-4" />
           </button>
@@ -140,7 +159,7 @@ export const AppLayout: React.FC = () => {
             type="button"
             onClick={() => navigate('/settings')}
             aria-label="Settings"
-            className="h-9 w-9 rounded-xl border border-[#e5ebf2] bg-white text-[#53667e] grid place-items-center"
+            className="h-9 w-9 rounded-xl border border-[#e2e8f0] bg-white text-[#53667e] grid place-items-center"
           >
             <Settings className="w-4 h-4" />
           </button>
@@ -148,19 +167,62 @@ export const AppLayout: React.FC = () => {
             type="button"
             onClick={handleLogout}
             aria-label="Sign out"
-            className="h-9 w-9 rounded-xl border border-[#e5ebf2] bg-white text-[#53667e] grid place-items-center"
+            className="h-9 w-9 rounded-xl border border-[#e2e8f0] bg-white text-[#53667e] grid place-items-center"
           >
             <LogOut className="w-4 h-4" />
           </button>
         </div>
       </header>
 
-      {/* Main Content Area fitted across viewport */}
-      <main className="min-w-0 md:h-dvh md:overflow-y-auto px-[14px] sm:px-[clamp(20px,3.5vw,44px)] pt-5 md:pt-7 pb-8 md:pb-10 hs-main-bg">
-        <div className="max-w-[1320px] mx-auto w-full">
-          <Outlet />
-        </div>
-      </main>
+      {/* Main Content Area with Sticky Frosted Topbar */}
+      <div className="min-w-0 md:h-dvh flex flex-col hs-main-bg overflow-hidden">
+        <header className="hidden md:flex items-center justify-between gap-4 px-6 lg:px-9 h-[62px] flex-none bg-white/75 backdrop-blur-md border-b border-[#e2ebf5]">
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="h-2 w-2 rounded-full bg-[#159768]" />
+            <span className="text-[13px] font-extrabold text-[#0c2142] truncate">
+              {currentTitle}
+            </span>
+            <span className="hidden lg:inline-flex items-center rounded-full bg-[#eef5ff] px-2.5 py-0.5 text-[10px] font-bold text-[#1769d2]">
+              Zero PIN / OTP Storage
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2.5 flex-none">
+            <BackendStatusPill />
+            <button
+              type="button"
+              onClick={() => navigate('/scam-detection')}
+              className="rounded-xl border border-[#dce6f2] bg-white px-3 py-1.5 text-[11px] font-bold text-[#0c2142] hover:border-[#1769d2] hover:text-[#1769d2] transition inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <ShieldAlert className="w-3.5 h-3.5 text-[#f28a32]" />
+              <span>Quick Scam Check</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('/scam-detection')}
+              aria-label="Alerts"
+              className="h-9 w-9 rounded-xl border border-[#dce6f2] bg-white text-[#53667e] relative grid place-items-center hover:border-[#9dc0ea] transition cursor-pointer"
+            >
+              <Bell className="w-4 h-4" />
+              <i className="absolute right-2 top-2 w-1.5 h-1.5 rounded-full bg-[#f28a32]" />
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('/settings')}
+              aria-label="Profile and settings"
+              className="h-9 w-9 rounded-xl bg-gradient-to-br from-[#0c2142] to-[#1769d2] text-white font-extrabold text-xs grid place-items-center shadow-sm hover:-translate-y-0.5 transition cursor-pointer"
+            >
+              {initials}
+            </button>
+          </div>
+        </header>
+
+        <main className="flex-1 min-w-0 md:overflow-y-auto px-4 sm:px-6 lg:px-9 py-5 md:py-6">
+          <div className="max-w-[1440px] mx-auto w-full">
+            <Outlet />
+          </div>
+        </main>
+      </div>
 
       {/* Mobile Bottom Navigation */}
       <nav

@@ -153,6 +153,7 @@ h4 {
   text-align: center;
   width: 100%;
   min-width: 0;
+  overflow: hidden;
   background-color: #f8fbff;
   background-image: radial-gradient(ellipse at 12% 16%, rgba(23, 105, 210, 0.15), transparent 38%),
     radial-gradient(ellipse at 88% 84%, rgba(21, 151, 104, 0.14), transparent 36%),

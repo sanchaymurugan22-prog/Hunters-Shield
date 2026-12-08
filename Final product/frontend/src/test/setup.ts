@@ -1,5 +1,13 @@
 import '@testing-library/jest-dom/vitest';
 
+if (typeof globalThis.ResizeObserver === 'undefined') {
+  globalThis.ResizeObserver = class ResizeObserver {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+}
+
 if (typeof window !== 'undefined' && typeof window.localStorage?.clear !== 'function') {
   const store = new Map<string, string>();
   const memoryStorage: Storage = {

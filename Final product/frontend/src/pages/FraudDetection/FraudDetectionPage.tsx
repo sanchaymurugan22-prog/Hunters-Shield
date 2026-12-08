@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { AlertCircle, Loader2, ShieldCheck, Sparkles } from 'lucide-react';
+import shieldHeroImg from '../../assets/shield-hero-3d.jpg';
 import { AssessmentResultCard } from '../../components/AssessmentResultCard';
 import { BackendStatusPill } from '../../components/BackendStatusPill';
 import { useAuth } from '../../context/AuthContext';
@@ -408,17 +409,34 @@ export const FraudDetectionPage: React.FC = () => {
               }
             />
           ) : (
-            <div className="hs-card-surface p-6 text-center space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-[#eaf7f0] text-[#159768] grid place-items-center mx-auto">
-                <ShieldCheck className="w-6 h-6" />
+            <div className="hs-card-surface p-6 text-center space-y-4">
+              <div className="w-40 h-40 mx-auto rounded-3xl overflow-hidden border border-[#1a3a68] shadow-[0_20px_42px_-10px_rgba(12,33,66,0.32)]">
+                <img
+                  src={shieldHeroImg}
+                  alt="3D fraud evaluation shield"
+                  className="w-full h-full object-cover"
+                />
               </div>
-              <h3 className="text-sm font-bold text-[#10284b] m-0">
-                Transaction Fraud Evaluation Ready
-              </h3>
-              <p className="text-xs text-[#718096] leading-relaxed m-0">
-                Choose a synthetic scenario above or adjust transaction details, then click{' '}
-                <strong>Assess Transaction Fraud Risk</strong> to inspect the V3 recommendation.
-              </p>
+              <div>
+                <h3 className="text-base font-extrabold text-[#0c2142] m-0">
+                  Transaction Fraud Evaluation Ready
+                </h3>
+                <p className="text-xs text-[#64748b] leading-relaxed mt-1.5 mb-0 max-w-sm mx-auto">
+                  Choose a synthetic scenario above or adjust transaction details, then click{' '}
+                  <strong>Assess Transaction Fraud Risk</strong> to inspect the V3 recommendation.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                <span className="rounded-full bg-[#eaf9f2] px-2.5 py-1 text-[10px] font-bold text-[#159768]">
+                  ALLOW
+                </span>
+                <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-bold text-amber-800">
+                  VERIFY
+                </span>
+                <span className="rounded-full bg-red-100 px-2.5 py-1 text-[10px] font-bold text-red-700">
+                  BLOCK RECOMMENDATION
+                </span>
+              </div>
             </div>
           )}
         </div>
