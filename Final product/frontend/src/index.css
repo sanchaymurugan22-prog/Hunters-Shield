@@ -271,3 +271,17 @@ body {
   border-radius: 17px;
   box-shadow: 0 9px 25px rgba(22, 43, 73, 0.055), inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
+
+/* Subtle architectural grid canvas for onboarding right panels */
+.hs-grid-canvas {
+  background-color: #fbfcfe;
+  background-image: linear-gradient(to right, rgba(16, 40, 75, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(16, 40, 75, 0.035) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.hs-brand-stripe {
+  height: 4px;
+  width: 100%;
+  background: linear-gradient(90deg, #f28a32 0%, #f28a32 33%, #1769d2 33%, #1769d2 66%, #159768 66%, #159768 100%);
+}

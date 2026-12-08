@@ -50,7 +50,9 @@ describe("Hunter's Shield Onboarding & Core Navigation", () => {
     fireEvent.click(screen.getByRole('button', { name: /Get started/i }));
 
     // Screen 2: Language Selection
-    expect(screen.getByText(/Choose your language/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1, name: /Choose your language/i }),
+    ).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /हिन्दी/i }));
     expect(screen.getByText(/Your language:/i)).toHaveTextContent('Hindi');
     fireEvent.click(screen.getByRole('button', { name: /Continue/i }));

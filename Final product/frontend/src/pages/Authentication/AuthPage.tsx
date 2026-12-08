@@ -1,6 +1,18 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AlertCircle, ArrowRight, CheckCircle2, Eye, EyeOff, Loader2, ShieldAlert } from 'lucide-react';
+import {
+  AlertCircle,
+  CheckCircle2,
+  ChevronDown,
+  Eye,
+  EyeOff,
+  Globe,
+  Loader2,
+  Lock,
+  Mail,
+  ShieldAlert,
+  User,
+} from 'lucide-react';
 import { ShieldLogo } from '../../components/ShieldLogo';
 import { mapFirebaseError, useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -119,188 +131,261 @@ export const AuthPage: React.FC = () => {
   };
 
   return (
-    <main className="hs-onboarding-shell">
-      <section className="hs-onboarding-screen" aria-label="Authentication">
-        <div className="w-full grid grid-cols-1 md:grid-cols-[0.88fr_1.12fr]">
-          <aside className="hs-auth-visual hidden md:flex">
-            <div className="relative z-10 flex items-center gap-3 font-extrabold tracking-[1.1px] text-[13px]">
-              <ShieldLogo variant="sidebar" className="w-[34px] h-[39px]" />
-              <span>HUNTER&apos;S SHIELD</span>
+    <div className="min-h-dvh w-full flex flex-col bg-white">
+      <div className="hs-brand-stripe flex-none" />
+
+      <div className="flex-1 w-full grid grid-cols-1 md:grid-cols-[0.40fr_0.60fr]">
+        {/* Left Dark Hero Brand Panel */}
+        <aside className="hs-auth-visual hidden md:flex">
+          <div className="relative z-10 flex items-center gap-3 font-extrabold tracking-[1.1px] text-[14px]">
+            <ShieldLogo variant="sidebar" className="w-[36px] h-[42px]" />
+            <span>
+              HUNTER&apos;S <em className="not-italic text-[#ffad62]">SHIELD</em>
+            </span>
+          </div>
+
+          <div className="relative z-10 max-w-[400px] my-6">
+            <div className="text-[11px] font-extrabold uppercase tracking-[2.4px] text-[#ffad62] mb-3">
+              Welcome
+            </div>
+            <h2 className="text-[36px] lg:text-[46px] leading-[1.04] tracking-[-1.2px] font-black uppercase m-0">
+              <span className="block text-white">Stay one</span>
+              <span className="block text-white">step ahead</span>
+              <span className="block text-[#ffad62]">of digital</span>
+              <span className="block text-[#38d399]">scams.</span>
+            </h2>
+
+            <ul className="mt-6 space-y-2.5 pl-0 list-none m-0 text-[13px] text-[#dce8f5]">
+              <li className="flex items-center gap-2.5">
+                <span className="w-2 h-2 rounded-full bg-[#f28a32] flex-none" />
+                <span>Assess suspicious calls, messages, and QR requests</span>
+              </li>
+              <li className="flex items-center gap-2.5">
+                <span className="w-2 h-2 rounded-full bg-white flex-none" />
+                <span>Dual V3 ML fraud insights before you approve a payment</span>
+              </li>
+              <li className="flex items-center gap-2.5">
+                <span className="w-2 h-2 rounded-full bg-[#38d399] flex-none" />
+                <span>Safety guidance tailored in 10 Indian languages</span>
+              </li>
+            </ul>
+          </div>
+
+          <div className="relative z-10 text-[#c8d9eb] text-[11px] flex items-center gap-2.5">
+            <span className="w-[7px] h-[7px] bg-[#55d39a] rounded-full shadow-[0_0_0_4px_rgba(85,211,154,0.13)]" />
+            <span>Your safety. Your choice. Your control.</span>
+          </div>
+        </aside>
+
+        {/* Right Subtle Grid Canvas with Floating Elevated Card */}
+        <main className="hs-grid-canvas relative flex flex-col items-center justify-center px-4 py-6 sm:px-8 min-w-0">
+          {/* Top-right Language Switcher Pill */}
+          <div className="w-full max-w-[450px] md:max-w-none flex items-center justify-between md:justify-end mb-4 md:mb-0 md:absolute md:top-5 md:right-7">
+            <div className="flex items-center gap-2 md:hidden text-[#10284b] text-[12px] font-black tracking-[1px]">
+              <ShieldLogo variant="mobile" className="w-[28px] h-[32px]" />
+              <span>
+                HUNTER&apos;S <em className="not-italic text-[#f28a32]">SHIELD</em>
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate('/language')}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#e5ebf2] bg-white px-3.5 py-1.5 text-[12px] font-bold text-[#10284b] shadow-[0_4px_14px_rgba(16,40,75,0.06)] hover:border-[#b8d2ef] transition cursor-pointer"
+            >
+              <Globe className="w-3.5 h-3.5 text-[#f28a32]" />
+              <span>{languageOption.englishName}</span>
+              <ChevronDown className="w-3.5 h-3.5 text-[#718096]" />
+            </button>
+          </div>
+
+          {/* Floating White Card */}
+          <div className="w-full max-w-[440px] rounded-[22px] bg-white border border-[#e5ebf2] shadow-[0_24px_64px_rgba(16,40,75,0.09)] p-6 sm:p-7">
+            {/* Segmented Pill Tabs */}
+            <div className="grid grid-cols-2 bg-[#f3f5f9] rounded-xl p-1 mb-5">
+              <button
+                type="button"
+                onClick={() => switchMode('login')}
+                className={`border-0 rounded-[9px] py-2.5 text-[11.5px] font-extrabold uppercase tracking-[0.8px] cursor-pointer transition ${
+                  !isSignup
+                    ? 'bg-[#10284b] text-white shadow-[0_4px_12px_rgba(16,40,75,0.22)]'
+                    : 'bg-transparent text-[#718096] hover:text-[#10284b]'
+                }`}
+              >
+                Log in
+              </button>
+              <button
+                type="button"
+                onClick={() => switchMode('signup')}
+                className={`border-0 rounded-[9px] py-2.5 text-[11.5px] font-extrabold uppercase tracking-[0.8px] cursor-pointer transition ${
+                  isSignup
+                    ? 'bg-[#10284b] text-white shadow-[0_4px_12px_rgba(16,40,75,0.22)]'
+                    : 'bg-transparent text-[#718096] hover:text-[#10284b]'
+                }`}
+              >
+                Sign up
+              </button>
             </div>
 
-            <div className="relative z-10 max-w-[390px] my-6">
-              <div className="hs-kicker !text-[#a8e7cf]">Digital safety, made simpler</div>
-              <h2 className="text-[32px] lg:text-[38px] leading-[1.12] tracking-[-1.4px] mt-3 mb-4 font-bold">
-                Stay one step ahead of digital scams.
-              </h2>
-              <p className="text-[#d5e4f5] text-[13.5px] leading-[1.7] max-w-[350px] m-0">
-                Understand suspicious payment requests, get clear safety guidance, and make
-                informed decisions before you pay.
+            <div className="mb-4">
+              <h1 className="text-[24px] sm:text-[26px] tracking-[-0.8px] text-[#10284b] m-0 font-extrabold">
+                {isSignup ? 'Create your account' : 'Welcome back'}
+              </h1>
+              <p className="text-[12px] text-[#718096] mt-1 mb-0">
+                {isSignup
+                  ? 'Set up your personal digital payment safety space.'
+                  : 'Sign in securely to protect every digital payment.'}
               </p>
             </div>
 
-            <div className="relative z-10 text-[#c8d9eb] text-[11px] flex items-center gap-2.5">
-              <span className="w-[7px] h-[7px] bg-[#55d39a] rounded-full shadow-[0_0_0_4px_rgba(85,211,154,0.13)]" />
-              <span>
-                Your safety. Your choice. Your control · Language: {languageOption.englishName}
+            {!isFirebaseConfigured && (
+              <div className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] text-amber-900 flex items-start gap-2">
+                <ShieldAlert className="w-4 h-4 text-amber-600 flex-none mt-0.5" />
+                <div>
+                  <strong>Firebase keys not set in frontend/.env.</strong> Use Local Prototype Mode
+                  below or add your <code className="font-mono">VITE_FIREBASE_*</code> keys.
+                </div>
+              </div>
+            )}
+
+            {errorMsg && (
+              <div
+                role="alert"
+                className="mb-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[12px] text-red-800 flex items-start gap-2"
+              >
+                <AlertCircle className="w-4 h-4 text-red-600 flex-none mt-0.5" />
+                <span>{errorMsg}</span>
+              </div>
+            )}
+
+            {infoMsg && (
+              <div
+                role="status"
+                className="mb-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-[12px] text-emerald-800 flex items-start gap-2"
+              >
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-none mt-0.5" />
+                <span>{infoMsg}</span>
+              </div>
+            )}
+
+            {/* Google Sign-In First (matching clean modern reference) */}
+            <button
+              type="button"
+              disabled={submitting || !isFirebaseConfigured}
+              onClick={handleGoogleSignIn}
+              className="w-full h-[44px] rounded-[11px] border border-[#dfe6ee] bg-white text-[#10284b] text-[13px] font-bold flex items-center justify-center gap-2.5 hover:bg-[#f8fbff] hover:border-[#b8d2ef] disabled:opacity-55 disabled:cursor-not-allowed transition cursor-pointer"
+            >
+              <svg className="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  fill="#EA4335"
+                  d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.9C6.2 7.3 8.9 5 12 5z"
+                />
+                <path
+                  fill="#4285F4"
+                  d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.7-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"
+                />
+                <path
+                  fill="#FBBC05"
+                  d="M5.3 14.7c-.2-.8-.4-1.7-.4-2.7s.2-1.9.4-2.7L1.6 6.4C.6 8.2 0 10.1 0 12s.6 3.8 1.6 5.6l3.7-2.9z"
+                />
+                <path
+                  fill="#34A853"
+                  d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.9C3.5 20.4 7.4 23 12 23z"
+                />
+              </svg>
+              <span>Continue with Google</span>
+            </button>
+
+            <div className="relative my-3.5 flex items-center justify-center">
+              <span className="h-px w-full bg-[#e8edf4]" />
+              <span className="bg-white px-3 text-[11px] font-medium text-[#8a97a7] whitespace-nowrap">
+                or with email
               </span>
+              <span className="h-px w-full bg-[#e8edf4]" />
             </div>
-          </aside>
 
-          <div className="flex items-center justify-center px-5 py-4 sm:px-[6%] sm:py-5 bg-[radial-gradient(ellipse_at_100%_0%,rgba(23,105,210,0.065),transparent_36%),radial-gradient(ellipse_at_0%_100%,rgba(21,151,104,0.055),transparent_34%),linear-gradient(135deg,#fff,#f9fbff)] min-w-0">
-            <div className="w-[min(460px,100%)]">
-              <div className="mb-3">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="hs-kicker !text-[#1769d2]">Welcome to Hunter&apos;s Shield</div>
-                  <button
-                    type="button"
-                    onClick={() => navigate('/language')}
-                    className="text-[11px] font-bold text-[#1769d2] hover:underline"
+            <form onSubmit={handleSubmit} noValidate>
+              {isSignup && (
+                <div className="mb-3">
+                  <label
+                    htmlFor="fullName"
+                    className="block text-[#394a60] text-[11.5px] font-bold mb-1"
                   >
-                    {languageOption.nativeName}
-                  </button>
-                </div>
-                <h2 className="text-[24px] sm:text-[28px] tracking-[-1px] text-[#10284b] mt-1 mb-1 font-bold">
-                  {isSignup ? 'Create your account' : 'Welcome back'}
-                </h2>
-                <p className="text-[12px] leading-[1.45] text-[#718096] m-0">
-                  {isSignup
-                    ? 'A few details to get your safety space ready.'
-                    : 'Sign in with your email and password or Google account to continue.'}
-                </p>
-              </div>
-
-              <div className="grid grid-cols-2 bg-[#f1f4f8] rounded-xl p-1 mb-3.5">
-                <button
-                  type="button"
-                  onClick={() => switchMode('login')}
-                  className={`border-0 rounded-[9px] py-2.5 text-[12px] font-extrabold cursor-pointer transition ${
-                    !isSignup
-                      ? 'bg-white text-[#1769d2] shadow-[0_2px_9px_rgba(21,44,74,0.08)]'
-                      : 'bg-transparent text-[#78869a]'
-                  }`}
-                >
-                  Log in
-                </button>
-                <button
-                  type="button"
-                  onClick={() => switchMode('signup')}
-                  className={`border-0 rounded-[9px] py-2.5 text-[12px] font-extrabold cursor-pointer transition ${
-                    isSignup
-                      ? 'bg-white text-[#1769d2] shadow-[0_2px_9px_rgba(21,44,74,0.08)]'
-                      : 'bg-transparent text-[#78869a]'
-                  }`}
-                >
-                  Create account
-                </button>
-              </div>
-
-              {!isFirebaseConfigured && (
-                <div className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] text-amber-900 flex items-start gap-2">
-                  <ShieldAlert className="w-4 h-4 text-amber-600 flex-none mt-0.5" />
-                  <div>
-                    <strong>Firebase Web SDK keys not set in frontend/.env.</strong> Add your{' '}
-                    <code className="font-mono">VITE_FIREBASE_*</code> config for{' '}
-                    <code className="font-mono">hunters-shield</code>, or test locally in Prototype
-                    Mode below.
-                  </div>
-                </div>
-              )}
-
-              {errorMsg && (
-                <div
-                  role="alert"
-                  className="mb-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[12px] text-red-800 flex items-start gap-2"
-                >
-                  <AlertCircle className="w-4 h-4 text-red-600 flex-none mt-0.5" />
-                  <span>{errorMsg}</span>
-                </div>
-              )}
-
-              {infoMsg && (
-                <div
-                  role="status"
-                  className="mb-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-[12px] text-emerald-800 flex items-start gap-2"
-                >
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-none mt-0.5" />
-                  <span>{infoMsg}</span>
-                </div>
-              )}
-
-              <form onSubmit={handleSubmit} noValidate>
-                {isSignup && (
-                  <div className="mb-3">
-                    <label
-                      htmlFor="fullName"
-                      className="block text-[#394a60] text-[11.5px] font-bold mb-1.5"
-                    >
-                      Full name
-                    </label>
+                    Full name
+                  </label>
+                  <div className="relative">
+                    <User className="w-4 h-4 text-[#8b98a9] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       id="fullName"
                       type="text"
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
-                      placeholder="Enter your full name"
+                      placeholder="Your full name"
                       autoComplete="name"
-                      className="w-full h-[44px] border border-[#dfe6ee] rounded-[11px] px-3.5 text-[#17263c] text-[13px] bg-white outline-none transition focus:border-[#75a9e6] focus:shadow-[0_0_0_3px_#edf5ff]"
+                      className="w-full h-[43px] border border-[#dfe6ee] rounded-[11px] pl-10 pr-3.5 text-[#17263c] text-[13px] bg-white outline-none transition focus:border-[#1769d2] focus:shadow-[0_0_0_3px_#edf5ff]"
                     />
                   </div>
-                )}
+                </div>
+              )}
 
-                <div className="mb-3">
-                  <label htmlFor="email" className="block text-[#394a60] text-[11.5px] font-bold mb-1.5">
-                    Email address
-                  </label>
+              <div className="mb-3">
+                <label htmlFor="email" className="block text-[#394a60] text-[11.5px] font-bold mb-1">
+                  Email
+                </label>
+                <div className="relative">
+                  <Mail className="w-4 h-4 text-[#8b98a9] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     id="email"
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="Enter your email address"
+                    placeholder="you@example.com"
                     autoComplete="email"
                     required
-                    className="w-full h-[44px] border border-[#dfe6ee] rounded-[11px] px-3.5 text-[#17263c] text-[13px] bg-white outline-none transition focus:border-[#75a9e6] focus:shadow-[0_0_0_3px_#edf5ff]"
+                    className="w-full h-[43px] border border-[#dfe6ee] rounded-[11px] pl-10 pr-3.5 text-[#17263c] text-[13px] bg-white outline-none transition focus:border-[#1769d2] focus:shadow-[0_0_0_3px_#edf5ff]"
                   />
                 </div>
+              </div>
 
+              <div className="mb-2.5">
+                <label
+                  htmlFor="password"
+                  className="block text-[#394a60] text-[11.5px] font-bold mb-1"
+                >
+                  Password
+                </label>
+                <div className="relative">
+                  <Lock className="w-4 h-4 text-[#8b98a9] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    id="password"
+                    type={showPassword ? 'text' : 'password'}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Your password"
+                    autoComplete={isSignup ? 'new-password' : 'current-password'}
+                    required
+                    className="w-full h-[43px] border border-[#dfe6ee] rounded-[11px] pl-10 pr-10 text-[#17263c] text-[13px] bg-white outline-none transition focus:border-[#1769d2] focus:shadow-[0_0_0_3px_#edf5ff]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#718096] hover:text-[#10284b]"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+
+              {isSignup && (
                 <div className="mb-3">
                   <label
-                    htmlFor="password"
-                    className="block text-[#394a60] text-[11.5px] font-bold mb-1.5"
+                    htmlFor="confirmPassword"
+                    className="block text-[#394a60] text-[11.5px] font-bold mb-1"
                   >
-                    Password
+                    Confirm password
                   </label>
                   <div className="relative">
-                    <input
-                      id="password"
-                      type={showPassword ? 'text' : 'password'}
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Enter your password"
-                      autoComplete={isSignup ? 'new-password' : 'current-password'}
-                      required
-                      className="w-full h-[44px] border border-[#dfe6ee] rounded-[11px] pl-3.5 pr-11 text-[#17263c] text-[13px] bg-white outline-none transition focus:border-[#75a9e6] focus:shadow-[0_0_0_3px_#edf5ff]"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword((prev) => !prev)}
-                      aria-label={showPassword ? 'Hide password' : 'Show password'}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#718096] hover:text-[#10284b]"
-                    >
-                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                    </button>
-                  </div>
-                </div>
-
-                {isSignup && (
-                  <div className="mb-3">
-                    <label
-                      htmlFor="confirmPassword"
-                      className="block text-[#394a60] text-[11.5px] font-bold mb-1.5"
-                    >
-                      Confirm password
-                    </label>
+                    <Lock className="w-4 h-4 text-[#8b98a9] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       id="confirmPassword"
                       type={showPassword ? 'text' : 'password'}
@@ -308,109 +393,66 @@ export const AuthPage: React.FC = () => {
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       placeholder="Re-enter your password"
                       autoComplete="new-password"
-                      className="w-full h-[44px] border border-[#dfe6ee] rounded-[11px] px-3.5 text-[#17263c] text-[13px] bg-white outline-none transition focus:border-[#75a9e6] focus:shadow-[0_0_0_3px_#edf5ff]"
+                      className="w-full h-[43px] border border-[#dfe6ee] rounded-[11px] pl-10 pr-3.5 text-[#17263c] text-[13px] bg-white outline-none transition focus:border-[#1769d2] focus:shadow-[0_0_0_3px_#edf5ff]"
                     />
                   </div>
-                )}
-
-                <div className="flex items-center justify-between mt-1 mb-4 text-[11px] text-[#718096]">
-                  <label className="flex items-center gap-2 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={rememberMe}
-                      onChange={(e) => setRememberMe(e.target.checked)}
-                      className="accent-[#1769d2]"
-                    />
-                    <span>Remember me</span>
-                  </label>
-                  {!isSignup && (
-                    <button
-                      type="button"
-                      onClick={handleForgotPassword}
-                      className="text-[#1769d2] font-bold hover:underline"
-                    >
-                      Forgot password?
-                    </button>
-                  )}
                 </div>
+              )}
 
-                <button
-                  type="submit"
-                  disabled={submitting || !isFirebaseConfigured}
-                  className="hs-btn-primary w-full h-[46px] flex items-center justify-center gap-2"
-                >
-                  {submitting ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>{isSignup ? 'Creating account...' : 'Signing in...'}</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>{isSignup ? 'Create account' : 'Log in securely'}</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </>
-                  )}
-                </button>
-              </form>
-
-              <div className="relative my-3 flex items-center justify-center">
-                <span className="h-px w-full bg-[#e5ebf2]" />
-                <span className="bg-[#fcfdff] px-3 text-[11px] font-semibold text-[#8a97a7]">
-                  or
-                </span>
-                <span className="h-px w-full bg-[#e5ebf2]" />
+              <div className="flex items-center justify-between mt-1 mb-4 text-[11.5px] text-[#718096]">
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={rememberMe}
+                    onChange={(e) => setRememberMe(e.target.checked)}
+                    className="accent-[#10284b]"
+                  />
+                  <span>Remember me</span>
+                </label>
+                {!isSignup && (
+                  <button
+                    type="button"
+                    onClick={handleForgotPassword}
+                    className="text-[#1769d2] font-bold hover:underline"
+                  >
+                    Forgot password?
+                  </button>
+                )}
               </div>
 
               <button
-                type="button"
+                type="submit"
                 disabled={submitting || !isFirebaseConfigured}
-                onClick={handleGoogleSignIn}
-                className="w-full h-[44px] rounded-[12px] border border-[#dfe6ee] bg-white text-[#17263c] text-[13px] font-bold flex items-center justify-center gap-2.5 hover:bg-[#f8fbff] disabled:opacity-55 disabled:cursor-not-allowed transition"
+                className="w-full h-[46px] rounded-[12px] border-0 bg-gradient-to-r from-[#10284b] via-[#15437c] to-[#1769d2] text-white text-[12.5px] font-extrabold uppercase tracking-[1px] flex items-center justify-center gap-2 shadow-[0_10px_22px_rgba(16,40,75,0.20)] hover:-translate-y-0.5 disabled:opacity-60 disabled:cursor-not-allowed transition cursor-pointer"
               >
-                <svg className="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
-                  <path
-                    fill="#EA4335"
-                    d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.9C6.2 7.3 8.9 5 12 5z"
-                  />
-                  <path
-                    fill="#4285F4"
-                    d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.7-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"
-                  />
-                  <path
-                    fill="#FBBC05"
-                    d="M5.3 14.7c-.2-.8-.4-1.7-.4-2.7s.2-1.9.4-2.7L1.6 6.4C.6 8.2 0 10.1 0 12s.6 3.8 1.6 5.6l3.7-2.9z"
-                  />
-                  <path
-                    fill="#34A853"
-                    d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.9C3.5 20.4 7.4 23 12 23z"
-                  />
-                </svg>
-                <span>Continue with Google</span>
+                {submitting ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>{isSignup ? 'Creating account...' : 'Signing in...'}</span>
+                  </>
+                ) : (
+                  <span>{isSignup ? 'Create account' : 'Log in'}</span>
+                )}
               </button>
+            </form>
 
-              {!isFirebaseConfigured && isDevDemoAuthAllowed && (
-                <button
-                  type="button"
-                  onClick={handleLocalPrototypeContinue}
-                  className="mt-2.5 w-full h-[44px] rounded-[12px] border border-[#d8e3ef] bg-white text-[#10284b] text-[12.5px] font-bold hover:shadow-[0_8px_20px_rgba(22,43,73,0.07)] transition"
-                >
-                  Continue in Local Prototype Mode (No Firebase)
-                </button>
-              )}
+            {!isFirebaseConfigured && isDevDemoAuthAllowed && (
+              <button
+                type="button"
+                onClick={handleLocalPrototypeContinue}
+                className="mt-2.5 w-full h-[42px] rounded-[11px] border border-[#d8e3ef] bg-[#f8fbff] text-[#10284b] text-[12px] font-bold hover:border-[#1769d2] transition cursor-pointer"
+              >
+                Continue in Local Prototype Mode (No Firebase)
+              </button>
+            )}
 
-              <p className="text-[10px] leading-[1.5] text-[#97a2b1] text-center mt-3 mb-0">
-                By continuing, you agree to Hunter&apos;s Shield prototype safety terms. Never
-                submit real banking credentials.
-              </p>
-
-              <div className="flex justify-center items-center gap-2 mt-3 text-[11px] text-[#78879a]">
-                <b className="text-[#159768] text-[14px]">✦</b>
-                <span>Never share your UPI PIN or OTP with anyone.</span>
-              </div>
+            <div className="flex justify-center items-center gap-1.5 mt-4 text-[11px] text-[#78879a]">
+              <b className="text-[#159768] text-[13px]">✦</b>
+              <span>Never share your UPI PIN or OTP with anyone.</span>
             </div>
           </div>
-        </div>
-      </section>
-    </main>
+        </main>
+      </div>
+    </div>
   );
 };

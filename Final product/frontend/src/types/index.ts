@@ -15,6 +15,7 @@ export interface LanguageOption {
   nativeName: string;
   englishName: string;
   symbol: string;
+  chooseHeading: string;
   greeting: string;
   safetyBanner: string;
 }
