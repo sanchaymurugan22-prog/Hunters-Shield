@@ -231,3 +231,119 @@ def test_packaged_checksum_rejects_tampered_pkl_files(tmp_path, rel_path):
     service = V3ModelService(Settings(ml_artifact_source="packaged"))
     with pytest.raises(V3ModelLoadError, match=rel_path):
         service._verify_packaged_checksums(pkg_dir)
+
+
+def _reset_firebase_security_state(monkeypatch):
+    from app.core import security
+    from app.core.config import get_settings
+
+    monkeypatch.setattr(security, "_firebase_app", None)
+    monkeypatch.setattr(security, "_firebase_init_attempted", False)
+    monkeypatch.setattr(security, "_firebase_has_credentials", False)
+    get_settings.cache_clear()
+
+
+def test_public_firebase_token_verification_without_service_account(monkeypatch):
+    """Firebase ID tokens verify via Google public certs without service-account credentials."""
+    from google.oauth2 import id_token as google_id_token
+    from app.core import security
+    from app.core.config import get_settings
+
+    _reset_firebase_security_state(monkeypatch)
+    monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.setenv("DEV_ALLOW_MOCK_AUTH", "false")
+    monkeypatch.setenv("FIREBASE_PROJECT_ID", "hunters-shield")
+    monkeypatch.setenv("FIREBASE_SERVICE_ACCOUNT_JSON", "")
+    monkeypatch.setenv("GOOGLE_APPLICATION_CREDENTIALS", "")
+    get_settings.cache_clear()
+
+    captured = {}
+
+    def fake_verify_firebase_token(token, request, audience=None, clock_skew_in_seconds=0):
+        captured["token"] = token
+        captured["audience"] = audience
+        return {
+            "aud": "hunters-shield",
+            "iss": "https://securetoken.google.com/hunters-shield",
+            "sub": "firebase-user-123",
+            "email": "user@example.com",
+        }
+
+    monkeypatch.setattr(google_id_token, "verify_firebase_token", fake_verify_firebase_token)
+    try:
+        assert security.get_firestore_client(get_settings()) is None
+        app = create_app()
+        with TestClient(app) as client:
+            res = client.get(
+                "/api/v1/assessments/presets",
+                headers={"Authorization": "Bearer header.payload.signature"},
+            )
+            assert res.status_code == 200
+            assert captured["audience"] == "hunters-shield"
+            assert captured["token"] == "header.payload.signature"
+    finally:
+        _reset_firebase_security_state(monkeypatch)
+
+
+def test_firebase_token_verification_rejects_invalid_or_mismatched_token(monkeypatch):
+    """Expired, wrong-project, or malformed tokens return HTTP 401."""
+    from google.oauth2 import id_token as google_id_token
+    from app.core.config import get_settings
+
+    _reset_firebase_security_state(monkeypatch)
+    monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.setenv("DEV_ALLOW_MOCK_AUTH", "false")
+    monkeypatch.setenv("FIREBASE_PROJECT_ID", "hunters-shield")
+    monkeypatch.setenv("FIREBASE_SERVICE_ACCOUNT_JSON", "")
+    get_settings.cache_clear()
+
+    def fake_verify_fail(*args, **kwargs):
+        raise ValueError("Wrong audience")
+
+    monkeypatch.setattr(google_id_token, "verify_firebase_token", fake_verify_fail)
+    try:
+        app = create_app()
+        with TestClient(app) as client:
+            res_bad = client.get(
+                "/api/v1/assessments/presets",
+                headers={"Authorization": "Bearer header.payload.signature"},
+            )
+            assert res_bad.status_code == 401
+            assert res_bad.json()["detail"] == "Invalid or expired Firebase authentication token."
+
+            res_malformed = client.get(
+                "/api/v1/assessments/presets",
+                headers={"Authorization": "Bearer not-a-jwt"},
+            )
+            assert res_malformed.status_code == 401
+    finally:
+        _reset_firebase_security_state(monkeypatch)
+
+
+def test_firebase_token_verification_returns_503_on_cert_transport_error(monkeypatch):
+    """Google certificate fetch errors return 503 instead of misreporting invalid token."""
+    from google.auth.exceptions import TransportError
+    from google.oauth2 import id_token as google_id_token
+    from app.core.config import get_settings
+
+    _reset_firebase_security_state(monkeypatch)
+    monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.setenv("DEV_ALLOW_MOCK_AUTH", "false")
+    monkeypatch.setenv("FIREBASE_PROJECT_ID", "hunters-shield")
+    monkeypatch.setenv("FIREBASE_SERVICE_ACCOUNT_JSON", "")
+    get_settings.cache_clear()
+
+    def fake_verify_transport_error(*args, **kwargs):
+        raise TransportError("Could not reach Google public certs")
+
+    monkeypatch.setattr(google_id_token, "verify_firebase_token", fake_verify_transport_error)
+    try:
+        app = create_app()
+        with TestClient(app) as client:
+            res = client.get(
+                "/api/v1/assessments/presets",
+                headers={"Authorization": "Bearer header.payload.signature"},
+            )
+            assert res.status_code == 503
+    finally:
+        _reset_firebase_security_state(monkeypatch)
