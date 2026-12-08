@@ -74,7 +74,7 @@ export const AssessmentResultCard: React.FC<AssessmentResultCardProps> = ({
             <span>Scam Exposure Score (V3)</span>
             <span>Threshold: {(result.scam_exposure_threshold * 100).toFixed(0)}%</span>
           </div>
-          <div className="text-2xl font-extrabold text-[#10284b] mb-2">{exposurePct}%</div>
+          <div className="text-2xl font-extrabold font-mono tabular-nums text-[#0c2142] mb-2">{exposurePct}%</div>
           <div className="h-2 rounded-full bg-[#eef2f6] overflow-hidden">
             <div
               className="h-full rounded-full bg-gradient-to-r from-[#1769d2] to-[#f28a32] transition-all"
@@ -88,7 +88,7 @@ export const AssessmentResultCard: React.FC<AssessmentResultCardProps> = ({
             <span>Transaction Fraud Score (V3)</span>
             <span>Threshold: {(result.transaction_fraud_threshold * 100).toFixed(0)}%</span>
           </div>
-          <div className="text-2xl font-extrabold text-[#10284b] mb-2">{fraudPct}%</div>
+          <div className="text-2xl font-extrabold font-mono tabular-nums text-[#0c2142] mb-2">{fraudPct}%</div>
           <div className="h-2 rounded-full bg-[#eef2f6] overflow-hidden">
             <div
               className="h-full rounded-full bg-gradient-to-r from-[#159768] to-[#dc2626] transition-all"

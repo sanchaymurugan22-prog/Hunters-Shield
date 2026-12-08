@@ -148,7 +148,7 @@ export const AnalystDashboardPage: React.FC = () => {
           <small className="text-[10px] font-bold uppercase text-[#718096]">
             Synthetic Transactions
           </small>
-          <div className="text-2xl font-extrabold text-[#10284b] mt-1">
+          <div className="text-2xl font-extrabold font-mono tabular-nums text-[#10284b] mt-1">
             {data.dataset_summary.total_synthetic_transactions.toLocaleString()}
           </div>
           <span className="text-[10px] text-[#8b98a8]">V3 dual-target dataset</span>
@@ -156,7 +156,7 @@ export const AnalystDashboardPage: React.FC = () => {
 
         <div className="hs-card-surface p-4">
           <small className="text-[10px] font-bold uppercase text-[#718096]">Scam Attempts</small>
-          <div className="text-2xl font-extrabold text-[#f28a32] mt-1">
+          <div className="text-2xl font-extrabold font-mono tabular-nums text-[#f28a32] mt-1">
             {data.dataset_summary.scam_attempts.toLocaleString()}
           </div>
           <span className="text-[10px] text-[#8b98a8]">
@@ -168,7 +168,7 @@ export const AnalystDashboardPage: React.FC = () => {
           <small className="text-[10px] font-bold uppercase text-[#718096]">
             Successful Fraud (Synthetic)
           </small>
-          <div className="text-2xl font-extrabold text-red-600 mt-1">
+          <div className="text-2xl font-extrabold font-mono tabular-nums text-red-600 mt-1">
             {data.dataset_summary.successful_fraud.toLocaleString()}
           </div>
           <span className="text-[10px] text-[#8b98a8]">
@@ -180,7 +180,7 @@ export const AnalystDashboardPage: React.FC = () => {
           <small className="text-[10px] font-bold uppercase text-[#718096]">
             Unsuccessful / Blocked Attempts
           </small>
-          <div className="text-2xl font-extrabold text-[#159768] mt-1">
+          <div className="text-2xl font-extrabold font-mono tabular-nums text-[#159768] mt-1">
             {data.dataset_summary.prevented_or_unsuccessful_attempts.toLocaleString()}
           </div>
           <span className="text-[10px] text-[#8b98a8]">Scam attempts without payout</span>

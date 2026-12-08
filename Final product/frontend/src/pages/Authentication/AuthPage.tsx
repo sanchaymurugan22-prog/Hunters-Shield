@@ -11,6 +11,7 @@ import {
   Lock,
   Mail,
   ShieldAlert,
+  ShieldCheck,
   User,
 } from 'lucide-react';
 import { ShieldLogo } from '../../components/ShieldLogo';
@@ -135,27 +136,27 @@ export const AuthPage: React.FC = () => {
       <div className="hs-brand-stripe flex-none" />
 
       <div className="flex-1 w-full grid grid-cols-1 md:grid-cols-[0.40fr_0.60fr]">
-        {/* Left Dark Hero Brand Panel */}
+        {/* Left Obsidian-Navy Hero Panel */}
         <aside className="hs-auth-visual hidden md:flex">
-          <div className="relative z-10 flex items-center gap-3 font-extrabold tracking-[1.1px] text-[14px]">
+          <div className="relative z-10 flex items-center gap-3 font-extrabold tracking-[1.2px] text-[14px]">
             <ShieldLogo variant="sidebar" className="w-[36px] h-[42px]" />
             <span>
               HUNTER&apos;S <em className="not-italic text-[#ffad62]">SHIELD</em>
             </span>
           </div>
 
-          <div className="relative z-10 max-w-[400px] my-6">
-            <div className="text-[11px] font-extrabold uppercase tracking-[2.4px] text-[#ffad62] mb-3">
+          <div className="relative z-10 max-w-[400px] my-4 hs-animate-enter">
+            <div className="text-[11px] font-extrabold uppercase tracking-[2.4px] text-[#ffad62] mb-2.5">
               Welcome
             </div>
-            <h2 className="text-[36px] lg:text-[46px] leading-[1.04] tracking-[-1.2px] font-black uppercase m-0">
+            <h2 className="text-[36px] lg:text-[45px] leading-[1.03] tracking-[-1.2px] font-black uppercase m-0">
               <span className="block text-white">Stay one</span>
               <span className="block text-white">step ahead</span>
               <span className="block text-[#ffad62]">of digital</span>
               <span className="block text-[#38d399]">scams.</span>
             </h2>
 
-            <ul className="mt-6 space-y-2.5 pl-0 list-none m-0 text-[13px] text-[#dce8f5]">
+            <ul className="mt-5 space-y-2.5 pl-0 list-none m-0 text-[13px] text-[#dce8f5]">
               <li className="flex items-center gap-2.5">
                 <span className="w-2 h-2 rounded-full bg-[#f28a32] flex-none" />
                 <span>Assess suspicious calls, messages, and QR requests</span>
@@ -169,10 +170,30 @@ export const AuthPage: React.FC = () => {
                 <span>Safety guidance tailored in 10 Indian languages</span>
               </li>
             </ul>
+
+            {/* Frosted Security Telemetry Card */}
+            <div className="mt-6 rounded-2xl bg-white/[0.08] border border-white/15 backdrop-blur-md p-3.5 flex items-center justify-between gap-3 shadow-[0_14px_32px_rgba(0,0,0,0.18)]">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-[#159768]/25 border border-[#38d399]/35 text-[#38d399] grid place-items-center flex-none">
+                  <ShieldCheck className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <strong className="block text-[12px] text-white truncate">
+                    V3 Protection Console
+                  </strong>
+                  <small className="block text-[10.5px] text-[#c5d8eb] truncate">
+                    Scam Exposure + Fraud Risk Scoring
+                  </small>
+                </div>
+              </div>
+              <span className="rounded-full bg-[#38d399]/20 border border-[#38d399]/35 px-2.5 py-0.5 text-[10px] font-bold text-[#9ff3d1] flex-none">
+                Ready
+              </span>
+            </div>
           </div>
 
           <div className="relative z-10 text-[#c8d9eb] text-[11px] flex items-center gap-2.5">
-            <span className="w-[7px] h-[7px] bg-[#55d39a] rounded-full shadow-[0_0_0_4px_rgba(85,211,154,0.13)]" />
+            <span className="w-[7px] h-[7px] bg-[#55d39a] rounded-full shadow-[0_0_0_4px_rgba(85,211,154,0.16)]" />
             <span>Your safety. Your choice. Your control.</span>
           </div>
         </aside>
@@ -190,25 +211,25 @@ export const AuthPage: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('/language')}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#e5ebf2] bg-white px-3.5 py-1.5 text-[12px] font-bold text-[#10284b] shadow-[0_4px_14px_rgba(16,40,75,0.06)] hover:border-[#b8d2ef] transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#dce6f2] bg-white/95 backdrop-blur-sm px-3.5 py-1.5 text-[12px] font-bold text-[#0c2142] shadow-[0_6px_18px_rgba(16,40,75,0.07)] hover:border-[#9dc0ea] transition cursor-pointer"
             >
               <Globe className="w-3.5 h-3.5 text-[#f28a32]" />
               <span>{languageOption.englishName}</span>
-              <ChevronDown className="w-3.5 h-3.5 text-[#718096]" />
+              <ChevronDown className="w-3.5 h-3.5 text-[#64748b]" />
             </button>
           </div>
 
-          {/* Floating White Card */}
-          <div className="w-full max-w-[440px] rounded-[22px] bg-white border border-[#e5ebf2] shadow-[0_24px_64px_rgba(16,40,75,0.09)] p-6 sm:p-7">
+          {/* Floating Glass-Elevated Auth Card */}
+          <div className="w-full max-w-[445px] rounded-[24px] bg-white/95 backdrop-blur-md border border-[#e2ebf5] shadow-[0_28px_72px_-12px_rgba(12,33,66,0.14),inset_0_1px_0_#ffffff] p-6 sm:p-7 hs-animate-enter">
             {/* Segmented Pill Tabs */}
-            <div className="grid grid-cols-2 bg-[#f3f5f9] rounded-xl p-1 mb-5">
+            <div className="grid grid-cols-2 bg-[#f1f4f9] rounded-xl p-1 mb-5">
               <button
                 type="button"
                 onClick={() => switchMode('login')}
-                className={`border-0 rounded-[9px] py-2.5 text-[11.5px] font-extrabold uppercase tracking-[0.8px] cursor-pointer transition ${
+                className={`border-0 rounded-[9px] py-2.5 text-[11.5px] font-extrabold uppercase tracking-[0.9px] cursor-pointer transition ${
                   !isSignup
-                    ? 'bg-[#10284b] text-white shadow-[0_4px_12px_rgba(16,40,75,0.22)]'
-                    : 'bg-transparent text-[#718096] hover:text-[#10284b]'
+                    ? 'bg-gradient-to-r from-[#0c2142] to-[#174b8c] text-white shadow-[0_6px_14px_rgba(16,40,75,0.24)]'
+                    : 'bg-transparent text-[#64748b] hover:text-[#0c2142]'
                 }`}
               >
                 Log in
@@ -216,10 +237,10 @@ export const AuthPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => switchMode('signup')}
-                className={`border-0 rounded-[9px] py-2.5 text-[11.5px] font-extrabold uppercase tracking-[0.8px] cursor-pointer transition ${
+                className={`border-0 rounded-[9px] py-2.5 text-[11.5px] font-extrabold uppercase tracking-[0.9px] cursor-pointer transition ${
                   isSignup
-                    ? 'bg-[#10284b] text-white shadow-[0_4px_12px_rgba(16,40,75,0.22)]'
-                    : 'bg-transparent text-[#718096] hover:text-[#10284b]'
+                    ? 'bg-gradient-to-r from-[#0c2142] to-[#174b8c] text-white shadow-[0_6px_14px_rgba(16,40,75,0.24)]'
+                    : 'bg-transparent text-[#64748b] hover:text-[#0c2142]'
                 }`}
               >
                 Sign up
@@ -227,10 +248,10 @@ export const AuthPage: React.FC = () => {
             </div>
 
             <div className="mb-4">
-              <h1 className="text-[24px] sm:text-[26px] tracking-[-0.8px] text-[#10284b] m-0 font-extrabold">
+              <h1 className="text-[25px] sm:text-[27px] tracking-[-0.9px] text-[#0c2142] m-0 font-extrabold">
                 {isSignup ? 'Create your account' : 'Welcome back'}
               </h1>
-              <p className="text-[12px] text-[#718096] mt-1 mb-0">
+              <p className="text-[12.5px] text-[#64748b] mt-1 mb-0">
                 {isSignup
                   ? 'Set up your personal digital payment safety space.'
                   : 'Sign in securely to protect every digital payment.'}
@@ -267,12 +288,12 @@ export const AuthPage: React.FC = () => {
               </div>
             )}
 
-            {/* Google Sign-In First (matching clean modern reference) */}
+            {/* Google Sign-In */}
             <button
               type="button"
               disabled={submitting || !isFirebaseConfigured}
               onClick={handleGoogleSignIn}
-              className="w-full h-[44px] rounded-[11px] border border-[#dfe6ee] bg-white text-[#10284b] text-[13px] font-bold flex items-center justify-center gap-2.5 hover:bg-[#f8fbff] hover:border-[#b8d2ef] disabled:opacity-55 disabled:cursor-not-allowed transition cursor-pointer"
+              className="w-full h-[45px] rounded-[12px] border border-[#dce4ef] bg-white text-[#0c2142] text-[13px] font-bold flex items-center justify-center gap-2.5 shadow-[0_2px_8px_rgba(16,40,75,0.03)] hover:bg-[#f8fbff] hover:border-[#9dc0ea] disabled:opacity-55 disabled:cursor-not-allowed transition cursor-pointer"
             >
               <svg className="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
                 <path
@@ -308,7 +329,7 @@ export const AuthPage: React.FC = () => {
                 <div className="mb-3">
                   <label
                     htmlFor="fullName"
-                    className="block text-[#394a60] text-[11.5px] font-bold mb-1"
+                    className="block text-[#334155] text-[11.5px] font-bold mb-1"
                   >
                     Full name
                   </label>
@@ -321,14 +342,14 @@ export const AuthPage: React.FC = () => {
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="Your full name"
                       autoComplete="name"
-                      className="w-full h-[43px] border border-[#dfe6ee] rounded-[11px] pl-10 pr-3.5 text-[#17263c] text-[13px] bg-white outline-none transition focus:border-[#1769d2] focus:shadow-[0_0_0_3px_#edf5ff]"
+                      className="w-full h-[44px] border border-[#dce4ef] rounded-[11px] pl-10 pr-3.5 text-[#17263c] text-[13px] bg-white outline-none transition focus:border-[#1769d2] focus:shadow-[0_0_0_3px_#edf5ff]"
                     />
                   </div>
                 </div>
               )}
 
               <div className="mb-3">
-                <label htmlFor="email" className="block text-[#394a60] text-[11.5px] font-bold mb-1">
+                <label htmlFor="email" className="block text-[#334155] text-[11.5px] font-bold mb-1">
                   Email
                 </label>
                 <div className="relative">
@@ -341,7 +362,7 @@ export const AuthPage: React.FC = () => {
                     placeholder="you@example.com"
                     autoComplete="email"
                     required
-                    className="w-full h-[43px] border border-[#dfe6ee] rounded-[11px] pl-10 pr-3.5 text-[#17263c] text-[13px] bg-white outline-none transition focus:border-[#1769d2] focus:shadow-[0_0_0_3px_#edf5ff]"
+                    className="w-full h-[44px] border border-[#dce4ef] rounded-[11px] pl-10 pr-3.5 text-[#17263c] text-[13px] bg-white outline-none transition focus:border-[#1769d2] focus:shadow-[0_0_0_3px_#edf5ff]"
                   />
                 </div>
               </div>
@@ -349,7 +370,7 @@ export const AuthPage: React.FC = () => {
               <div className="mb-2.5">
                 <label
                   htmlFor="password"
-                  className="block text-[#394a60] text-[11.5px] font-bold mb-1"
+                  className="block text-[#334155] text-[11.5px] font-bold mb-1"
                 >
                   Password
                 </label>
@@ -363,7 +384,7 @@ export const AuthPage: React.FC = () => {
                     placeholder="Your password"
                     autoComplete={isSignup ? 'new-password' : 'current-password'}
                     required
-                    className="w-full h-[43px] border border-[#dfe6ee] rounded-[11px] pl-10 pr-10 text-[#17263c] text-[13px] bg-white outline-none transition focus:border-[#1769d2] focus:shadow-[0_0_0_3px_#edf5ff]"
+                    className="w-full h-[44px] border border-[#dce4ef] rounded-[11px] pl-10 pr-10 text-[#17263c] text-[13px] bg-white outline-none transition focus:border-[#1769d2] focus:shadow-[0_0_0_3px_#edf5ff]"
                   />
                   <button
                     type="button"
@@ -380,7 +401,7 @@ export const AuthPage: React.FC = () => {
                 <div className="mb-3">
                   <label
                     htmlFor="confirmPassword"
-                    className="block text-[#394a60] text-[11.5px] font-bold mb-1"
+                    className="block text-[#334155] text-[11.5px] font-bold mb-1"
                   >
                     Confirm password
                   </label>
@@ -393,13 +414,13 @@ export const AuthPage: React.FC = () => {
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       placeholder="Re-enter your password"
                       autoComplete="new-password"
-                      className="w-full h-[43px] border border-[#dfe6ee] rounded-[11px] pl-10 pr-3.5 text-[#17263c] text-[13px] bg-white outline-none transition focus:border-[#1769d2] focus:shadow-[0_0_0_3px_#edf5ff]"
+                      className="w-full h-[44px] border border-[#dce4ef] rounded-[11px] pl-10 pr-3.5 text-[#17263c] text-[13px] bg-white outline-none transition focus:border-[#1769d2] focus:shadow-[0_0_0_3px_#edf5ff]"
                     />
                   </div>
                 </div>
               )}
 
-              <div className="flex items-center justify-between mt-1 mb-4 text-[11.5px] text-[#718096]">
+              <div className="flex items-center justify-between mt-1 mb-4 text-[11.5px] text-[#64748b]">
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
                     type="checkbox"
@@ -423,7 +444,7 @@ export const AuthPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={submitting || !isFirebaseConfigured}
-                className="w-full h-[46px] rounded-[12px] border-0 bg-gradient-to-r from-[#10284b] via-[#15437c] to-[#1769d2] text-white text-[12.5px] font-extrabold uppercase tracking-[1px] flex items-center justify-center gap-2 shadow-[0_10px_22px_rgba(16,40,75,0.20)] hover:-translate-y-0.5 disabled:opacity-60 disabled:cursor-not-allowed transition cursor-pointer"
+                className="w-full h-[48px] rounded-[12px] border-0 bg-gradient-to-r from-[#0c2142] via-[#154580] to-[#1769d2] text-white text-[12.5px] font-extrabold uppercase tracking-[1.1px] flex items-center justify-center gap-2 shadow-[0_14px_28px_-6px_rgba(16,40,75,0.32),inset_0_1px_0_rgba(255,255,255,0.22)] hover:-translate-y-0.5 disabled:opacity-60 disabled:cursor-not-allowed transition cursor-pointer"
               >
                 {submitting ? (
                   <>
@@ -446,7 +467,7 @@ export const AuthPage: React.FC = () => {
               </button>
             )}
 
-            <div className="flex justify-center items-center gap-1.5 mt-4 text-[11px] text-[#78879a]">
+            <div className="flex justify-center items-center gap-1.5 mt-4 text-[11px] text-[#64748b]">
               <b className="text-[#159768] text-[13px]">✦</b>
               <span>Never share your UPI PIN or OTP with anyone.</span>
             </div>
