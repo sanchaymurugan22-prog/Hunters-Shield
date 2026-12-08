@@ -12,6 +12,7 @@ interface ChatMessage {
   role: 'user' | 'assistant';
   content: string;
   followUp?: string;
+  source?: 'rule_based_v3' | 'gemini' | 'rule_based_fallback';
 }
 
 const QUICK_PROMPTS = [
@@ -61,6 +62,11 @@ export const SafetyAssistantPage: React.FC = () => {
     setInput('');
     setSending(true);
 
+    const historyPayload = messages
+      .filter((m) => m.id !== 'welcome')
+      .slice(-6)
+      .map((m) => ({ role: m.role, content: m.content }));
+
     try {
       const token = await getIdToken();
       const res = await apiClient.chatAssistant(
@@ -68,6 +74,7 @@ export const SafetyAssistantPage: React.FC = () => {
           message: trimmed,
           language,
           latest_assessment: initialAssessment ?? null,
+          history: historyPayload,
         },
         token,
       );
@@ -78,6 +85,7 @@ export const SafetyAssistantPage: React.FC = () => {
           role: 'assistant',
           content: res.reply,
           followUp: res.follow_up_question,
+          source: res.source,
         },
       ]);
     } catch (err) {
@@ -95,14 +103,13 @@ export const SafetyAssistantPage: React.FC = () => {
     <div className="space-y-5">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="hs-kicker">Module D · V3 Rule-Based Safety Assistant</div>
+          <div className="hs-kicker">Module D · V3 Hybrid Safety Assistant</div>
           <h1 className="text-2xl md:text-3xl font-extrabold text-[#10284b] tracking-tight mt-1 mb-1">
             Safety Assistant
           </h1>
           <p className="text-xs md:text-sm text-[#61738a] m-0">
-            Active language: <strong>{languageOption.nativeName}</strong> · Powered by{' '}
-            <code className="font-mono">safety_assistant_v3.py</code> rules (Gemini integration is
-            prepared for a future phase).
+            Active language: <strong>{languageOption.nativeName}</strong> · Gemini AI explanations
+            paired with deterministic V3 safety rules.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -144,9 +151,22 @@ export const SafetyAssistantPage: React.FC = () => {
                 }`}
               >
                 {msg.role === 'assistant' && (
-                  <div className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#159768] mb-1">
-                    <Bot className="w-3.5 h-3.5" />
-                    <span>Hunter&apos;s Shield Assistant</span>
+                  <div className="flex items-center justify-between gap-2 text-[10px] font-extrabold uppercase tracking-wider text-[#159768] mb-1">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Bot className="w-3.5 h-3.5" />
+                      <span>Hunter&apos;s Shield Assistant</span>
+                    </span>
+                    {msg.source && (
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[9px] font-bold normal-case tracking-normal ${
+                          msg.source === 'gemini'
+                            ? 'bg-blue-50 text-[#1769d2] border border-blue-200'
+                            : 'bg-slate-100 text-[#475569] border border-slate-200'
+                        }`}
+                      >
+                        {msg.source === 'gemini' ? 'Gemini AI' : 'V3 Rules'}
+                      </span>
+                    )}
                   </div>
                 )}
                 <pre className="whitespace-pre-wrap font-sans m-0">{msg.content}</pre>

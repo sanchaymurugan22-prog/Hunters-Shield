@@ -35,8 +35,13 @@ class Settings(BaseSettings):
     firebase_app_check_enabled: bool = False
     dev_allow_mock_auth: bool = True
 
-    # Safety Assistant provider (Gemini is deferred)
-    assistant_provider: str = "rule_based_v3"
+    # Safety Assistant provider (Gemini Free Tier when GEMINI_API_KEY is set; rule_based_v3 fallback)
+    assistant_provider: str = "auto"
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-2.5-flash"
+    gemini_timeout_seconds: float = 12.0
+    gemini_max_requests_per_minute: int = 10
+    gemini_daily_limit_per_user: int = 50
 
     @property
     def cors_origins(self) -> List[str]:

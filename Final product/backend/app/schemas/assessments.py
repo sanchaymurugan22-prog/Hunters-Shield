@@ -90,7 +90,7 @@ class AssistantChatRequest(BaseModel):
 class AssistantChatResponse(BaseModel):
     reply: str
     follow_up_question: str
-    source: Literal["rule_based_v3"]
+    source: Literal["rule_based_v3", "gemini", "rule_based_fallback"]
     language: str
     safety_reminder: str
     gemini_status: str = "deferred_for_future_phase"

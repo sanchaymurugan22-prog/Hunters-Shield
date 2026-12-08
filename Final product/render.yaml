@@ -28,3 +28,9 @@ services:
         value: "true"
       - key: DEV_ALLOW_MOCK_AUTH
         value: "false"
+      - key: ASSISTANT_PROVIDER
+        value: auto
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: GEMINI_API_KEY
+        sync: false

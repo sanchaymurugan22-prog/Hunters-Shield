@@ -93,9 +93,10 @@ export interface AssistantChatRequest {
 export interface AssistantChatResponse {
   reply: string;
   follow_up_question: string;
-  source: 'gemini' | 'rule_based_fallback';
+  source: 'rule_based_v3' | 'gemini' | 'rule_based_fallback';
   language: string;
   safety_reminder: string;
+  gemini_status?: string;
 }
 
 export interface AnalystOverviewResponse {
