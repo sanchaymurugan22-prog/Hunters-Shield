@@ -9,10 +9,9 @@ import type {
   TransactionFeaturesInput,
 } from '../types';
 
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1').replace(
-  /\/+$/,
-  '',
-);
+export const API_BASE = (
+  import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1'
+).replace(/\/+$/, '');
 
 async function buildHeaders(idToken: string | null): Promise<Record<string, string>> {
   const headers: Record<string, string> = {
@@ -40,10 +39,17 @@ async function apiRequest<T>(
   idToken: string | null,
 ): Promise<T> {
   const headers = await buildHeaders(idToken);
-  const res = await fetch(`${API_BASE}${path}`, {
-    ...options,
-    headers: { ...headers, ...(options.headers as Record<string, string> | undefined) },
-  });
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}${path}`, {
+      ...options,
+      headers: { ...headers, ...(options.headers as Record<string, string> | undefined) },
+    });
+  } catch {
+    throw new Error(
+      `FastAPI ML backend is unreachable at ${API_BASE}. Start the local FastAPI server (port 8000) or deploy backend to Render and update VITE_API_BASE_URL.`,
+    );
+  }
 
   if (!res.ok) {
     let detail = `Request failed (${res.status})`;
@@ -64,7 +70,8 @@ async function apiRequest<T>(
 }
 
 export const apiClient = {
-  getHealth: () => apiRequest<{ status: string; models_loaded: boolean }>('/health', { method: 'GET' }, null),
+  getHealth: () =>
+    apiRequest<{ status: string; models_loaded: boolean }>('/health', { method: 'GET' }, null),
 
   assessScamExposure: (
     payload: {

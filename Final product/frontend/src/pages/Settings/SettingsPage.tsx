@@ -1,7 +1,9 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Globe, Lock, LogOut, Shield, Sparkles } from 'lucide-react';
+import { BackendStatusPill } from '../../components/BackendStatusPill';
 import { useAuth } from '../../context/AuthContext';
+import { API_BASE } from '../../services/apiClient';
 import { useLanguage } from '../../context/LanguageContext';
 import { saveUserProfile } from '../../services/firestoreService';
 
@@ -68,7 +70,7 @@ export const SettingsPage: React.FC = () => {
             <Lock className="w-4 h-4 text-[#159768]" />
             <span>Session &amp; Privacy</span>
           </div>
-          <div className="rounded-xl border border-[#e5ebf2] bg-white p-3.5 text-xs space-y-1">
+          <div className="rounded-xl border border-[#e5ebf2] bg-white p-3.5 text-xs space-y-2">
             <div>
               <strong>Signed in as:</strong> {user?.displayName} ({user?.email})
             </div>
@@ -79,6 +81,13 @@ export const SettingsPage: React.FC = () => {
                 : isFirebaseConfigured
                   ? 'Firebase Authentication (hunters-shield)'
                   : 'Local Session'}
+            </div>
+            <div>
+              <strong>ML API Endpoint:</strong>{' '}
+              <code className="font-mono text-[11px]">{API_BASE}</code>
+            </div>
+            <div className="pt-0.5">
+              <BackendStatusPill />
             </div>
             <p className="text-[11px] text-[#718096] pt-1 m-0">
               Hunter&apos;s Shield never stores UPI PINs, OTPs, or banking passwords.

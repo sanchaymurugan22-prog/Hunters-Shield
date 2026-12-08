@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Bot, Loader2, Send, ShieldAlert } from 'lucide-react';
+import { BackendStatusPill } from '../../components/BackendStatusPill';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { apiClient } from '../../services/apiClient';
@@ -104,10 +105,13 @@ export const SafetyAssistantPage: React.FC = () => {
             prepared for a future phase).
           </p>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-800">
-          <ShieldAlert className="w-3.5 h-3.5" />
-          Never enter UPI PIN, OTP, or passwords
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <BackendStatusPill />
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-800">
+            <ShieldAlert className="w-3.5 h-3.5" />
+            Never enter UPI PIN, OTP, or passwords
+          </span>
+        </div>
       </header>
 
       <div className="hs-card-surface p-4 md:p-5 flex flex-col gap-4">
@@ -126,7 +130,7 @@ export const SafetyAssistantPage: React.FC = () => {
         </div>
 
         {/* Message Feed */}
-        <div className="space-y-3 max-h-[440px] overflow-y-auto pr-1">
+        <div className="space-y-3 min-h-[240px] max-h-[calc(100dvh-340px)] overflow-y-auto pr-1">
           {messages.map((msg) => (
             <div
               key={msg.id}

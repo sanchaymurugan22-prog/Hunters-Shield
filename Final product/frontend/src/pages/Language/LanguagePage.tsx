@@ -11,34 +11,33 @@ export const LanguagePage: React.FC = () => {
     <main className="hs-onboarding-shell">
       <section className="hs-onboarding-screen" aria-label="Choose Language">
         <div className="hs-language-bg">
-          <div className="text-center mb-8 sm:mb-[34px]">
+          <div className="text-center mb-4 sm:mb-5">
             <div className="hs-kicker">A safer experience, in your language</div>
-            <h2 className="text-[30px] sm:text-[38px] tracking-[-1.2px] text-[#10284b] mt-3 mb-2.5 font-bold">
+            <h2 className="text-[24px] sm:text-[32px] tracking-[-1.1px] text-[#10284b] mt-1.5 mb-1 font-bold">
               Choose your language
             </h2>
-            <p className="text-[14px] text-[#718096] leading-[1.65] m-0">
-              Select the language you&apos;re most comfortable with.
-              <br />
-              You can update your preference anytime.
+            <p className="text-[12.5px] sm:text-[13px] text-[#718096] leading-[1.5] m-0">
+              Select the language you&apos;re most comfortable with. You can update your preference
+              anytime.
             </p>
           </div>
 
-          <div className="w-[min(850px,100%)] grid grid-cols-1 min-[381px]:grid-cols-2 gap-[9px] sm:gap-[13px]">
+          <div className="w-full max-w-[850px] grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {supportedLanguages.map((lang) => {
               const isSelected = language === lang.code;
               return (
                 <button
                   key={lang.code}
                   type="button"
-                  onClick={() => setLanguage(lang.code)}
+                  onClick={() => setLanguage(lang.code, true)}
                   aria-pressed={isSelected}
                   className={`hs-lang-card ${isSelected ? 'selected' : ''}`}
                 >
-                  <span className="w-[34px] h-[34px] sm:w-[42px] sm:h-[42px] rounded-xl grid place-items-center bg-[#f1f6fd] text-[#183b68] text-[15px] sm:text-[18px] font-bold flex-none">
+                  <span className="w-[34px] h-[34px] sm:w-[38px] sm:h-[38px] rounded-xl grid place-items-center bg-[#f1f6fd] text-[#183b68] text-[15px] sm:text-[17px] font-bold flex-none">
                     {lang.symbol}
                   </span>
                   <span className="flex-1 min-w-0">
-                    <strong className="block text-[12px] sm:text-[14px] text-[#21334c] mb-1 truncate">
+                    <strong className="block text-[12px] sm:text-[13.5px] text-[#21334c] mb-0.5 truncate">
                       {lang.nativeName}
                     </strong>
                     <small className="text-[10px] sm:text-[11px] text-[#8290a2] block">
@@ -59,7 +58,7 @@ export const LanguagePage: React.FC = () => {
             })}
           </div>
 
-          <div className="w-[min(850px,100%)] flex items-center justify-between gap-2.5 mt-[26px] flex-wrap">
+          <div className="w-full max-w-[850px] flex items-center justify-between gap-2.5 mt-4 sm:mt-5 flex-wrap">
             <div className="text-[12px] text-[#7b899b]">
               Your language:{' '}
               <strong className="text-[#10284b]">{languageOption.englishName}</strong>

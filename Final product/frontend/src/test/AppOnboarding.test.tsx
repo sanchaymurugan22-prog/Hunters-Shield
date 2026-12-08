@@ -1,11 +1,23 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { beforeEach, describe, expect, it } from 'vitest';
-import App from '../App';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { SUPPORTED_LANGUAGES } from '../utils/languages';
+
+vi.mock('../services/firebase', () => ({
+  app: null,
+  auth: null,
+  db: null,
+  storage: null,
+  appCheck: null,
+  isFirebaseConfigured: false,
+  isDevDemoAuthAllowed: true,
+}));
+
+import App from '../App';
 
 describe("Hunter's Shield Onboarding & Core Navigation", () => {
   beforeEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
   });
 
   it('lists all 10 supported languages in the exact approved order', () => {
@@ -47,7 +59,7 @@ describe("Hunter's Shield Onboarding & Core Navigation", () => {
     expect(screen.getByText(/Welcome back/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Continue with Google/i })).toBeInTheDocument();
 
-    // Enter Local Prototype Mode (when Firebase .env keys are not yet populated)
+    // Enter Local Prototype Mode in test environment
     fireEvent.click(screen.getByRole('button', { name: /Continue in Local Prototype Mode/i }));
 
     // Screen 4: Home Dashboard

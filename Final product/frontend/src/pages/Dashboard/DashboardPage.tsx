@@ -204,7 +204,7 @@ export const DashboardPage: React.FC = () => {
         <small className="text-[9px] text-[#8b98a8]">Simulated payment flows</small>
       </div>
 
-      <section className="grid grid-cols-4 gap-[7px] md:gap-3">
+      <section className="grid grid-cols-2 min-[380px]:grid-cols-4 gap-2 md:gap-3">
         {quickActions.map((act) => {
           const Icon = act.icon;
           return (
@@ -263,7 +263,13 @@ export const DashboardPage: React.FC = () => {
         <h3 className="text-[14px] text-[#10284b] m-0 tracking-[-0.2px] font-bold">
           Your overview
         </h3>
-        <small className="text-[9px] text-[#8b98a8]">Illustrative demo data · This month</small>
+        <button
+          type="button"
+          onClick={() => navigate('/transactions')}
+          className="text-[10px] font-bold text-[#1769d2] hover:underline"
+        >
+          View activity log →
+        </button>
       </div>
 
       <section className="grid grid-cols-1 lg:grid-cols-[1.05fr_0.95fr] gap-[11px] md:gap-[15px]">
@@ -277,7 +283,7 @@ export const DashboardPage: React.FC = () => {
             </span>
           </div>
 
-          <div className="flex items-center gap-[17px] md:gap-[22px] justify-center min-h-[158px]">
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-[17px] md:gap-[22px] justify-center min-h-[158px]">
             <div
               className="w-[132px] h-[132px] md:w-[150px] md:h-[150px] rounded-full grid place-items-center relative flex-none"
               style={{

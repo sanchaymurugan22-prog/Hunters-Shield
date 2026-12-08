@@ -53,17 +53,17 @@ export const AppLayout: React.FC = () => {
   };
 
   return (
-    <div className="max-w-[1500px] mx-auto md:h-screen md:overflow-hidden grid grid-cols-1 md:grid-cols-[210px_minmax(0,1fr)] lg:grid-cols-[245px_minmax(0,1fr)] pb-[78px] md:pb-0">
-      {/* Desktop Sidebar matching Home screen.html */}
-      <aside className="hidden md:flex flex-col h-screen overflow-y-auto px-[17px] py-[25px] hs-sidebar-bg text-white">
-        <div className="flex items-center gap-2.5 px-[9px] pb-[27px] text-[13px] font-black tracking-[1px]">
+    <div className="w-full min-h-dvh md:h-dvh md:overflow-hidden grid grid-cols-1 md:grid-cols-[225px_minmax(0,1fr)] lg:grid-cols-[250px_minmax(0,1fr)] pb-[78px] md:pb-0">
+      {/* Desktop Sidebar full-height flush to left edge */}
+      <aside className="hidden md:flex flex-col h-dvh overflow-y-auto px-[17px] py-[22px] hs-sidebar-bg text-white">
+        <div className="flex items-center gap-2.5 px-[9px] pb-[22px] text-[13px] font-black tracking-[1px]">
           <ShieldLogo variant="sidebar" className="w-[34px] h-[40px] flex-none" />
           <span>
             HUNTER&apos;S <em className="not-italic text-[#ffad62]">SHIELD</em>
           </span>
         </div>
 
-        <div className="flex items-center gap-2.5 p-3 rounded-[14px] bg-white/[0.09] mb-6">
+        <div className="flex items-center gap-2.5 p-3 rounded-[14px] bg-white/[0.09] mb-5">
           <div className="w-[37px] h-[37px] rounded-full grid place-items-center bg-gradient-to-br from-[#ffc184] to-[#f28a32] text-[#10284b] font-extrabold text-sm flex-none">
             {initials}
           </div>
@@ -81,7 +81,7 @@ export const AppLayout: React.FC = () => {
           Menu
         </div>
 
-        <nav className="grid gap-[5px]" aria-label="Primary Navigation">
+        <nav className="grid gap-[4px]" aria-label="Primary Navigation">
           {DESKTOP_NAV.map((item) => {
             const Icon = item.icon;
             return (
@@ -89,7 +89,7 @@ export const AppLayout: React.FC = () => {
                 key={item.to}
                 to={item.to}
                 className={({ isActive }) =>
-                  `w-full flex items-center gap-3 rounded-[11px] px-3 py-[11px] text-[11px] font-bold transition ${
+                  `w-full flex items-center gap-3 rounded-[11px] px-3 py-[10px] text-[11.5px] font-bold transition ${
                     isActive
                       ? 'bg-white/[0.15] text-white shadow-[inset_3px_0_#ff9b49]'
                       : 'text-[#d7e5f4] hover:bg-white/[0.09]'
@@ -104,14 +104,14 @@ export const AppLayout: React.FC = () => {
         </nav>
 
         <div className="mt-auto pt-4">
-          <div className="px-[11px] pb-3 text-[#c7d8e9] text-[9px] leading-[1.65]">
-            <b className="block text-white text-[10px] mb-[5px]">Stay safe while you pay</b>
+          <div className="px-[11px] pb-3 text-[#c7d8e9] text-[9.5px] leading-[1.6]">
+            <b className="block text-white text-[10px] mb-[4px]">Stay safe while you pay</b>
             {languageOption.safetyBanner}
           </div>
           <button
             type="button"
             onClick={handleLogout}
-            className="w-full flex items-center gap-2.5 rounded-[11px] px-3 py-2.5 text-[11px] font-bold text-[#ffd6b0] hover:bg-white/[0.09] transition"
+            className="w-full flex items-center gap-2.5 rounded-[11px] px-3 py-2.5 text-[11.5px] font-bold text-[#ffd6b0] hover:bg-white/[0.09] transition"
           >
             <LogOut className="w-4 h-4" />
             <span>Sign out</span>
@@ -119,15 +119,23 @@ export const AppLayout: React.FC = () => {
         </div>
       </aside>
 
-      {/* Mobile Sticky Header matching Home screen.html */}
-      <header className="md:hidden h-[68px] px-4 flex items-center justify-between bg-gradient-to-r from-white/98 to-[#f4f8ff]/96 border-b border-[#e3eaf3] shadow-[0_5px_18px_rgba(25,55,91,0.07)] sticky top-0 z-20 backdrop-blur-md">
+      {/* Mobile Sticky Header */}
+      <header className="md:hidden h-[64px] px-4 flex items-center justify-between bg-gradient-to-r from-white/98 to-[#f4f8ff]/96 border-b border-[#e3eaf3] shadow-[0_5px_18px_rgba(25,55,91,0.07)] sticky top-0 z-20 backdrop-blur-md">
         <div className="flex items-center gap-2 text-[#10284b] text-[13px] font-black tracking-[1px]">
-          <ShieldLogo variant="mobile" className="w-[31px] h-[36px]" />
+          <ShieldLogo variant="mobile" className="w-[30px] h-[35px]" />
           <span>
             HUNTER&apos;S <em className="not-italic text-[#f28a32]">SHIELD</em>
           </span>
         </div>
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => navigate('/transactions')}
+            aria-label="Activity and Bills"
+            className="h-9 w-9 rounded-xl border border-[#e5ebf2] bg-white text-[#53667e] grid place-items-center"
+          >
+            <Receipt className="w-4 h-4" />
+          </button>
           <button
             type="button"
             onClick={() => navigate('/settings')}
@@ -147,9 +155,11 @@ export const AppLayout: React.FC = () => {
         </div>
       </header>
 
-      {/* Main Content Area */}
-      <main className="min-w-0 md:h-screen md:overflow-y-auto px-[14px] sm:px-[clamp(20px,4vw,52px)] pt-5 md:pt-7 pb-8 md:pb-11 hs-main-bg">
-        <Outlet />
+      {/* Main Content Area fitted across viewport */}
+      <main className="min-w-0 md:h-dvh md:overflow-y-auto px-[14px] sm:px-[clamp(20px,3.5vw,44px)] pt-5 md:pt-7 pb-8 md:pb-10 hs-main-bg">
+        <div className="max-w-[1320px] mx-auto w-full">
+          <Outlet />
+        </div>
       </main>
 
       {/* Mobile Bottom Navigation */}

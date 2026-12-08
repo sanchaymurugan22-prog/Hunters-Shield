@@ -3,11 +3,13 @@ import type { LanguageCode, LanguageOption } from '../types';
 import { getLanguageOption, SUPPORTED_LANGUAGES } from '../utils/languages';
 
 const STORAGE_KEY = 'hs_selected_language';
+const EXPLICIT_CHOICE_KEY = 'hs_language_explicitly_chosen';
 
 interface LanguageContextValue {
   language: LanguageCode;
   languageOption: LanguageOption;
-  setLanguage: (code: LanguageCode) => void;
+  setLanguage: (code: LanguageCode, markExplicit?: boolean) => void;
+  wasExplicitlyChosen: () => boolean;
   supportedLanguages: LanguageOption[];
 }
 
@@ -26,12 +28,23 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return 'en';
   });
 
-  const setLanguage = (code: LanguageCode) => {
+  const setLanguage = (code: LanguageCode, markExplicit = true) => {
     setLanguageState(code);
     try {
       localStorage.setItem(STORAGE_KEY, code);
+      if (markExplicit) {
+        sessionStorage.setItem(EXPLICIT_CHOICE_KEY, 'true');
+      }
     } catch {
       // Ignore storage errors
+    }
+  };
+
+  const wasExplicitlyChosen = (): boolean => {
+    try {
+      return sessionStorage.getItem(EXPLICIT_CHOICE_KEY) === 'true';
+    } catch {
+      return false;
     }
   };
 
@@ -45,6 +58,7 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         language,
         languageOption: getLanguageOption(language),
         setLanguage,
+        wasExplicitlyChosen,
         supportedLanguages: SUPPORTED_LANGUAGES,
       }}
     >

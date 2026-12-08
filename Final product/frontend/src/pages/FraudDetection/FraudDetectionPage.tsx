@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { AlertCircle, Loader2, ShieldCheck, Sparkles } from 'lucide-react';
 import { AssessmentResultCard } from '../../components/AssessmentResultCard';
+import { BackendStatusPill } from '../../components/BackendStatusPill';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { apiClient } from '../../services/apiClient';
@@ -35,6 +36,88 @@ const INITIAL_FEATURES: TransactionFeaturesInput = {
   independent_contact_verification: 1,
 };
 
+const LOCAL_SAMPLE_PRESETS: SamplePreset[] = [
+  {
+    id: 'routine_known_contact',
+    label: 'Routine Known-Contact Payment (Sample Row HS2_0025585)',
+    category: 'Normal / Low Risk',
+    description:
+      'Low-amount payment (₹147.85) to a known recipient with independent verification and zero scam signals.',
+    features: {
+      ...INITIAL_FEATURES,
+      amount_inr: 147.85,
+      transaction_hour: 22,
+      transaction_day_of_week: 4,
+      amount_ratio: 0.4,
+      unusual_hour: 1,
+      previous_transaction_count: 15,
+      minutes_since_previous: 1853,
+      customer_history_count: 15,
+      customer_prior_avg_amount: 538.83,
+      customer_prior_max_amount: 1492.57,
+      recipient_prior_tx_count: 9,
+      recipient_prior_unique_senders: 3,
+      recipient_prior_total_inflow: 1511.31,
+      recipient_prior_unique_sender_ratio: 0.33,
+    },
+  },
+  {
+    id: 'scam_exposure_kyc_call',
+    label: 'Urgent KYC / OTP & Remote-Access Call (Scam Exposure)',
+    category: 'Scam Attempt Exposure',
+    description:
+      'Caller claims bank KYC will be blocked today, urges immediate action, and requests remote access + OTP.',
+    features: {
+      ...INITIAL_FEATURES,
+      amount_inr: 9500,
+      transaction_hour: 23,
+      amount_ratio: 4.2,
+      unusual_hour: 1,
+      recipient_known: 0,
+      minutes_since_previous: 15,
+      recipient_prior_tx_count: 14,
+      recipient_prior_unique_senders: 12,
+      recipient_prior_total_inflow: 82000,
+      recipient_prior_unique_sender_ratio: 0.86,
+      user_reported_urgency: 1,
+      call_or_message_reported: 1,
+      identity_verified_independently: 0,
+      remote_access_requested: 1,
+      pin_or_otp_requested: 1,
+      independent_contact_verification: 0,
+    },
+  },
+  {
+    id: 'high_risk_qr_mule_transfer',
+    label: 'High-Value Unfamiliar QR Receive-Money Claim',
+    category: 'High Fraud Risk',
+    description:
+      'Large unusual-hour transfer after new device login to an unfamiliar recipient with high unique-sender inflow.',
+    features: {
+      ...INITIAL_FEATURES,
+      amount_inr: 48000,
+      transaction_hour: 1,
+      transaction_day_of_week: 6,
+      amount_ratio: 12.0,
+      device_changed: 1,
+      location_changed: 1,
+      unusual_hour: 1,
+      recipient_known: 0,
+      minutes_since_previous: 4,
+      recipient_prior_tx_count: 26,
+      recipient_prior_unique_senders: 24,
+      recipient_prior_total_inflow: 295000,
+      recipient_prior_unique_sender_ratio: 0.92,
+      user_reported_urgency: 1,
+      call_or_message_reported: 1,
+      identity_verified_independently: 0,
+      pin_or_otp_requested: 1,
+      qr_claims_receive_money: 1,
+      independent_contact_verification: 0,
+    },
+  },
+];
+
 export const FraudDetectionPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -48,7 +131,7 @@ export const FraudDetectionPage: React.FC = () => {
     ...INITIAL_FEATURES,
     amount_inr: prefillAmount ?? INITIAL_FEATURES.amount_inr,
   }));
-  const [presets, setPresets] = useState<SamplePreset[]>([]);
+  const [presets, setPresets] = useState<SamplePreset[]>(LOCAL_SAMPLE_PRESETS);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<AssessmentResult | null>(null);
@@ -136,16 +219,19 @@ export const FraudDetectionPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <header>
-        <div className="hs-kicker">Model 2 · Transaction Fraud Assessment (V3)</div>
-        <h1 className="text-2xl md:text-3xl font-extrabold text-[#10284b] tracking-tight mt-1 mb-1.5">
-          Assess Transaction Fraud Risk Before Paying
-        </h1>
-        <p className="text-xs md:text-sm text-[#61738a] max-w-2xl m-0">
-          Evaluates all 24 ordered V3 features to return <strong>ALLOW</strong>,{' '}
-          <strong>VERIFY</strong>, or <strong>BLOCK RECOMMENDATION</strong>. Prototype advisory only
-          — Hunter&apos;s Shield cannot block payments inside external UPI apps.
-        </p>
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <div className="hs-kicker">Model 2 · Transaction Fraud Assessment (V3)</div>
+          <h1 className="text-2xl md:text-3xl font-extrabold text-[#10284b] tracking-tight mt-1 mb-1.5">
+            Assess Transaction Fraud Risk Before Paying
+          </h1>
+          <p className="text-xs md:text-sm text-[#61738a] max-w-2xl m-0">
+            Evaluates all 24 ordered V3 features to return <strong>ALLOW</strong>,{' '}
+            <strong>VERIFY</strong>, or <strong>BLOCK RECOMMENDATION</strong>. Prototype advisory only
+            — Hunter&apos;s Shield cannot block payments inside external UPI apps.
+          </p>
+        </div>
+        <BackendStatusPill />
       </header>
 
       {/* Quick Synthetic Presets */}

@@ -17,7 +17,10 @@ class Settings(BaseSettings):
     app_env: str = "development"
     app_name: str = "Hunter's Shield API"
     api_v1_prefix: str = "/api/v1"
-    allowed_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+    allowed_origins: str = (
+        "http://localhost:5173,http://127.0.0.1:5173,"
+        "https://hunters-shield.web.app,https://hunters-shield.firebaseapp.com"
+    )
 
     # Relative path from Final product/backend/ to Hunters Shield ML System
     ml_system_path: str = "../../Hunters Shield ML System"

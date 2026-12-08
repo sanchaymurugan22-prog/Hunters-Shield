@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AlertCircle, Loader2, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { AssessmentResultCard } from '../../components/AssessmentResultCard';
+import { BackendStatusPill } from '../../components/BackendStatusPill';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { apiClient } from '../../services/apiClient';
@@ -159,15 +160,18 @@ export const ScamDetectionPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <header>
-        <div className="hs-kicker">Model 1 · Scam Exposure Detection (V3)</div>
-        <h1 className="text-2xl md:text-3xl font-extrabold text-[#10284b] tracking-tight mt-1 mb-1.5">
-          Check a Suspicious Call, Message, or QR
-        </h1>
-        <p className="text-xs md:text-sm text-[#61738a] max-w-2xl m-0">
-          Report user-observed warning signals to estimate scam exposure — even if you have not
-          sent any money yet. Hunter&apos;s Shield never monitors your calls or SMS automatically.
-        </p>
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <div className="hs-kicker">Model 1 · Scam Exposure Detection (V3)</div>
+          <h1 className="text-2xl md:text-3xl font-extrabold text-[#10284b] tracking-tight mt-1 mb-1.5">
+            Check a Suspicious Call, Message, or QR
+          </h1>
+          <p className="text-xs md:text-sm text-[#61738a] max-w-2xl m-0">
+            Report user-observed warning signals to estimate scam exposure — even if you have not
+            sent any money yet. Hunter&apos;s Shield never monitors your calls or SMS automatically.
+          </p>
+        </div>
+        <BackendStatusPill />
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-[1.05fr_0.95fr] gap-5 items-start">

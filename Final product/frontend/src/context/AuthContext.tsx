@@ -66,7 +66,7 @@ export function mapFirebaseError(err: unknown): string {
 }
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { language, setLanguage } = useLanguage();
+  const { language, setLanguage, wasExplicitlyChosen } = useLanguage();
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
   const [user, setUser] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
@@ -97,15 +97,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         };
         setUser(profile);
         try {
-          const remoteLang = await fetchUserLanguage(fbUser.uid);
-          if (remoteLang) {
-            setLanguage(remoteLang);
-          } else {
+          if (wasExplicitlyChosen()) {
             await saveUserProfile(fbUser.uid, {
               email: profile.email,
               displayName: profile.displayName,
               language,
             });
+          } else {
+            const remoteLang = await fetchUserLanguage(fbUser.uid);
+            if (remoteLang) {
+              setLanguage(remoteLang, false);
+            } else {
+              await saveUserProfile(fbUser.uid, {
+                email: profile.email,
+                displayName: profile.displayName,
+                language,
+              });
+            }
           }
         } catch {
           // Non-fatal if Firestore rules/project aren't deployed yet
