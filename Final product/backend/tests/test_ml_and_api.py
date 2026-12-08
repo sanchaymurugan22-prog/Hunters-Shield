@@ -1,13 +1,15 @@
 import json
+import shutil
 import sys
 from pathlib import Path
 
 import pandas as pd
+import pytest
 from fastapi.testclient import TestClient
 
 from app.core.config import Settings
 from app.main import create_app
-from app.ml.v3_service import V3ModelService
+from app.ml.v3_service import V3ModelLoadError, V3ModelService
 
 BACKEND_ROOT = Path(__file__).resolve().parents[1]
 EXTERNAL_ML_ROOT = (BACKEND_ROOT / ".." / ".." / "Hunters Shield ML System").resolve()
@@ -153,3 +155,79 @@ def test_rule_based_assistant_and_analytics_endpoints():
         an_data = analytics.json()
         assert an_data["dataset_summary"]["total_synthetic_transactions"] == 50000
         assert len(an_data["scenario_outcomes"]) == 12
+
+
+def _copy_packaged_v3(tmp_path: Path) -> Path:
+    dest = tmp_path / "packaged_v3"
+    shutil.copytree(BACKEND_ROOT / "app" / "ml" / "packaged_v3", dest)
+    return dest
+
+
+def test_packaged_checksum_accepts_lf_text_files_with_crlf_manifest(tmp_path):
+    """LF-normalized JSON/CSV files (Linux checkout) pass against CRLF manifest hashes."""
+    pkg_dir = _copy_packaged_v3(tmp_path)
+    for rel_path in (
+        "models/model_features_v3.json",
+        "reports/model_evaluation_v3.json",
+        "reports/scenario_outcomes_v3.csv",
+    ):
+        target = pkg_dir / rel_path
+        target.write_bytes(target.read_bytes().replace(b"\r\n", b"\n"))
+
+    service = V3ModelService(Settings(ml_artifact_source="packaged"))
+    service._verify_packaged_checksums(pkg_dir)
+
+
+def test_packaged_checksum_accepts_crlf_text_files(tmp_path):
+    """CRLF JSON/CSV files (Windows checkout) pass verification."""
+    pkg_dir = _copy_packaged_v3(tmp_path)
+    for rel_path in (
+        "models/model_features_v3.json",
+        "reports/model_evaluation_v3.json",
+        "reports/scenario_outcomes_v3.csv",
+    ):
+        target = pkg_dir / rel_path
+        crlf_bytes = target.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+        target.write_bytes(crlf_bytes)
+
+    service = V3ModelService(Settings(ml_artifact_source="packaged"))
+    service._verify_packaged_checksums(pkg_dir)
+
+
+@pytest.mark.parametrize(
+    "rel_path",
+    [
+        "models/model_features_v3.json",
+        "reports/model_evaluation_v3.json",
+        "reports/scenario_outcomes_v3.csv",
+    ],
+)
+def test_packaged_checksum_rejects_tampered_text_files(tmp_path, rel_path):
+    """Any content modification to packaged JSON or CSV artifacts must fail verification."""
+    pkg_dir = _copy_packaged_v3(tmp_path)
+    target = pkg_dir / rel_path
+    target.write_bytes(target.read_bytes() + b" ")
+
+    service = V3ModelService(Settings(ml_artifact_source="packaged"))
+    with pytest.raises(V3ModelLoadError, match=rel_path):
+        service._verify_packaged_checksums(pkg_dir)
+
+
+@pytest.mark.parametrize(
+    "rel_path",
+    [
+        "models/scam_exposure_v3.pkl",
+        "models/transaction_fraud_v3.pkl",
+    ],
+)
+def test_packaged_checksum_rejects_tampered_pkl_files(tmp_path, rel_path):
+    """Binary PKL model files enforce strict raw-byte SHA-256 verification."""
+    pkg_dir = _copy_packaged_v3(tmp_path)
+    target = pkg_dir / rel_path
+    raw = bytearray(target.read_bytes())
+    raw[-1] ^= 0x01
+    target.write_bytes(bytes(raw))
+
+    service = V3ModelService(Settings(ml_artifact_source="packaged"))
+    with pytest.raises(V3ModelLoadError, match=rel_path):
+        service._verify_packaged_checksums(pkg_dir)

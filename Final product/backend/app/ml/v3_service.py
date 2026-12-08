@@ -60,6 +60,17 @@ class V3ModelService:
         ]
         return all(p.exists() for p in required)
 
+    @staticmethod
+    def _candidate_checksums(raw_bytes: bytes, suffix: str) -> set[str]:
+        """Return strict raw SHA-256 for binaries, plus LF/CRLF-normalized digests for JSON/CSV."""
+        digests = {hashlib.sha256(raw_bytes).hexdigest()}
+        if suffix.lower() in {".json", ".csv"}:
+            lf_bytes = raw_bytes.replace(b"\r\n", b"\n")
+            crlf_bytes = lf_bytes.replace(b"\n", b"\r\n")
+            digests.add(hashlib.sha256(lf_bytes).hexdigest())
+            digests.add(hashlib.sha256(crlf_bytes).hexdigest())
+        return digests
+
     def _verify_packaged_checksums(self, packaged_root: Path) -> None:
         manifest_path = packaged_root / "manifest.json"
         if not manifest_path.exists():
@@ -69,8 +80,8 @@ class V3ModelService:
             artifact_path = packaged_root / item["artifact"]
             if not artifact_path.exists():
                 raise V3ModelLoadError(f"Packaged artifact missing: {artifact_path}")
-            digest = hashlib.sha256(artifact_path.read_bytes()).hexdigest()
-            if digest != item["sha256"]:
+            raw_bytes = artifact_path.read_bytes()
+            if item["sha256"] not in self._candidate_checksums(raw_bytes, artifact_path.suffix):
                 raise V3ModelLoadError(f"Checksum verification failed for {item['artifact']}")
 
     def resolve_artifact_root(self) -> Tuple[Path, str]:
