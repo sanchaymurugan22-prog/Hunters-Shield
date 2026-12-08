@@ -47,7 +47,7 @@ async function apiRequest<T>(
     });
   } catch {
     throw new Error(
-      `FastAPI ML backend is unreachable at ${API_BASE}. Start the local FastAPI server (port 8000) or deploy backend to Render and update VITE_API_BASE_URL.`,
+      `ML backend is unreachable at ${API_BASE}. If hosted on Render Free, the service may be waking from a cold start (up to ~45s)—please wait a moment and try again.`,
     );
   }
 
