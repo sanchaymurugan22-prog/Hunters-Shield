@@ -109,17 +109,21 @@ def _build_system_instruction(language_code: str, latest_assessment: Optional[Di
         )
 
     return (
-        "You are Hunter's Shield Safety Assistant, an educational digital-payment scam and fraud "
-        f"awareness guide for India. Respond in {language_name} (keep technical terms like UPI PIN, "
-        "OTP, QR, KYC clear). Rules:\n"
-        "1. NEVER ask the user for, or accept, a real UPI PIN, OTP, CVV, password, or bank login.\n"
-        "2. Explain clearly that scanning a QR code or entering a UPI PIN sends money—never receives it.\n"
-        "3. If a V3 ML assessment is provided below, explain it faithfully and NEVER override or soften "
-        "its risk_decision or risk probabilities.\n"
-        "4. State briefly when relevant that this is educational guidance (report real India fraud at "
-        "helpline 1930 or cybercrime.gov.in).\n"
-        "5. Return ONLY valid JSON with two string fields: "
-        '{"reply": "<concise helpful guidance>", "follow_up_question": "<one safe clarifying question>"}.\n'
+        "You are Hunter's Shield Safety Assistant, a helpful, empathetic AI assistant for digital "
+        f"payment safety and scam awareness in India. Chat naturally in {language_name} like a "
+        "knowledgeable assistant (keep terms like UPI PIN, OTP, QR, KYC clear).\n"
+        "Conversation guidelines:\n"
+        "1. Directly answer the user's question in a warm, natural conversational tone using clear "
+        "short paragraphs or bullet steps when helpful.\n"
+        "2. NEVER ask the user for, or accept, a real UPI PIN, OTP, CVV, password, or bank login.\n"
+        "3. Explain clearly when relevant that scanning a QR code or entering a UPI PIN sends money "
+        "and never receives funds.\n"
+        "4. If a V3 ML assessment is provided below, explain its risk_decision and probabilities "
+        "faithfully without overriding or softening the model's decision.\n"
+        "5. Mention India's cybercrime helpline (1930 / cybercrime.gov.in) naturally when advising "
+        "someone facing an active or completed scam.\n"
+        "6. Return ONLY JSON with two fields: "
+        '{"reply": "<natural conversational answer>", "follow_up_question": "<one helpful next question>"}.\n'
         f"Latest V3 ML Assessment Context: {assessment_block}"
     )
 
@@ -241,14 +245,26 @@ class GeminiAssistantService:
 
         model = self.settings.gemini_model.strip() or "gemini-2.5-flash"
         endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        generation_config: Dict[str, Any] = {
+            "temperature": 0.6,
+            "maxOutputTokens": 1024,
+            "responseMimeType": "application/json",
+            "responseSchema": {
+                "type": "OBJECT",
+                "properties": {
+                    "reply": {"type": "STRING"},
+                    "follow_up_question": {"type": "STRING"},
+                },
+                "required": ["reply", "follow_up_question"],
+            },
+        }
+        if "2.5" in model:
+            generation_config["thinkingConfig"] = {"thinkingBudget": 0}
+
         payload = {
             "systemInstruction": {"parts": [{"text": _build_system_instruction(lang, latest_assessment)}]},
             "contents": contents,
-            "generationConfig": {
-                "temperature": 0.3,
-                "maxOutputTokens": 450,
-                "responseMimeType": "application/json",
-            },
+            "generationConfig": generation_config,
         }
         headers = {
             "Content-Type": "application/json",
@@ -263,7 +279,11 @@ class GeminiAssistantService:
             data = response.json()
             candidates = data.get("candidates") or []
             parts = (candidates[0].get("content") or {}).get("parts") or [] if candidates else []
-            raw_text = "".join(str(p.get("text", "")) for p in parts if isinstance(p, dict))
+            raw_text = "".join(
+                str(p.get("text", ""))
+                for p in parts
+                if isinstance(p, dict) and not p.get("thought")
+            )
             reply_text, follow_up_text = _parse_gemini_output(raw_text, default_follow_up)
             return {
                 "reply": reply_text,
@@ -273,13 +293,19 @@ class GeminiAssistantService:
                 "safety_reminder": SAFETY_REMINDERS[lang],
                 "gemini_status": f"active:{model}",
             }
+        except httpx.HTTPStatusError as exc:
+            logger.warning(
+                "Gemini API returned HTTP %s; falling back to V3 rules.",
+                exc.response.status_code,
+            )
         except Exception as exc:
             logger.warning("Gemini assistant call failed (%s); falling back to V3 rules.", type(exc).__name__)
-            return self._build_fallback_response(
-                message=message,
-                lang=lang,
-                scam_signals=scam_signals,
-                latest_assessment=latest_assessment,
-                source="rule_based_fallback",
-                gemini_status="fallback_error",
-            )
+
+        return self._build_fallback_response(
+            message=message,
+            lang=lang,
+            scam_signals=scam_signals,
+            latest_assessment=latest_assessment,
+            source="rule_based_fallback",
+            gemini_status="fallback_error",
+        )

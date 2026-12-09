@@ -39,7 +39,7 @@ class Settings(BaseSettings):
     assistant_provider: str = "auto"
     gemini_api_key: str = ""
     gemini_model: str = "gemini-2.5-flash"
-    gemini_timeout_seconds: float = 12.0
+    gemini_timeout_seconds: float = 20.0
     gemini_max_requests_per_minute: int = 10
     gemini_daily_limit_per_user: int = 50
 

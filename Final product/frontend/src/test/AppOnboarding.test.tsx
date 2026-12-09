@@ -92,6 +92,8 @@ describe("Hunter's Shield Onboarding & Core Navigation", () => {
 
     // Navigate to Safety Assistant
     fireEvent.click(screen.getByRole('link', { name: /Safety Assistant/i }));
-    expect(await screen.findByText(/V3 Hybrid Safety Assistant/i)).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /Safety Assistant/i }),
+    ).toBeInTheDocument();
   });
 });

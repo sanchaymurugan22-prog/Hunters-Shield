@@ -154,16 +154,16 @@ class SafetyAssistantService:
         if any(tok in lower for tok in ("call", "sms", "whatsapp", "link", "message")):
             signals["call_or_message_reported"] = 1
 
-        parts = [f"[{LANGUAGE_OPENERS[lang]}]"]
+        parts: list[str] = []
 
         if any(w in lower for w in ("my pin is", "my otp is", "password is")):
             parts.append(
-                "Please DO NOT enter or share your real UPI PIN, OTP, or banking password here or with anyone."
+                "Please don't share your real UPI PIN, OTP, or banking password here or with anyone."
             )
 
-        if "difference" in lower or "exposure" in lower and "fraud" in lower:
+        if "difference" in lower or ("exposure" in lower and "fraud" in lower):
             parts.append(
-                "Scam exposure means someone attempted to deceive or pressure you (for example, via a fake KYC call or receive-money QR), even if you did not send money. Transaction fraud refers to an actual payment carrying high fraud risk."
+                "Scam exposure is when someone tries to deceive or pressure you (for example, via a fake KYC call or receive-money QR), even before any money leaves your account. Transaction fraud is when an actual payment carries high risk of fraud."
             )
 
         if latest_assessment and "scam_exposure_probability" in latest_assessment:
@@ -171,23 +171,23 @@ class SafetyAssistantService:
         else:
             if signals.get("pin_or_otp_requested"):
                 parts.append(
-                    "Warning: Nobody needs your UPI PIN or OTP to send you money, process a refund, or complete KYC."
+                    "Do not share that code or enter your UPI PIN — no legitimate bank, refund, or KYC update ever requires an OTP or PIN to send you money."
                 )
             if signals.get("remote_access_requested"):
                 parts.append(
-                    "Warning: Never install screen-sharing or remote-access apps for customer care or refunds."
+                    "Never install screen-sharing apps like AnyDesk or TeamViewer for customer care or refunds, as scammers use them to take over your phone."
                 )
             if signals.get("qr_claims_receive_money"):
                 parts.append(
-                    "Warning: Scanning a QR code only authorizes an outgoing payment — never use it to receive funds."
+                    "Do not scan that QR code or approve the collect request — scanning a UPI QR code only sends money out of your account, never receives it."
                 )
             if signals.get("user_reported_urgency") or signals.get("call_or_message_reported"):
                 parts.append(
-                    "Pause and verify independently using the official app or helpline printed on your bank card — never call back numbers from an unexpected SMS."
+                    "Take a moment and verify independently through your bank's official app or the helpline printed on your card instead of trusting numbers from an unexpected call or SMS."
                 )
-            if len(parts) == 1:
+            if not parts:
                 parts.append(
-                    "Share what happened (for example: an unexpected call, urgent KYC link, QR code to receive money, or remote-access request) and I will explain the warning signs and safe next steps."
+                    "Tell me a bit more about what happened — for example, a suspicious call, urgent KYC link, QR code claiming to send money, or screen-sharing request — and I'll guide you on the warning signs and safe next steps."
                 )
 
         follow_up = self.ask_next_question(signals)
