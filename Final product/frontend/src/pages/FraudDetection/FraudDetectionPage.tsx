@@ -3,7 +3,6 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { AlertCircle, Loader2, ShieldCheck, Sparkles } from 'lucide-react';
 import shieldHeroImg from '../../assets/shield-hero-3d.jpg';
 import { AssessmentResultCard } from '../../components/AssessmentResultCard';
-import { BackendStatusPill } from '../../components/BackendStatusPill';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { apiClient } from '../../services/apiClient';
@@ -133,6 +132,7 @@ export const FraudDetectionPage: React.FC = () => {
     amount_inr: prefillAmount ?? INITIAL_FEATURES.amount_inr,
   }));
   const [presets, setPresets] = useState<SamplePreset[]>(LOCAL_SAMPLE_PRESETS);
+  const [activePresetId, setActivePresetId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<AssessmentResult | null>(null);
@@ -155,6 +155,7 @@ export const FraudDetectionPage: React.FC = () => {
 
   const updateNum = (field: keyof TransactionFeaturesInput, value: string) => {
     const num = Number(value);
+    setActivePresetId(null);
     setFeatures((prev) => ({
       ...prev,
       [field]: Number.isFinite(num) ? num : 0,
@@ -162,6 +163,7 @@ export const FraudDetectionPage: React.FC = () => {
   };
 
   const toggleFlag = (field: keyof TransactionFeaturesInput) => {
+    setActivePresetId(null);
     setFeatures((prev) => ({
       ...prev,
       [field]: prev[field] ? 0 : 1,
@@ -169,6 +171,7 @@ export const FraudDetectionPage: React.FC = () => {
   };
 
   const applyPreset = (preset: SamplePreset) => {
+    setActivePresetId(preset.id);
     setFeatures(preset.features);
     setRecipientLabel(preset.category);
     setResult(null);
@@ -205,8 +208,12 @@ export const FraudDetectionPage: React.FC = () => {
     }
   };
 
-  const flagItems: Array<{ key: keyof TransactionFeaturesInput; label: string }> = [
-    { key: 'recipient_known', label: 'Known recipient' },
+  const flagItems: Array<{
+    key: keyof TransactionFeaturesInput;
+    label: string;
+    safe?: boolean;
+  }> = [
+    { key: 'recipient_known', label: 'Known recipient', safe: true },
     { key: 'device_changed', label: 'New / changed device' },
     { key: 'location_changed', label: 'Location changed' },
     { key: 'unusual_hour', label: 'Unusual transaction hour' },
@@ -215,190 +222,220 @@ export const FraudDetectionPage: React.FC = () => {
     { key: 'pin_or_otp_requested', label: 'PIN or OTP requested' },
     { key: 'remote_access_requested', label: 'Remote access requested' },
     { key: 'qr_claims_receive_money', label: 'QR claims to receive money' },
-    { key: 'independent_contact_verification', label: 'Verified via official channel' },
+    { key: 'independent_contact_verification', label: 'Verified via official channel', safe: true },
   ];
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <div className="hs-kicker">Model 2 · Transaction Fraud Assessment (V3)</div>
-          <h1 className="text-2xl md:text-3xl font-extrabold text-[#10284b] tracking-tight mt-1 mb-1.5">
-            Assess Transaction Fraud Risk Before Paying
-          </h1>
-          <p className="text-xs md:text-sm text-[#61738a] max-w-2xl m-0">
-            Evaluates all 24 ordered V3 features to return <strong>ALLOW</strong>,{' '}
-            <strong>VERIFY</strong>, or <strong>BLOCK RECOMMENDATION</strong>. Prototype advisory only
-            — Hunter&apos;s Shield cannot block payments inside external UPI apps.
-          </p>
-        </div>
-        <BackendStatusPill />
+      <header className="text-center max-w-2xl mx-auto">
+        <h1 className="text-2xl md:text-[30px] font-extrabold text-[#10284b] tracking-tight mt-0 mb-2">
+          Assess Transaction Fraud Risk Before Paying
+        </h1>
+        <p className="text-xs md:text-sm text-[#61738a] leading-relaxed m-0">
+          Evaluates all 24 ordered V3 features to return <strong>ALLOW</strong>,{' '}
+          <strong>VERIFY</strong>, or <strong>BLOCK RECOMMENDATION</strong>. Prototype advisory only
+          — Hunter&apos;s Shield cannot block payments inside external UPI apps.
+        </p>
       </header>
 
       {/* Quick Synthetic Presets */}
       {presets.length > 0 && (
-        <section className="hs-card-surface p-4">
-          <div className="flex items-center gap-2 text-xs font-bold text-[#10284b] mb-2.5">
+        <section className="hs-card-surface p-4 md:p-5">
+          <div className="flex items-center gap-2 text-xs font-bold text-[#10284b] mb-3">
             <Sparkles className="w-4 h-4 text-[#f28a32]" />
             <span>Load Synthetic V3 Test Scenarios</span>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
-            {presets.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => applyPreset(p)}
-                className="text-left rounded-xl border border-[#e5ebf2] bg-white p-3 hover:border-[#1769d2] transition"
-              >
-                <span className="inline-block text-[10px] font-bold text-[#1769d2] mb-1">
-                  {p.category}
-                </span>
-                <strong className="block text-xs text-[#10284b]">{p.label}</strong>
-                <span className="block text-[11px] text-[#718096] mt-1">{p.description}</span>
-              </button>
-            ))}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-stretch">
+            {presets.map((p) => {
+              const selected = activePresetId === p.id;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => applyPreset(p)}
+                  className={`flex flex-col items-start justify-start h-full text-left rounded-xl border p-3.5 transition cursor-pointer ${
+                    selected
+                      ? 'border-[#1769d2] bg-[#f3f8ff] shadow-xs'
+                      : 'border-[#e5ebf2] bg-white hover:border-[#9dc0ea]'
+                  }`}
+                >
+                  <span className="inline-block text-[10px] font-extrabold uppercase tracking-wider text-[#1769d2] mb-1.5">
+                    {p.category}
+                  </span>
+                  <strong className="block text-xs text-[#10284b] leading-snug">{p.label}</strong>
+                  <span className="block text-[11px] text-[#718096] mt-1.5 leading-relaxed">
+                    {p.description}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </section>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-[1.05fr_0.95fr] gap-5 items-start">
-        <form onSubmit={handleAssess} className="hs-card-surface p-5 md:p-6 space-y-5">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-bold text-[#394a60] mb-1.5">
-                Recipient Label (Demo)
-              </label>
-              <input
-                type="text"
-                value={recipientLabel}
-                onChange={(e) => setRecipientLabel(e.target.value)}
-                className="w-full h-10 rounded-xl border border-[#dfe6ee] bg-white px-3 text-xs outline-none focus:border-[#1769d2]"
-              />
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
+        <form
+          onSubmit={handleAssess}
+          className="hs-card-surface p-5 md:p-6 flex flex-col justify-between gap-5"
+        >
+          <div className="space-y-5">
+            <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#e8eff7]">
+              <h2 className="text-sm font-bold text-[#10284b] m-0">Transaction Parameters</h2>
+              <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-[#eaf2ff] text-[#1769d2] flex-none">
+                24-Feature V3 Pipeline
+              </span>
             </div>
 
-            <div>
-              <label className="block text-xs font-bold text-[#394a60] mb-1.5">
-                Amount (INR)
-              </label>
-              <input
-                type="number"
-                min="0"
-                step="0.01"
-                value={features.amount_inr}
-                onChange={(e) => updateNum('amount_inr', e.target.value)}
-                className="w-full h-10 rounded-xl border border-[#dfe6ee] bg-white px-3 text-xs outline-none focus:border-[#1769d2]"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-[#394a60] mb-1.5">
-                Amount Ratio (vs. user average)
-              </label>
-              <input
-                type="number"
-                min="0"
-                step="0.1"
-                value={features.amount_ratio}
-                onChange={(e) => updateNum('amount_ratio', e.target.value)}
-                className="w-full h-10 rounded-xl border border-[#dfe6ee] bg-white px-3 text-xs outline-none focus:border-[#1769d2]"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-[#394a60] mb-1.5">
-                Transaction Hour (0–23)
-              </label>
-              <input
-                type="number"
-                min="0"
-                max="23"
-                value={features.transaction_hour}
-                onChange={(e) => updateNum('transaction_hour', e.target.value)}
-                className="w-full h-10 rounded-xl border border-[#dfe6ee] bg-white px-3 text-xs outline-none focus:border-[#1769d2]"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-[#394a60] mb-1.5">
-                Recipient Prior Unique Senders
-              </label>
-              <input
-                type="number"
-                min="0"
-                value={features.recipient_prior_unique_senders}
-                onChange={(e) => updateNum('recipient_prior_unique_senders', e.target.value)}
-                className="w-full h-10 rounded-xl border border-[#dfe6ee] bg-white px-3 text-xs outline-none focus:border-[#1769d2]"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-[#394a60] mb-1.5">
-                Unique Sender Ratio (0.0–1.0)
-              </label>
-              <input
-                type="number"
-                min="0"
-                max="1"
-                step="0.01"
-                value={features.recipient_prior_unique_sender_ratio}
-                onChange={(e) => updateNum('recipient_prior_unique_sender_ratio', e.target.value)}
-                className="w-full h-10 rounded-xl border border-[#dfe6ee] bg-white px-3 text-xs outline-none focus:border-[#1769d2]"
-              />
-            </div>
-          </div>
-
-          <div>
-            <h3 className="text-xs font-bold text-[#10284b] mb-2">
-              Behavioural &amp; Scam-Signal Flags
-            </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {flagItems.map((flag) => (
-                <label
-                  key={flag.key}
-                  className="flex items-center gap-2.5 rounded-xl border border-[#e5ebf2] bg-white px-3 py-2 text-xs cursor-pointer hover:border-[#b8d2ef]"
-                >
-                  <input
-                    type="checkbox"
-                    checked={Boolean(features[flag.key])}
-                    onChange={() => toggleFlag(flag.key)}
-                    className="accent-[#1769d2]"
-                  />
-                  <span className="text-[#263951]">{flag.label}</span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label className="block text-xs font-bold text-[#394a60] mb-1.5">
+                  Recipient Label (Demo)
                 </label>
-              ))}
+                <input
+                  type="text"
+                  value={recipientLabel}
+                  onChange={(e) => setRecipientLabel(e.target.value)}
+                  className="w-full h-10 rounded-xl border border-[#dfe6ee] bg-white px-3 text-xs outline-none focus:border-[#1769d2]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-[#394a60] mb-1.5">
+                  Amount (INR)
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  step="any"
+                  value={features.amount_inr}
+                  onChange={(e) => updateNum('amount_inr', e.target.value)}
+                  className="w-full h-10 rounded-xl border border-[#dfe6ee] bg-white px-3 text-xs font-mono tabular-nums outline-none focus:border-[#1769d2]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-[#394a60] mb-1.5">
+                  Amount Ratio (vs. user average)
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  step="any"
+                  value={features.amount_ratio}
+                  onChange={(e) => updateNum('amount_ratio', e.target.value)}
+                  className="w-full h-10 rounded-xl border border-[#dfe6ee] bg-white px-3 text-xs font-mono tabular-nums outline-none focus:border-[#1769d2]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-[#394a60] mb-1.5">
+                  Transaction Hour (0–23)
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  max="23"
+                  value={features.transaction_hour}
+                  onChange={(e) => updateNum('transaction_hour', e.target.value)}
+                  className="w-full h-10 rounded-xl border border-[#dfe6ee] bg-white px-3 text-xs font-mono tabular-nums outline-none focus:border-[#1769d2]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-[#394a60] mb-1.5">
+                  Recipient Prior Unique Senders
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  value={features.recipient_prior_unique_senders}
+                  onChange={(e) => updateNum('recipient_prior_unique_senders', e.target.value)}
+                  className="w-full h-10 rounded-xl border border-[#dfe6ee] bg-white px-3 text-xs font-mono tabular-nums outline-none focus:border-[#1769d2]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-[#394a60] mb-1.5">
+                  Unique Sender Ratio (0.0–1.0)
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  max="1"
+                  step="any"
+                  value={features.recipient_prior_unique_sender_ratio}
+                  onChange={(e) => updateNum('recipient_prior_unique_sender_ratio', e.target.value)}
+                  className="w-full h-10 rounded-xl border border-[#dfe6ee] bg-white px-3 text-xs font-mono tabular-nums outline-none focus:border-[#1769d2]"
+                />
+              </div>
+            </div>
+
+            <div>
+              <h3 className="text-xs font-bold text-[#10284b] mb-2.5">
+                Behavioural &amp; Scam-Signal Flags
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {flagItems.map((flag) => {
+                  const checked = Boolean(features[flag.key]);
+                  return (
+                    <label
+                      key={flag.key}
+                      className={`flex items-center gap-2.5 rounded-xl border px-3 py-2.5 min-h-[46px] text-xs cursor-pointer transition ${
+                        checked
+                          ? flag.safe
+                            ? 'border-[#159768]/50 bg-[#f4fbf8]'
+                            : 'border-[#f28a32]/60 bg-[#fffaf5]'
+                          : 'border-[#e5ebf2] bg-white hover:border-[#b8d2ef]'
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => toggleFlag(flag.key)}
+                        className={`w-4 h-4 flex-none ${
+                          flag.safe ? 'accent-[#159768]' : 'accent-[#1769d2]'
+                        }`}
+                      />
+                      <span className="text-[#263951] font-medium leading-snug">{flag.label}</span>
+                    </label>
+                  );
+                })}
+              </div>
             </div>
           </div>
 
-          {error && (
-            <div
-              role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-800 flex items-start gap-2"
-            >
-              <AlertCircle className="w-4 h-4 text-red-600 flex-none mt-0.5" />
-              <span>{error}</span>
-            </div>
-          )}
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="hs-btn-primary w-full flex items-center justify-center gap-2"
-          >
-            {loading ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Running V3 Fraud Assessment...</span>
-              </>
-            ) : (
-              <>
-                <ShieldCheck className="w-4 h-4" />
-                <span>Assess Transaction Fraud Risk</span>
-              </>
+          <div className="space-y-3 pt-1">
+            {error && (
+              <div
+                role="alert"
+                className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-800 flex items-start gap-2"
+              >
+                <AlertCircle className="w-4 h-4 text-red-600 flex-none mt-0.5" />
+                <span>{error}</span>
+              </div>
             )}
-          </button>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="hs-btn-primary w-full flex items-center justify-center gap-2"
+            >
+              {loading ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>Running V3 Fraud Assessment...</span>
+                </>
+              ) : (
+                <>
+                  <ShieldCheck className="w-4 h-4" />
+                  <span>Assess Transaction Fraud Risk</span>
+                </>
+              )}
+            </button>
+          </div>
         </form>
 
-        <div>
+        <div className="flex flex-col">
           {result ? (
             <AssessmentResultCard
               result={result}
@@ -409,8 +446,8 @@ export const FraudDetectionPage: React.FC = () => {
               }
             />
           ) : (
-            <div className="hs-card-surface p-6 text-center space-y-4">
-              <div className="w-40 h-40 mx-auto rounded-3xl overflow-hidden border border-[#1a3a68] shadow-[0_20px_42px_-10px_rgba(12,33,66,0.32)]">
+            <div className="hs-card-surface p-8 h-full flex flex-col items-center justify-center text-center space-y-5">
+              <div className="w-44 h-44 mx-auto rounded-3xl overflow-hidden border border-[#1a3a68] shadow-[0_20px_42px_-10px_rgba(12,33,66,0.32)]">
                 <img
                   src={shieldHeroImg}
                   alt="3D fraud evaluation shield"
@@ -421,19 +458,19 @@ export const FraudDetectionPage: React.FC = () => {
                 <h3 className="text-base font-extrabold text-[#0c2142] m-0">
                   Transaction Fraud Evaluation Ready
                 </h3>
-                <p className="text-xs text-[#64748b] leading-relaxed mt-1.5 mb-0 max-w-sm mx-auto">
+                <p className="text-xs text-[#64748b] leading-relaxed mt-2 mb-0 max-w-sm mx-auto">
                   Choose a synthetic scenario above or adjust transaction details, then click{' '}
                   <strong>Assess Transaction Fraud Risk</strong> to inspect the V3 recommendation.
                 </p>
               </div>
               <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-                <span className="rounded-full bg-[#eaf9f2] px-2.5 py-1 text-[10px] font-bold text-[#159768]">
+                <span className="rounded-full bg-[#eaf9f2] px-3 py-1 text-[10.5px] font-bold text-[#159768]">
                   ALLOW
                 </span>
-                <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-bold text-amber-800">
+                <span className="rounded-full bg-amber-100 px-3 py-1 text-[10.5px] font-bold text-amber-800">
                   VERIFY
                 </span>
-                <span className="rounded-full bg-red-100 px-2.5 py-1 text-[10px] font-bold text-red-700">
+                <span className="rounded-full bg-red-100 px-3 py-1 text-[10.5px] font-bold text-red-700">
                   BLOCK RECOMMENDATION
                 </span>
               </div>
