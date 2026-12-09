@@ -13,7 +13,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { BarChart3, Info, Loader2, WifiOff } from 'lucide-react';
+import { BarChart3, Loader2, WifiOff } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { apiClient } from '../../services/apiClient';
 import type { AnalystOverviewResponse } from '../../types';
@@ -125,17 +125,12 @@ export const AnalystDashboardPage: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      <header className="space-y-2">
-        <div className="hs-kicker">Module E · Fraud Analyst Overview</div>
-        <h1 className="text-2xl md:text-3xl font-extrabold text-[#10284b] tracking-tight mt-1 mb-1">
+      <header className="text-center max-w-2xl mx-auto space-y-2">
+        <h1 className="text-2xl md:text-[30px] font-extrabold text-[#10284b] tracking-tight m-0">
           Fraud &amp; Scam Exposure Analytics
         </h1>
-        <div className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900 flex items-start gap-2">
-          <Info className="w-4 h-4 text-amber-600 flex-none mt-0.5" />
-          <span>{data.prototype_notice}</span>
-        </div>
         {offlineFallbackNote && (
-          <div className="rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-2 text-[11px] text-blue-900 flex items-start gap-2">
+          <div className="rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-2 text-[11px] text-blue-900 flex items-start gap-2 text-left">
             <WifiOff className="w-4 h-4 text-blue-600 flex-none mt-0.5" />
             <span>{offlineFallbackNote}</span>
           </div>
@@ -299,6 +294,10 @@ export const AnalystDashboardPage: React.FC = () => {
           </div>
         ))}
       </section>
+
+      <p className="text-center text-[10px] leading-[1.6] text-[#8594a7] pt-1 pb-2 m-0">
+        {data.prototype_notice.replace(/\bbelow\b/i, 'above')}
+      </p>
     </div>
   );
 };
