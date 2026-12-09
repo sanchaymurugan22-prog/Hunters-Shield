@@ -47,7 +47,7 @@ export const AssessmentResultCard: React.FC<AssessmentResultCardProps> = ({
   const fraudPct = (result.transaction_fraud_probability * 100).toFixed(1);
 
   return (
-    <div className="hs-card-surface p-5 md:p-6 space-y-5">
+    <div className="hs-card-surface p-5 md:p-6 space-y-5 h-full flex flex-col justify-between">
       <div className={`rounded-2xl border p-4 flex items-start gap-3 ${decisionConfig.panelClass}`}>
         <DecisionIcon className={`w-6 h-6 flex-none mt-0.5 ${decisionConfig.iconColor}`} />
         <div className="min-w-0 flex-1">

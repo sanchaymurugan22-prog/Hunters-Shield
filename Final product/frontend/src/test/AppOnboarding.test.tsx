@@ -80,6 +80,9 @@ describe("Hunter's Shield Onboarding & Core Navigation", () => {
     expect(
       await screen.findByText(/Check a Suspicious Call, Message, or QR/i),
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /Speak context using microphone/i }),
+    ).toBeInTheDocument();
 
     // Navigate to Transaction Fraud Check
     fireEvent.click(screen.getByRole('link', { name: /Fraud Check/i }));
