@@ -95,5 +95,12 @@ describe("Hunter's Shield Onboarding & Core Navigation", () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: /Safety Assistant/i }),
     ).toBeInTheDocument();
+
+    // Navigate to Settings and verify profile fields + compact language select
+    fireEvent.click(screen.getByRole('link', { name: /Settings/i }));
+    expect(await screen.findByRole('heading', { level: 1, name: /Settings/i })).toBeInTheDocument();
+    expect(screen.getByLabelText(/Full Name/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Phone Number/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Preferred Language/i)).toBeInTheDocument();
   });
 });

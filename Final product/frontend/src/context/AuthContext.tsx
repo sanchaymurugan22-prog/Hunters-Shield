@@ -14,9 +14,9 @@ import {
   type User,
 } from 'firebase/auth';
 import { auth, isDevDemoAuthAllowed, isFirebaseConfigured } from '../services/firebase';
-import { fetchUserLanguage, saveUserProfile } from '../services/firestoreService';
+import { fetchUserLanguage, fetchUserSettings, saveUserProfile } from '../services/firestoreService';
 import { useLanguage } from './LanguageContext';
-import type { UserProfile } from '../types';
+import type { LanguageCode, UserProfile, UserSafetyPreferences } from '../types';
 
 const DEMO_USER_STORAGE_KEY = 'hs_local_demo_user';
 
@@ -31,6 +31,12 @@ interface AuthContextValue {
   loginWithGoogle: (rememberMe?: boolean) => Promise<void>;
   sendPasswordReset: (email: string) => Promise<void>;
   enterLocalDemoMode: (name?: string, email?: string) => void;
+  updateUserProfile: (updates: {
+    displayName: string;
+    phoneNumber?: string;
+    language: LanguageCode;
+    preferences?: UserSafetyPreferences;
+  }) => Promise<void>;
   logout: () => Promise<void>;
   getIdToken: () => Promise<string | null>;
 }
@@ -114,6 +120,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 language,
               });
             }
+          }
+          const remoteSettings = await fetchUserSettings(fbUser.uid).catch(() => null);
+          if (remoteSettings && (remoteSettings.phoneNumber || remoteSettings.displayName)) {
+            setUser((prev) =>
+              prev
+                ? {
+                    ...prev,
+                    displayName: remoteSettings.displayName || prev.displayName,
+                    phoneNumber: remoteSettings.phoneNumber || fbUser.phoneNumber || undefined,
+                  }
+                : prev,
+            );
           }
         } catch {
           // Non-fatal if Firestore rules/project aren't deployed yet
@@ -216,6 +234,55 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUser(demoUser);
   };
 
+  const updateUserProfile = async (updates: {
+    displayName: string;
+    phoneNumber?: string;
+    language: LanguageCode;
+    preferences?: UserSafetyPreferences;
+  }) => {
+    const cleanName = updates.displayName.trim() || user?.displayName || 'User';
+    const cleanPhone = updates.phoneNumber?.trim() ?? '';
+
+    if (user?.isDemoUser) {
+      const nextUser: UserProfile = {
+        ...user,
+        displayName: cleanName,
+        phoneNumber: cleanPhone || undefined,
+        language: updates.language,
+      };
+      try {
+        localStorage.setItem(DEMO_USER_STORAGE_KEY, JSON.stringify(nextUser));
+      } catch {
+        // Ignore storage failures
+      }
+      setUser(nextUser);
+      return;
+    }
+
+    if (firebaseUser) {
+      if (cleanName !== (firebaseUser.displayName || '')) {
+        await updateProfile(firebaseUser, { displayName: cleanName }).catch(() => undefined);
+      }
+      await saveUserProfile(firebaseUser.uid, {
+        email: firebaseUser.email || user?.email || '',
+        displayName: cleanName,
+        language: updates.language,
+        phoneNumber: cleanPhone,
+        preferences: updates.preferences,
+      });
+      setUser((prev) =>
+        prev
+          ? {
+              ...prev,
+              displayName: cleanName,
+              phoneNumber: cleanPhone || undefined,
+              language: updates.language,
+            }
+          : prev,
+      );
+    }
+  };
+
   const logout = async () => {
     try {
       localStorage.removeItem(DEMO_USER_STORAGE_KEY);
@@ -251,6 +318,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         loginWithGoogle,
         sendPasswordReset,
         enterLocalDemoMode,
+        updateUserProfile,
         logout,
         getIdToken,
       }}

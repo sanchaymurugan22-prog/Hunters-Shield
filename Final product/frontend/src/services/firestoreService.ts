@@ -12,34 +12,75 @@ import {
   where,
 } from 'firebase/firestore';
 import { db } from './firebase';
-import type { AssessmentResult, DemoActivityLog, LanguageCode } from '../types';
+import type {
+  AssessmentResult,
+  DemoActivityLog,
+  LanguageCode,
+  UserSafetyPreferences,
+} from '../types';
 
 export async function saveUserProfile(
   uid: string,
-  data: { email: string; displayName: string; language: LanguageCode },
+  data: {
+    email: string;
+    displayName: string;
+    language: LanguageCode;
+    phoneNumber?: string;
+    preferences?: UserSafetyPreferences;
+  },
 ): Promise<void> {
   if (!db) return;
+  const userPayload: Record<string, unknown> = {
+    uid,
+    email: data.email,
+    displayName: data.displayName,
+    updatedAt: serverTimestamp(),
+  };
+  if (data.phoneNumber !== undefined) {
+    userPayload.phoneNumber = data.phoneNumber;
+  }
+
+  const prefPayload: Record<string, unknown> = {
+    userId: uid,
+    language: data.language,
+    updatedAt: serverTimestamp(),
+  };
+  if (data.preferences) {
+    prefPayload.scamAlertsEnabled = data.preferences.scamAlertsEnabled;
+    prefPayload.highRiskWarnings = data.preferences.highRiskWarnings;
+    prefPayload.maskBalanceDefault = data.preferences.maskBalanceDefault;
+  }
+
   await Promise.all([
-    setDoc(
-      doc(db, 'users', uid),
-      {
-        uid,
-        email: data.email,
-        displayName: data.displayName,
-        updatedAt: serverTimestamp(),
-      },
-      { merge: true },
-    ),
-    setDoc(
-      doc(db, 'user_preferences', uid),
-      {
-        userId: uid,
-        language: data.language,
-        updatedAt: serverTimestamp(),
-      },
-      { merge: true },
-    ),
+    setDoc(doc(db, 'users', uid), userPayload, { merge: true }),
+    setDoc(doc(db, 'user_preferences', uid), prefPayload, { merge: true }),
   ]);
+}
+
+export async function fetchUserSettings(uid: string): Promise<{
+  displayName?: string;
+  phoneNumber?: string;
+  preferences?: Partial<UserSafetyPreferences>;
+}> {
+  if (!db) return {};
+  const [userSnap, prefSnap] = await Promise.all([
+    getDoc(doc(db, 'users', uid)),
+    getDoc(doc(db, 'user_preferences', uid)),
+  ]);
+  const userData = userSnap.exists() ? userSnap.data() : {};
+  const prefData = prefSnap.exists() ? prefSnap.data() : {};
+  return {
+    displayName: typeof userData?.displayName === 'string' ? userData.displayName : undefined,
+    phoneNumber: typeof userData?.phoneNumber === 'string' ? userData.phoneNumber : undefined,
+    preferences: {
+      scamAlertsEnabled:
+        typeof prefData?.scamAlertsEnabled === 'boolean' ? prefData.scamAlertsEnabled : undefined,
+      highRiskWarnings:
+        typeof prefData?.highRiskWarnings === 'boolean' ? prefData.highRiskWarnings : undefined,
+      maskBalanceDefault:
+        typeof prefData?.maskBalanceDefault === 'boolean' ? prefData.maskBalanceDefault : undefined,
+    },
+  };
 }
 
 export async function fetchUserLanguage(uid: string): Promise<LanguageCode | null> {

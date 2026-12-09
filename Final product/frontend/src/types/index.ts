@@ -20,10 +20,17 @@ export interface LanguageOption {
   safetyBanner: string;
 }
 
+export interface UserSafetyPreferences {
+  scamAlertsEnabled: boolean;
+  highRiskWarnings: boolean;
+  maskBalanceDefault: boolean;
+}
+
 export interface UserProfile {
   uid: string;
   email: string;
   displayName: string;
+  phoneNumber?: string;
   language: LanguageCode;
   isDemoUser?: boolean;
 }
