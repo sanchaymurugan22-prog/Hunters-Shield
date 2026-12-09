@@ -67,14 +67,18 @@ export const AssessmentResultCard: React.FC<AssessmentResultCardProps> = ({
         </div>
       </div>
 
-      {/* Dual V3 Probability Gauges */}
+      {/* Dual Probability Gauges */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-        <div className="rounded-xl border border-[#e5ebf2] bg-white p-4">
-          <div className="flex items-center justify-between text-xs text-[#718096] mb-1">
-            <span>Scam Exposure Score (V3)</span>
-            <span>Threshold: {(result.scam_exposure_threshold * 100).toFixed(0)}%</span>
+        <div className="rounded-2xl border border-[#e5ebf2] bg-white p-4 space-y-2.5">
+          <div className="text-xs font-bold text-[#394a60]">Scam Exposure Score</div>
+          <div className="flex items-baseline justify-between gap-2">
+            <span className="text-2xl font-extrabold font-mono tabular-nums text-[#0c2142]">
+              {exposurePct}%
+            </span>
+            <span className="text-[11px] font-semibold text-[#64748b] whitespace-nowrap">
+              Threshold: {(result.scam_exposure_threshold * 100).toFixed(0)}%
+            </span>
           </div>
-          <div className="text-2xl font-extrabold font-mono tabular-nums text-[#0c2142] mb-2">{exposurePct}%</div>
           <div className="h-2 rounded-full bg-[#eef2f6] overflow-hidden">
             <div
               className="h-full rounded-full bg-gradient-to-r from-[#1769d2] to-[#f28a32] transition-all"
@@ -83,12 +87,16 @@ export const AssessmentResultCard: React.FC<AssessmentResultCardProps> = ({
           </div>
         </div>
 
-        <div className="rounded-xl border border-[#e5ebf2] bg-white p-4">
-          <div className="flex items-center justify-between text-xs text-[#718096] mb-1">
-            <span>Transaction Fraud Score (V3)</span>
-            <span>Threshold: {(result.transaction_fraud_threshold * 100).toFixed(0)}%</span>
+        <div className="rounded-2xl border border-[#e5ebf2] bg-white p-4 space-y-2.5">
+          <div className="text-xs font-bold text-[#394a60]">Transaction Fraud Score</div>
+          <div className="flex items-baseline justify-between gap-2">
+            <span className="text-2xl font-extrabold font-mono tabular-nums text-[#0c2142]">
+              {fraudPct}%
+            </span>
+            <span className="text-[11px] font-semibold text-[#64748b] whitespace-nowrap">
+              Threshold: {(result.transaction_fraud_threshold * 100).toFixed(0)}%
+            </span>
           </div>
-          <div className="text-2xl font-extrabold font-mono tabular-nums text-[#0c2142] mb-2">{fraudPct}%</div>
           <div className="h-2 rounded-full bg-[#eef2f6] overflow-hidden">
             <div
               className="h-full rounded-full bg-gradient-to-r from-[#159768] to-[#dc2626] transition-all"

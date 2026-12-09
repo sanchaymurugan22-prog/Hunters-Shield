@@ -213,16 +213,16 @@ export const FraudDetectionPage: React.FC = () => {
     label: string;
     safe?: boolean;
   }> = [
-    { key: 'recipient_known', label: 'Known recipient', safe: true },
-    { key: 'device_changed', label: 'New / changed device' },
-    { key: 'location_changed', label: 'Location changed' },
-    { key: 'unusual_hour', label: 'Unusual transaction hour' },
-    { key: 'user_reported_urgency', label: 'Urgency / pressure' },
-    { key: 'call_or_message_reported', label: 'Call or message involved' },
-    { key: 'pin_or_otp_requested', label: 'PIN or OTP requested' },
-    { key: 'remote_access_requested', label: 'Remote access requested' },
-    { key: 'qr_claims_receive_money', label: 'QR claims to receive money' },
-    { key: 'independent_contact_verification', label: 'Verified via official channel', safe: true },
+    { key: 'recipient_known', label: 'I know this receiver', safe: true },
+    { key: 'device_changed', label: 'Using a new or changed phone' },
+    { key: 'location_changed', label: 'Paying from a new location' },
+    { key: 'unusual_hour', label: 'Odd or late-night hour' },
+    { key: 'user_reported_urgency', label: 'Pressured to pay urgently' },
+    { key: 'call_or_message_reported', label: 'Unexpected call or message' },
+    { key: 'pin_or_otp_requested', label: 'Asked for UPI PIN or OTP' },
+    { key: 'remote_access_requested', label: 'Asked for screen-sharing app' },
+    { key: 'qr_claims_receive_money', label: 'QR code meant to send money' },
+    { key: 'independent_contact_verification', label: 'Confirmed via official app/bank', safe: true },
   ];
 
   return (
@@ -232,9 +232,9 @@ export const FraudDetectionPage: React.FC = () => {
           Assess Transaction Fraud Risk Before Paying
         </h1>
         <p className="text-xs md:text-sm text-[#61738a] leading-relaxed m-0">
-          Evaluates all 24 ordered V3 features to return <strong>ALLOW</strong>,{' '}
-          <strong>VERIFY</strong>, or <strong>BLOCK RECOMMENDATION</strong>. Prototype advisory only
-          — Hunter&apos;s Shield cannot block payments inside external UPI apps.
+          Checks 24 payment and safety signals to recommend <strong>ALLOW</strong>,{' '}
+          <strong>VERIFY</strong>, or <strong>BLOCK RECOMMENDATION</strong>. Advisory preview only
+          — Hunter&apos;s Shield cannot stop payments inside external UPI apps.
         </p>
       </header>
 
@@ -243,7 +243,7 @@ export const FraudDetectionPage: React.FC = () => {
         <section className="hs-card-surface p-4 md:p-5">
           <div className="flex items-center gap-2 text-xs font-bold text-[#10284b] mb-3">
             <Sparkles className="w-4 h-4 text-[#f28a32]" />
-            <span>Load Synthetic V3 Test Scenarios</span>
+            <span>Try Sample Test Scenarios</span>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-stretch">
             {presets.map((p) => {
@@ -280,16 +280,16 @@ export const FraudDetectionPage: React.FC = () => {
         >
           <div className="space-y-5">
             <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#e8eff7]">
-              <h2 className="text-sm font-bold text-[#10284b] m-0">Transaction Parameters</h2>
+              <h2 className="text-sm font-bold text-[#10284b] m-0">Payment Details</h2>
               <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-[#eaf2ff] text-[#1769d2] flex-none">
-                24-Feature V3 Pipeline
+                24 Safety Signals
               </span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
                 <label className="block text-xs font-bold text-[#394a60] mb-1.5">
-                  Recipient Label (Demo)
+                  Receiver Name or UPI ID (Demo)
                 </label>
                 <input
                   type="text"
@@ -301,7 +301,7 @@ export const FraudDetectionPage: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-[#394a60] mb-1.5">
-                  Amount (INR)
+                  Payment Amount (₹ INR)
                 </label>
                 <input
                   type="number"
@@ -315,7 +315,7 @@ export const FraudDetectionPage: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-[#394a60] mb-1.5">
-                  Amount Ratio (vs. user average)
+                  Size vs. Your Usual Spending
                 </label>
                 <input
                   type="number"
@@ -325,11 +325,14 @@ export const FraudDetectionPage: React.FC = () => {
                   onChange={(e) => updateNum('amount_ratio', e.target.value)}
                   className="w-full h-10 rounded-xl border border-[#dfe6ee] bg-white px-3 text-xs font-mono tabular-nums outline-none focus:border-[#1769d2]"
                 />
+                <small className="block text-[10px] text-[#718096] mt-1">
+                  1.0 = your usual amount, 3.0 = 3× higher
+                </small>
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-[#394a60] mb-1.5">
-                  Transaction Hour (0–23)
+                  Time of Payment (Hour, 0–23)
                 </label>
                 <input
                   type="number"
@@ -339,11 +342,14 @@ export const FraudDetectionPage: React.FC = () => {
                   onChange={(e) => updateNum('transaction_hour', e.target.value)}
                   className="w-full h-10 rounded-xl border border-[#dfe6ee] bg-white px-3 text-xs font-mono tabular-nums outline-none focus:border-[#1769d2]"
                 />
+                <small className="block text-[10px] text-[#718096] mt-1">
+                  24-hour clock (e.g., 14 = 2 PM, 23 = 11 PM)
+                </small>
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-[#394a60] mb-1.5">
-                  Recipient Prior Unique Senders
+                  Different People Paying Receiver
                 </label>
                 <input
                   type="number"
@@ -352,11 +358,14 @@ export const FraudDetectionPage: React.FC = () => {
                   onChange={(e) => updateNum('recipient_prior_unique_senders', e.target.value)}
                   className="w-full h-10 rounded-xl border border-[#dfe6ee] bg-white px-3 text-xs font-mono tabular-nums outline-none focus:border-[#1769d2]"
                 />
+                <small className="block text-[10px] text-[#718096] mt-1">
+                  How many distinct senders paid them before
+                </small>
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-[#394a60] mb-1.5">
-                  Unique Sender Ratio (0.0–1.0)
+                  New Senders Share (0.0–1.0)
                 </label>
                 <input
                   type="number"
@@ -367,12 +376,15 @@ export const FraudDetectionPage: React.FC = () => {
                   onChange={(e) => updateNum('recipient_prior_unique_sender_ratio', e.target.value)}
                   className="w-full h-10 rounded-xl border border-[#dfe6ee] bg-white px-3 text-xs font-mono tabular-nums outline-none focus:border-[#1769d2]"
                 />
+                <small className="block text-[10px] text-[#718096] mt-1">
+                  Higher = mostly one-time unfamiliar senders
+                </small>
               </div>
             </div>
 
             <div>
               <h3 className="text-xs font-bold text-[#10284b] mb-2.5">
-                Behavioural &amp; Scam-Signal Flags
+                Warning Signs &amp; Safety Checks
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {flagItems.map((flag) => {
@@ -459,8 +471,8 @@ export const FraudDetectionPage: React.FC = () => {
                   Transaction Fraud Evaluation Ready
                 </h3>
                 <p className="text-xs text-[#64748b] leading-relaxed mt-2 mb-0 max-w-sm mx-auto">
-                  Choose a synthetic scenario above or adjust transaction details, then click{' '}
-                  <strong>Assess Transaction Fraud Risk</strong> to inspect the V3 recommendation.
+                  Pick a sample scenario above or fill in the payment details, then click{' '}
+                  <strong>Assess Transaction Fraud Risk</strong> to see the safety recommendation.
                 </p>
               </div>
               <div className="flex flex-wrap items-center justify-center gap-2 pt-1">

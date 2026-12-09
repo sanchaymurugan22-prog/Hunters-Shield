@@ -77,6 +77,38 @@ const OFFLINE_V3_BENCHMARK_SNAPSHOT: AnalystOverviewResponse = {
   ],
 };
 
+const SCENARIO_LABELS: Record<string, string> = {
+  account_takeover: 'Account Takeover',
+  collect_request_scam: 'Collect Request',
+  electricity_bill_scam: 'Electricity Bill',
+  fake_customer_care: 'Fake Support',
+  impersonation_scam: 'Impersonation',
+  investment_scam: 'Investment',
+  job_scam: 'Job Offer',
+  kyc_update_scam: 'KYC Update',
+  parcel_customs_scam: 'Parcel / Customs',
+  qr_code_scam: 'QR Code Scam',
+  remote_access_scam: 'Remote Access',
+  task_scam: 'Task Scam',
+};
+
+function formatScenarioLabel(slug: string): string {
+  return (
+    SCENARIO_LABELS[slug] ||
+    slug
+      .replace(/_/g, ' ')
+      .replace(/\b\w/g, (ch) => ch.toUpperCase())
+  );
+}
+
+function formatModelLabel(raw: unknown): string {
+  const name = String(raw || '').toLowerCase();
+  if (!name || name === 'logistic_regression') {
+    return 'Statistical Risk Engine';
+  }
+  return name.replace(/_/g, ' ').replace(/\b\w/g, (ch) => ch.toUpperCase());
+}
+
 export const AnalystDashboardPage: React.FC = () => {
   const { getIdToken } = useAuth();
   const [data, setData] = useState<AnalystOverviewResponse | null>(null);
@@ -122,6 +154,10 @@ export const AnalystDashboardPage: React.FC = () => {
 
   const scamEval = data.model_evaluation.scam_exposure as Record<string, number | string>;
   const fraudEval = data.model_evaluation.transaction_fraud as Record<string, number | string>;
+  const chartScenarios = data.scenario_outcomes.map((item) => ({
+    ...item,
+    display_scenario: formatScenarioLabel(item.attempt_scenario),
+  }));
 
   return (
     <div className="space-y-5">
@@ -141,12 +177,12 @@ export const AnalystDashboardPage: React.FC = () => {
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="hs-card-surface p-4">
           <small className="text-[10px] font-bold uppercase text-[#718096]">
-            Synthetic Transactions
+            Simulated Transactions
           </small>
           <div className="text-2xl font-extrabold font-mono tabular-nums text-[#10284b] mt-1">
             {data.dataset_summary.total_synthetic_transactions.toLocaleString()}
           </div>
-          <span className="text-[10px] text-[#8b98a8]">V3 dual-target dataset</span>
+          <span className="text-[10px] text-[#8b98a8]">V3 test dataset records</span>
         </div>
 
         <div className="hs-card-surface p-4">
@@ -155,30 +191,30 @@ export const AnalystDashboardPage: React.FC = () => {
             {data.dataset_summary.scam_attempts.toLocaleString()}
           </div>
           <span className="text-[10px] text-[#8b98a8]">
-            {data.dataset_summary.scam_attempt_rate_percent}% synthetic rate
+            {data.dataset_summary.scam_attempt_rate_percent}% of test cases
           </span>
         </div>
 
         <div className="hs-card-surface p-4">
           <small className="text-[10px] font-bold uppercase text-[#718096]">
-            Successful Fraud (Synthetic)
+            Completed Fraud (Test Data)
           </small>
           <div className="text-2xl font-extrabold font-mono tabular-nums text-red-600 mt-1">
             {data.dataset_summary.successful_fraud.toLocaleString()}
           </div>
           <span className="text-[10px] text-[#8b98a8]">
-            {data.dataset_summary.fraud_rate_percent}% synthetic rate
+            {data.dataset_summary.fraud_rate_percent}% of test cases
           </span>
         </div>
 
         <div className="hs-card-surface p-4">
           <small className="text-[10px] font-bold uppercase text-[#718096]">
-            Unsuccessful / Blocked Attempts
+            Stopped / Avoided Scams
           </small>
           <div className="text-2xl font-extrabold font-mono tabular-nums text-[#159768] mt-1">
             {data.dataset_summary.prevented_or_unsuccessful_attempts.toLocaleString()}
           </div>
-          <span className="text-[10px] text-[#8b98a8]">Scam attempts without payout</span>
+          <span className="text-[10px] text-[#8b98a8]">Scam attempts before payment</span>
         </div>
       </section>
 
@@ -187,14 +223,14 @@ export const AnalystDashboardPage: React.FC = () => {
         <article className="hs-card-surface p-5">
           <h3 className="text-sm font-bold text-[#10284b] mb-3 flex items-center gap-2">
             <BarChart3 className="w-4 h-4 text-[#1769d2]" />
-            <span>Scam Category Outcomes (Synthetic V3)</span>
+            <span>Scam Types &amp; Outcomes (Test Data)</span>
           </h3>
           <div className="h-[260px] w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={data.scenario_outcomes}>
+              <BarChart data={chartScenarios}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e5ebf2" />
                 <XAxis
-                  dataKey="attempt_scenario"
+                  dataKey="display_scenario"
                   tick={{ fontSize: 10 }}
                   angle={-25}
                   textAnchor="end"
@@ -202,8 +238,8 @@ export const AnalystDashboardPage: React.FC = () => {
                 />
                 <YAxis tick={{ fontSize: 10 }} />
                 <Tooltip />
-                <Bar dataKey="successful_fraud" name="Successful Fraud" fill="#dc2626" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="failed_attempts" name="Failed Attempts" fill="#f28a32" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="successful_fraud" name="Money Lost (Test)" fill="#dc2626" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="failed_attempts" name="Stopped Attempts" fill="#f28a32" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -211,7 +247,7 @@ export const AnalystDashboardPage: React.FC = () => {
 
         <article className="hs-card-surface p-5">
           <h3 className="text-sm font-bold text-[#10284b] mb-3">
-            Risk Distribution &amp; Weekly Demo Trend
+            Risk Breakdown &amp; Weekly Demo Trend
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
             <div className="h-[220px]">
@@ -241,7 +277,7 @@ export const AnalystDashboardPage: React.FC = () => {
                   <YAxis tick={{ fontSize: 9 }} />
                   <Tooltip />
                   <Line type="monotone" dataKey="scam_attempts" name="Scam Attempts" stroke="#f28a32" strokeWidth={2} />
-                  <Line type="monotone" dataKey="fraud_flagged" name="Fraud Flagged" stroke="#dc2626" strokeWidth={2} />
+                  <Line type="monotone" dataKey="fraud_flagged" name="High-Risk Flagged" stroke="#dc2626" strokeWidth={2} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
@@ -252,44 +288,44 @@ export const AnalystDashboardPage: React.FC = () => {
       {/* V3 Model Evaluation Metrics */}
       <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {[
-          { title: 'Model 1: Scam Exposure (V3)', m: scamEval },
-          { title: 'Model 2: Transaction Fraud (V3)', m: fraudEval },
+          { title: 'Scam Warning Detector (V3)', m: scamEval },
+          { title: 'Payment Fraud Detector (V3)', m: fraudEval },
         ].map((card) => (
           <div key={card.title} className="hs-card-surface p-5 space-y-2">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <h3 className="text-sm font-bold text-[#10284b] m-0">{card.title}</h3>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#eaf2ff] text-[#1769d2]">
-                {String(card.m.selected_model || 'logistic_regression')}
+              <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#eaf2ff] text-[#1769d2]">
+                {formatModelLabel(card.m.selected_model)}
               </span>
             </div>
-            <div className="grid grid-cols-4 gap-2 pt-2 text-center">
-              <div className="rounded-lg bg-white border border-[#e5ebf2] p-2">
-                <small className="block text-[9px] text-[#718096]">Threshold</small>
-                <strong className="text-sm text-[#10284b]">
-                  {Number(card.m.threshold || 0).toFixed(2)}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 text-center">
+              <div className="rounded-lg bg-white border border-[#e5ebf2] p-2.5">
+                <small className="block text-[9.5px] font-semibold text-[#64748b]">Alert Cutoff</small>
+                <strong className="text-sm font-mono text-[#10284b]">
+                  {Math.round(Number(card.m.threshold || 0) * 100)}%
                 </strong>
               </div>
-              <div className="rounded-lg bg-white border border-[#e5ebf2] p-2">
-                <small className="block text-[9px] text-[#718096]">Precision</small>
-                <strong className="text-sm text-[#10284b]">
-                  {Number(card.m.precision || 0).toFixed(3)}
+              <div className="rounded-lg bg-white border border-[#e5ebf2] p-2.5">
+                <small className="block text-[9.5px] font-semibold text-[#64748b]">Correct Alerts</small>
+                <strong className="text-sm font-mono text-[#10284b]">
+                  {(Number(card.m.precision || 0) * 100).toFixed(1)}%
                 </strong>
               </div>
-              <div className="rounded-lg bg-white border border-[#e5ebf2] p-2">
-                <small className="block text-[9px] text-[#718096]">Recall</small>
-                <strong className="text-sm text-[#10284b]">
-                  {Number(card.m.recall || 0).toFixed(3)}
+              <div className="rounded-lg bg-white border border-[#e5ebf2] p-2.5">
+                <small className="block text-[9.5px] font-semibold text-[#64748b]">Threats Caught</small>
+                <strong className="text-sm font-mono text-[#10284b]">
+                  {(Number(card.m.recall || 0) * 100).toFixed(1)}%
                 </strong>
               </div>
-              <div className="rounded-lg bg-white border border-[#e5ebf2] p-2">
-                <small className="block text-[9px] text-[#718096]">ROC-AUC</small>
-                <strong className="text-sm text-[#10284b]">
-                  {Number(card.m.roc_auc || 0).toFixed(3)}
+              <div className="rounded-lg bg-white border border-[#e5ebf2] p-2.5">
+                <small className="block text-[9.5px] font-semibold text-[#64748b]">Overall Score</small>
+                <strong className="text-sm font-mono text-[#10284b]">
+                  {(Number(card.m.roc_auc || 0) * 100).toFixed(1)}%
                 </strong>
               </div>
             </div>
             <p className="text-[10px] text-[#8b98a8] m-0 pt-1">
-              Synthetic chronological test split only — not proof of production fraud accuracy.
+              Measured on simulated test history only — not proof of live bank accuracy.
             </p>
           </div>
         ))}
