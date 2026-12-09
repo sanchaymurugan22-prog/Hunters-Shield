@@ -1,11 +1,14 @@
-import React from 'react';
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import React, { useEffect, useRef, useState } from 'react';
+import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
+  AlertTriangle,
   ArrowLeftRight,
   BarChart3,
   Bell,
   Bot,
+  CheckCircle2,
   Home,
+  Loader2,
   LogOut,
   QrCode,
   Receipt,
@@ -17,6 +20,8 @@ import { BackendStatusPill } from '../components/BackendStatusPill';
 import { ShieldLogo } from '../components/ShieldLogo';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
+import { fetchRecentUserActivity } from '../services/firestoreService';
+import type { DemoActivityLog } from '../types';
 
 interface NavItem {
   to: string;
@@ -43,24 +48,212 @@ const MOBILE_NAV: NavItem[] = [
   { to: '/assistant', label: 'Safety Assistant', mobileLabel: 'Assistant', icon: Bot },
 ];
 
-const ROUTE_TITLES: Record<string, string> = {
-  '/dashboard': 'Payments & Safety Console',
-  '/scam-detection': 'Scam Exposure Detection',
-  '/fraud-detection': 'Transaction Fraud Check',
-  '/analyst': 'Fraud Analyst Overview',
-  '/transactions': 'Activity & Simulated Bills',
-  '/assistant': 'Safety Assistant',
-  '/settings': 'Account & Security Settings',
-};
+function getNotificationMeta(item: DemoActivityLog): {
+  badge: string;
+  isWarning: boolean;
+} {
+  if (item.category === 'payment_demo') {
+    return { badge: 'Transaction Successful', isWarning: false };
+  }
+  if (item.category === 'scam_check') {
+    const isWarn =
+      item.riskDecision === 'BLOCK_RECOMMENDATION' || item.riskDecision === 'VERIFY';
+    return {
+      badge: isWarn ? 'Scam Detected' : 'Scam Check Safe',
+      isWarning: isWarn,
+    };
+  }
+  const isWarn =
+    item.riskDecision === 'BLOCK_RECOMMENDATION' || item.riskDecision === 'VERIFY';
+  return {
+    badge: isWarn ? 'Fraud Risk Detected' : 'Transaction Safe',
+    isWarning: isWarn,
+  };
+}
 
 export const AppLayout: React.FC = () => {
   const navigate = useNavigate();
-  const location = useLocation();
   const { user, logout } = useAuth();
   const { languageOption } = useLanguage();
 
+  const [notifAnchor, setNotifAnchor] = useState<'desktop' | 'mobile' | null>(null);
+  const [notifLoading, setNotifLoading] = useState(false);
+  const [notifications, setNotifications] = useState<DemoActivityLog[]>([]);
+  const [hasUnread, setHasUnread] = useState(false);
+  const desktopNotifRef = useRef<HTMLDivElement | null>(null);
+  const mobileNotifRef = useRef<HTMLDivElement | null>(null);
+  const notifOpen = notifAnchor !== null;
+
   const initials = (user?.displayName || user?.email || 'U').trim().charAt(0).toUpperCase();
-  const currentTitle = ROUTE_TITLES[location.pathname] || "Hunter's Shield";
+
+  const loadNotifications = async (markSeen: boolean) => {
+    if (!user || user.isDemoUser) {
+      setNotifications([]);
+      if (markSeen) setHasUnread(false);
+      return;
+    }
+    setNotifLoading(true);
+    try {
+      const items = await fetchRecentUserActivity(user.uid);
+      setNotifications(items.slice(0, 6));
+      if (!markSeen && items.length > 0) {
+        setHasUnread(true);
+      } else if (markSeen) {
+        setHasUnread(false);
+      }
+    } catch {
+      setNotifications([]);
+    } finally {
+      setNotifLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    void loadNotifications(false);
+    const onActivityUpdated = () => {
+      void loadNotifications(false);
+    };
+    window.addEventListener('hs:activity-updated', onActivityUpdated);
+    return () => {
+      window.removeEventListener('hs:activity-updated', onActivityUpdated);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.uid, user?.isDemoUser]);
+
+  useEffect(() => {
+    if (!notifOpen) return;
+
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as Node;
+      const inDesktop = desktopNotifRef.current?.contains(target) ?? false;
+      const inMobile = mobileNotifRef.current?.contains(target) ?? false;
+      if (!inDesktop && !inMobile) {
+        setNotifAnchor(null);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setNotifAnchor(null);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [notifOpen]);
+
+  const toggleNotifications = (anchor: 'desktop' | 'mobile') => {
+    const next = notifAnchor === anchor ? null : anchor;
+    setNotifAnchor(next);
+    if (next !== null) {
+      setHasUnread(false);
+      void loadNotifications(true);
+    }
+  };
+
+  const renderNotificationPopover = () => (
+    <div
+      role="dialog"
+      aria-label="Recent Notifications"
+      className="absolute right-0 top-full mt-2 w-[min(92vw,360px)] rounded-2xl border border-[#dce6f2] bg-white shadow-[0_20px_50px_rgba(12,33,66,0.16)] z-40 overflow-hidden text-left"
+    >
+      <div className="flex items-center justify-between px-4 py-3 border-b border-[#eef2f6] bg-[#f8fbff]">
+        <div>
+          <strong className="block text-[12.5px] font-extrabold text-[#0c2142]">
+            Notifications
+          </strong>
+          <small className="text-[10.5px] text-[#64748b]">
+            Recent transactions &amp; safety alerts
+          </small>
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            setNotifAnchor(null);
+            navigate('/transactions');
+          }}
+          className="text-[11px] font-bold text-[#1769d2] hover:underline cursor-pointer"
+        >
+          View all
+        </button>
+      </div>
+
+      <div className="max-h-[320px] overflow-y-auto divide-y divide-[#f1f5f9]">
+        {notifLoading ? (
+          <div className="flex items-center justify-center gap-2 py-8 text-xs text-[#64748b]">
+            <Loader2 className="w-4 h-4 animate-spin text-[#1769d2]" />
+            <span>Loading activity...</span>
+          </div>
+        ) : notifications.length === 0 ? (
+          <div className="px-4 py-7 text-center">
+            <p className="text-xs font-semibold text-[#0c2142] m-0">No notifications yet</p>
+            <p className="text-[11px] text-[#64748b] mt-1 mb-0">
+              Completed transactions and scam or fraud alerts will appear here.
+            </p>
+          </div>
+        ) : (
+          notifications.map((item) => {
+            const meta = getNotificationMeta(item);
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  setNotifAnchor(null);
+                  navigate('/transactions');
+                }}
+                className="w-full flex items-start gap-3 px-4 py-3 text-left hover:bg-[#f8fbff] transition cursor-pointer"
+              >
+                <span
+                  className={`mt-0.5 h-8 w-8 rounded-xl grid place-items-center flex-none ${
+                    meta.isWarning
+                      ? 'bg-amber-50 text-amber-600'
+                      : 'bg-emerald-50 text-emerald-600'
+                  }`}
+                >
+                  {meta.isWarning ? (
+                    <AlertTriangle className="w-4 h-4" />
+                  ) : (
+                    <CheckCircle2 className="w-4 h-4" />
+                  )}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center justify-between gap-2">
+                    <span
+                      className={`inline-block rounded-full px-2 py-0.5 text-[9.5px] font-extrabold ${
+                        meta.isWarning
+                          ? 'bg-amber-100 text-amber-800'
+                          : 'bg-emerald-100 text-emerald-800'
+                      }`}
+                    >
+                      {meta.badge}
+                    </span>
+                    <small className="text-[10px] text-[#94a3b8] flex-none">
+                      {new Date(item.createdAt).toLocaleTimeString([], {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
+                    </small>
+                  </span>
+                  <strong className="block text-[11.5px] font-bold text-[#0c2142] truncate mt-1">
+                    {item.title}
+                  </strong>
+                  {item.note && (
+                    <small className="block text-[10.5px] text-[#64748b] line-clamp-2 mt-0.5">
+                      {item.note}
+                    </small>
+                  )}
+                </span>
+              </button>
+            );
+          })
+        )}
+      </div>
+    </div>
+  );
 
   const handleLogout = async () => {
     await logout();
@@ -71,13 +264,6 @@ export const AppLayout: React.FC = () => {
     <div className="w-full min-h-dvh md:h-dvh md:overflow-hidden grid grid-cols-1 md:grid-cols-[235px_minmax(0,1fr)] lg:grid-cols-[256px_minmax(0,1fr)] pb-[78px] md:pb-0">
       {/* Desktop Sidebar */}
       <aside className="hidden md:flex flex-col h-dvh overflow-y-auto px-4 py-5 hs-sidebar-bg text-white border-r border-white/10">
-        <div className="flex items-center gap-2.5 px-2.5 pb-5 text-[13.5px] font-black tracking-[1.1px]">
-          <ShieldLogo variant="sidebar" className="w-[34px] h-[40px] flex-none" />
-          <span>
-            HUNTER&apos;S <em className="not-italic text-[#ffad62]">SHIELD</em>
-          </span>
-        </div>
-
         <div className="flex items-center gap-3 p-3 rounded-2xl bg-white/[0.09] border border-white/10 backdrop-blur-sm mb-5">
           <div className="w-9 h-9 rounded-full grid place-items-center bg-gradient-to-br from-[#ffc184] to-[#f28a32] text-[#0c2142] font-extrabold text-sm flex-none shadow-sm">
             {initials}
@@ -147,6 +333,21 @@ export const AppLayout: React.FC = () => {
           </span>
         </div>
         <div className="flex items-center gap-2">
+          <div ref={mobileNotifRef} className="relative">
+            <button
+              type="button"
+              onClick={() => toggleNotifications('mobile')}
+              aria-label="Notifications"
+              aria-expanded={notifAnchor === 'mobile'}
+              className="h-9 w-9 rounded-xl border border-[#e2e8f0] bg-white text-[#53667e] relative grid place-items-center cursor-pointer"
+            >
+              <Bell className="w-4 h-4" />
+              {hasUnread && (
+                <i className="absolute right-2 top-2 w-1.5 h-1.5 rounded-full bg-[#f28a32]" />
+              )}
+            </button>
+            {notifAnchor === 'mobile' && renderNotificationPopover()}
+          </div>
           <button
             type="button"
             onClick={() => navigate('/transactions')}
@@ -176,14 +377,11 @@ export const AppLayout: React.FC = () => {
 
       {/* Main Content Area with Sticky Frosted Topbar */}
       <div className="min-w-0 md:h-dvh flex flex-col hs-main-bg overflow-hidden">
-        <header className="hidden md:flex items-center justify-between gap-4 px-6 lg:px-9 h-[62px] flex-none bg-white/75 backdrop-blur-md border-b border-[#e2ebf5]">
-          <div className="flex items-center gap-3 min-w-0">
-            <span className="h-2 w-2 rounded-full bg-[#159768]" />
-            <span className="text-[13px] font-extrabold text-[#0c2142] truncate">
-              {currentTitle}
-            </span>
-            <span className="hidden lg:inline-flex items-center rounded-full bg-[#eef5ff] px-2.5 py-0.5 text-[10px] font-bold text-[#1769d2]">
-              Zero PIN / OTP Storage
+        <header className="hidden md:flex items-center justify-between gap-4 px-6 lg:px-9 h-[62px] flex-none bg-white/75 backdrop-blur-md border-b border-[#e2ebf5] relative z-30">
+          <div className="flex items-center gap-2.5 text-[#0c2142] text-[14px] font-black tracking-[1.1px] min-w-0">
+            <ShieldLogo variant="mobile" className="w-[30px] h-[36px] flex-none" />
+            <span className="truncate">
+              HUNTER&apos;S <em className="not-italic text-[#f28a32]">SHIELD</em>
             </span>
           </div>
 
@@ -197,15 +395,21 @@ export const AppLayout: React.FC = () => {
               <ShieldAlert className="w-3.5 h-3.5 text-[#f28a32]" />
               <span>Quick Scam Check</span>
             </button>
-            <button
-              type="button"
-              onClick={() => navigate('/scam-detection')}
-              aria-label="Alerts"
-              className="h-9 w-9 rounded-xl border border-[#dce6f2] bg-white text-[#53667e] relative grid place-items-center hover:border-[#9dc0ea] transition cursor-pointer"
-            >
-              <Bell className="w-4 h-4" />
-              <i className="absolute right-2 top-2 w-1.5 h-1.5 rounded-full bg-[#f28a32]" />
-            </button>
+            <div ref={desktopNotifRef} className="relative">
+              <button
+                type="button"
+                onClick={() => toggleNotifications('desktop')}
+                aria-label="Notifications"
+                aria-expanded={notifAnchor === 'desktop'}
+                className="h-9 w-9 rounded-xl border border-[#dce6f2] bg-white text-[#53667e] relative grid place-items-center hover:border-[#9dc0ea] transition cursor-pointer"
+              >
+                <Bell className="w-4 h-4" />
+                {hasUnread && (
+                  <i className="absolute right-2 top-2 w-1.5 h-1.5 rounded-full bg-[#f28a32]" />
+                )}
+              </button>
+              {notifAnchor === 'desktop' && renderNotificationPopover()}
+            </div>
             <button
               type="button"
               onClick={() => navigate('/settings')}

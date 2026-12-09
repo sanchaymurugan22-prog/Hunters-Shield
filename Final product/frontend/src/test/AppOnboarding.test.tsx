@@ -69,6 +69,12 @@ describe("Hunter's Shield Onboarding & Core Navigation", () => {
     expect(screen.getByText(/Pay to Number/i)).toBeInTheDocument();
     expect(screen.getByText(/Recharge & bill payments/i)).toBeInTheDocument();
 
+    // Clicking Notifications opens the notification panel instead of navigating away
+    const notifButtons = screen.getAllByRole('button', { name: /Notifications/i });
+    fireEvent.click(notifButtons[0]);
+    expect(await screen.findByRole('dialog', { name: /Recent Notifications/i })).toBeInTheDocument();
+    fireEvent.keyDown(document, { key: 'Escape' });
+
     // Navigate to Scam Exposure Detection
     fireEvent.click(screen.getByRole('link', { name: /Scam Exposure/i }));
     expect(

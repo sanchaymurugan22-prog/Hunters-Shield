@@ -88,6 +88,9 @@ export async function saveAssessmentRecord(
       createdAt: serverTimestamp(),
     }),
   ]);
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('hs:activity-updated'));
+  }
 }
 
 export async function saveDemoTransactionActivity(
@@ -117,6 +120,9 @@ export async function saveDemoTransactionActivity(
       createdAt: serverTimestamp(),
     }),
   ]);
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('hs:activity-updated'));
+  }
 }
 
 export async function fetchRecentUserActivity(uid: string): Promise<DemoActivityLog[]> {

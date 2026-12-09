@@ -165,28 +165,13 @@ export const DashboardPage: React.FC = () => {
   return (
     <div className="space-y-6 hs-animate-enter">
       {/* Greeting Header */}
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <div className="text-[10px] text-[#159768] font-black tracking-[1.8px] uppercase">
-            Your everyday payments, with an extra layer of awareness
-          </div>
-          <h1 className="text-[24px] md:text-[28px] tracking-[-0.9px] text-[#0c2142] mt-1 mb-0.5 font-extrabold">
-            {languageOption.greeting}, {user?.displayName || 'User'} ✦
-          </h1>
-          <p className="text-[12px] text-[#64748b] m-0">
-            Language: <strong className="text-[#0c2142]">{languageOption.nativeName}</strong> ·
-            All payment actions below are safe prototype simulations.
-          </p>
+      <header className="text-center max-w-2xl mx-auto">
+        <div className="text-[10px] text-[#159768] font-black tracking-[1.8px] uppercase">
+          Your everyday payments, with an extra layer of awareness
         </div>
-
-        <button
-          type="button"
-          onClick={() => navigate('/transactions')}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[#dce6f2] bg-white px-3.5 py-2 text-[11.5px] font-bold text-[#0c2142] shadow-xs hover:border-[#1769d2] hover:text-[#1769d2] transition cursor-pointer"
-        >
-          <span>View Activity Log</span>
-          <ArrowRight className="w-3.5 h-3.5" />
-        </button>
+        <h1 className="text-[24px] md:text-[28px] tracking-[-0.9px] text-[#0c2142] mt-1 mb-0 font-extrabold">
+          {languageOption.greeting}, {user?.displayName || 'User'}
+        </h1>
       </header>
 
       {/* Bento Row 1: Scan & Pay 3D Hero + Account & Quick Transfers */}
@@ -494,6 +479,18 @@ export const DashboardPage: React.FC = () => {
         </article>
       </section>
 
+      {/* Wide View Activity Log Button */}
+      <div>
+        <button
+          type="button"
+          onClick={() => navigate('/transactions')}
+          className="w-full flex items-center justify-center gap-2 rounded-2xl border border-[#dce6f2] bg-white/95 px-5 py-3 text-[12.5px] font-bold text-[#0c2142] shadow-[0_6px_18px_-6px_rgba(16,40,75,0.06)] hover:border-[#1769d2] hover:text-[#1769d2] hover:-translate-y-0.5 transition cursor-pointer"
+        >
+          <span>View Activity Log</span>
+          <ArrowRight className="w-4 h-4" />
+        </button>
+      </div>
+
       {/* Bento Row 3: Recharge & Bill Payments */}
       <section>
         <div className="flex items-center justify-between mb-3">
@@ -545,9 +542,10 @@ export const DashboardPage: React.FC = () => {
       </section>
 
       <p className="text-center text-[10px] leading-[1.6] text-[#8594a7] pt-1 pb-2 m-0">
-        Payment actions in this prototype are non-functional demonstrations. No money is
-        transferred, no QR is scanned, and no bank balance is accessed. Live payment services
-        require authorised payment-provider integration and appropriate security controls.
+        All payment actions above are safe prototype simulations. Payment actions in this prototype
+        are non-functional demonstrations. No money is transferred, no QR is scanned, and no bank
+        balance is accessed. Live payment services require authorised payment-provider integration
+        and appropriate security controls.
       </p>
 
       {/* Interactive Simulated Payment / Action Modal */}
