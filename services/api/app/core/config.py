@@ -11,7 +11,9 @@ AppEnv = Literal["local", "test", "staging", "production"]
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", env_prefix="HS_", extra="ignore")
+    model_config = SettingsConfigDict(
+        env_file=".env", env_prefix="HS_", extra="ignore", env_ignore_empty=True
+    )
 
     app_env: AppEnv = "local"
     service_name: str = "hunters-shield-api"
@@ -20,11 +22,16 @@ class Settings(BaseSettings):
 
     # Browsers allowed to call the API (the web app's addresses), comma-separated.
     cors_origins: Annotated[list[str], NoDecode] = Field(
-        default_factory=lambda: ["http://localhost:5173", "http://localhost:4173"]
+        default_factory=lambda: [
+            "http://localhost:5173",
+            "http://localhost:4173",
+            "https://hunters-shield.web.app",
+            "https://hunters-shield.firebaseapp.com",
+        ]
     )
 
     # Firebase project whose sign-in tokens the API trusts.
-    firebase_project_id: str | None = None
+    firebase_project_id: str = "hunters-shield"
 
     # Payment data must stay in India (RBI storage-of-payment-data directive, 2018).
     data_region: str = "asia-south1"

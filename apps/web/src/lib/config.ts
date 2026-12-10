@@ -1,4 +1,7 @@
 import { z } from 'zod'
+import { DEFAULT_FIREBASE_CONFIG } from './firebase.config'
+
+type FirebaseDefaults = Record<keyof typeof DEFAULT_FIREBASE_CONFIG, string>
 
 /**
  * All browser-side settings come from Vite env variables (apps/web/.env.local).
@@ -24,24 +27,27 @@ const schema = z.object({
 
 export type AppConfig = z.infer<typeof schema>
 
-function readFirebase(env: ImportMetaEnv) {
+function readFirebase(env: ImportMetaEnv, defaults: FirebaseDefaults | null) {
   const values = {
-    apiKey: env.VITE_FIREBASE_API_KEY,
-    authDomain: env.VITE_FIREBASE_AUTH_DOMAIN,
-    projectId: env.VITE_FIREBASE_PROJECT_ID,
-    storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET,
-    messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID,
-    appId: env.VITE_FIREBASE_APP_ID,
+    apiKey: env.VITE_FIREBASE_API_KEY || defaults?.apiKey,
+    authDomain: env.VITE_FIREBASE_AUTH_DOMAIN || defaults?.authDomain,
+    projectId: env.VITE_FIREBASE_PROJECT_ID || defaults?.projectId,
+    storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET || defaults?.storageBucket,
+    messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID || defaults?.messagingSenderId,
+    appId: env.VITE_FIREBASE_APP_ID || defaults?.appId,
   }
-  // Until Firebase is set up (step 3), the app runs without it instead of crashing.
-  return Object.values(values).every(Boolean) ? values : null
+  // With no defaults and no env values, the app runs without Firebase instead of crashing.
+  return Object.values(values).every(Boolean) ? (values as Record<keyof typeof values, string>) : null
 }
 
-export function loadConfig(env: ImportMetaEnv = import.meta.env): AppConfig {
+export function loadConfig(
+  env: ImportMetaEnv = import.meta.env,
+  firebaseDefaults: FirebaseDefaults | null = DEFAULT_FIREBASE_CONFIG,
+): AppConfig {
   return schema.parse({
     appEnv: env.VITE_APP_ENV || undefined,
     apiBaseUrl: env.VITE_API_BASE_URL || undefined,
-    firebase: readFirebase(env),
+    firebase: readFirebase(env, firebaseDefaults),
     useEmulators: env.VITE_USE_FIREBASE_EMULATORS === 'true',
   })
 }

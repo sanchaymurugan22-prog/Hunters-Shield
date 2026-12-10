@@ -32,7 +32,10 @@ describe('SystemCheckPage', () => {
       ),
     )
     renderPage()
-    expect(await screen.findByText('Connected')).toBeInTheDocument()
+    // Backend and Firebase (hunters-shield project) both report Connected.
+    expect(await screen.findByText('hunters-shield-api 0.1.0')).toBeInTheDocument()
+    expect(screen.getAllByText('Connected')).toHaveLength(2)
+    expect(screen.getByText('hunters-shield')).toBeInTheDocument()
     expect(screen.getByText('payments')).toBeInTheDocument()
   })
 

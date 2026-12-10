@@ -34,3 +34,13 @@ def test_live_connector_without_integration_fails_loudly() -> None:
     with pytest.raises(ProviderNotConfiguredError) as error:
         build_providers(make(telecom_mode="live"))
     assert "DoT" in error.value.message
+
+
+def test_empty_values_in_env_file_fall_back_to_defaults(tmp_path: object) -> None:
+    from pathlib import Path
+
+    env_file = Path(str(tmp_path)) / ".env"
+    env_file.write_text("HS_FIREBASE_PROJECT_ID=\nHS_GEMINI_API_KEY=\n", encoding="utf-8")
+    settings = Settings(_env_file=env_file)  # type: ignore[call-arg]
+    assert settings.firebase_project_id == "hunters-shield"
+    assert settings.gemini_api_key is None

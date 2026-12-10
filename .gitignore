@@ -39,3 +39,6 @@ contracts/typechain-types/
 Thumbs.db
 desktop.ini
 .idea/
+
+# Local setup logs
+setup/*-log.txt

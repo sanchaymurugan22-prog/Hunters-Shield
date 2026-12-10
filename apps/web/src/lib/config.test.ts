@@ -2,8 +2,14 @@ import { describe, expect, it } from 'vitest'
 import { loadConfig } from './config'
 
 describe('loadConfig', () => {
-  it('runs without Firebase until it is set up', () => {
+  it('uses the hunters-shield Firebase project by default', () => {
     const cfg = loadConfig({} as ImportMetaEnv)
+    expect(cfg.firebase?.projectId).toBe('hunters-shield')
+    expect(cfg.firebase?.authDomain).toBe('hunters-shield.firebaseapp.com')
+  })
+
+  it('runs without Firebase when no config exists at all', () => {
+    const cfg = loadConfig({} as ImportMetaEnv, null)
     expect(cfg.firebase).toBeNull()
     expect(cfg.apiBaseUrl).toBe('http://localhost:8000')
     expect(cfg.appEnv).toBe('local')
