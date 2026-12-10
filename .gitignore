@@ -24,21 +24,8 @@ firebase-debug.log
 firestore-debug.log
 ui-debug.log
 
-# ML data and model files (large; rebuilt from code)
-ml/data/
-ml/models/*
-!ml/models/README.md
-
-# Contracts
-contracts/artifacts/
-contracts/cache/
-contracts/typechain-types/
-
 # OS and editors
 .DS_Store
 Thumbs.db
 desktop.ini
 .idea/
-
-# Local setup logs
-setup/*-log.txt

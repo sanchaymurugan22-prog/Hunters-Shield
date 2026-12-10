@@ -1,0 +1,15 @@
+{
+  "name": "hunters-shield",
+  "private": true,
+  "description": "Hunter's Shield: UPI payments with built-in AI scam prevention",
+  "scripts": {
+    "dev": "concurrently --kill-others --names api,web --prefix-colors blue,magenta \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "cd services\\api && .venv\\Scripts\\python.exe -m uvicorn app.main:app --reload --no-access-log",
+    "dev:web": "npm --prefix apps/web run dev",
+    "test": "npm --prefix apps/web test && cd services\\api && .venv\\Scripts\\python.exe -m pytest -q",
+    "check": "npm --prefix apps/web run lint && npm --prefix apps/web run typecheck && npm run test"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.0"
+  }
+}

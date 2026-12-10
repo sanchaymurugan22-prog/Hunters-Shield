@@ -7,8 +7,8 @@
 | Web app (laptop + phone browser, installable PWA) | `apps/web` | React 19, Vite, TypeScript, Tailwind CSS 4, React Router, TanStack Query, i18next | Firebase Hosting |
 | Backend API | `services/api` | Python 3.12, FastAPI, Pydantic | Render (staging); India region before launch |
 | Sign-in, database, files | `firebase/` | Firebase Authentication, Cloud Firestore (asia-south1), Cloud Storage | Firebase |
-| ML system | `ml/` | pandas, LightGBM/XGBoost, scikit-learn, NetworkX, SHAP | Trained on Colab/Kaggle; served by the API |
-| Evidence contract | `contracts/` | Solidity, Hardhat | Polygon Amoy (testnet) |
+| ML system (step 9) | `ml/` | pandas, LightGBM/XGBoost, scikit-learn, NetworkX, SHAP | Trained on Colab/Kaggle; served by the API |
+| Evidence contract (step 15) | `contracts/` | Solidity, Hardhat | Polygon Amoy (testnet) |
 | Android app (later) | `apps/android` | Capacitor + native call-control and UPI SDKs | Google Play |
 
 ## How one payment is checked
