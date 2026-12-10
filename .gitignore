@@ -1,0 +1,41 @@
+# Dependencies and builds
+node_modules/
+dist/
+dev-dist/
+*.tsbuildinfo
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets: never commit these
+.env
+.env.*
+!.env.example
+*.pem
+*-service-account*.json
+serviceAccountKey.json
+
+# Firebase local state
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+
+# ML data and model files (large; rebuilt from code)
+ml/data/
+ml/models/*
+!ml/models/README.md
+
+# Contracts
+contracts/artifacts/
+contracts/cache/
+contracts/typechain-types/
+
+# OS and editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/

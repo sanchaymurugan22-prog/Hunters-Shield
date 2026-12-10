@@ -1,0 +1,22 @@
+{
+  "language": {
+    "name": "English"
+  },
+  "app": {
+    "name": "Hunter's Shield",
+    "tagline": "The payment app that thinks before you pay."
+  },
+  "system": {
+    "title": "System check",
+    "subtitle": "Shows whether this copy of Hunter's Shield is connected to everything it needs.",
+    "api": "Backend (FastAPI)",
+    "firebase": "Firebase (sign-in and data)",
+    "providers": "Connectors",
+    "checking": "Checking…",
+    "ok": "Connected",
+    "notConfigured": "Not set up yet",
+    "offline": "Not reachable",
+    "environment": "Environment",
+    "nextStep": "Next: follow docs/setup-guide.md to finish setting up."
+  }
+}

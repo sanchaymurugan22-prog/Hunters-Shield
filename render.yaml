@@ -1,0 +1,25 @@
+# Render Blueprint for the Hunter's Shield API (staging).
+# Render has no India region; Singapore is the closest. Before handling real customers'
+# payment data, the API moves to an India region (see docs/production-readiness.md).
+services:
+  - type: web
+    name: hunters-shield-api
+    runtime: python
+    plan: free
+    region: singapore
+    rootDir: services/api
+    buildCommand: pip install --upgrade pip && pip install .
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --no-access-log
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.12
+      - key: HS_APP_ENV
+        value: staging
+      - key: HS_CORS_ORIGINS
+        sync: false
+      - key: HS_FIREBASE_PROJECT_ID
+        sync: false
+      - key: HS_GEMINI_API_KEY
+        sync: false

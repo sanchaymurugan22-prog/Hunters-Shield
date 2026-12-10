@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Enter amount</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* premium-v2 premium-v3 */
+body{margin:0}
+h1,h2{font-family:'Sora','Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:-0.02em}
+a{color:#1D4ED8}a:hover{color:#1E3A8A}
+input::placeholder{color:#8A93A6}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: radial-gradient(rgba(10,26,63,0.045) 1px, rgba(10,26,63,0) 1.5px) 0 0 / 22px 22px, radial-gradient(65% 40% at 0% 0%, rgba(255,153,51,0.28) 0%, rgba(255,153,51,0) 70%), radial-gradient(65% 40% at 100% 0%, rgba(109,40,217,0.22) 0%, rgba(109,40,217,0) 70%), radial-gradient(60% 35% at 100% 55%, rgba(29,78,216,0.12) 0%, rgba(29,78,216,0) 70%), radial-gradient(80% 45% at 30% 100%, rgba(19,136,8,0.18) 0%, rgba(19,136,8,0) 70%), #F5F6FC; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #0A1A3F; padding: 20px 20px 28px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; align-items: center; gap: 14px">
+<a href="PayTo.dc.html" aria-label="Back" style="width: 44px; height: 44px; border-radius: 14px; border: 1px solid #E3E7EF; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0A1A3F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+<span style="width: 40px; height: 40px; border-radius: 20px; background: linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%); box-shadow: 0 0 0 3px rgba(255,255,255,0.9), 0 8px 18px -8px rgba(10,26,63,0.45); display: flex; align-items: center; justify-content: center; font-weight: 700; color: #FFFFFF; flex-shrink: 0">RK</span>
+<span style="display: flex; flex-direction: column; flex-grow: 1"><span style="font-size: 16px; font-weight: 800">Ravi Kumar</span><span style="font-size: 13px; color: #5A6478">ravi.kumar@okaxis</span></span>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 12px 0 4px">
+<label for="m-amt" style="font-size: 14px; font-weight: 600; color: #5A6478">Enter amount</label>
+<div style="display: flex; align-items: baseline; gap: 2px"><span style="font-size: 32px; font-weight: 700; color: #5A6478">₹</span><input id="m-amt" value="1,500" style="font: inherit; font-size: 52px; font-weight: 800; border: none; outline: none; width: 180px; text-align: center; color: #0A1A3F; letter-spacing: -1px"></div>
+<input aria-label="Add a note" placeholder="Add a note" style="font: inherit; font-size: 14px; text-align: center; padding: 8px 16px; border: 1px solid #E3E7EF; border-radius: 20px; outline: none; width: 160px">
+</div>
+<div style="display: flex; align-items: center; gap: 14px; background: #E3F6EA; border-radius: 18px; padding: 14px 16px">
+<div style="position: relative; width: 56px; height: 56px; flex-shrink: 0">
+<svg width="56" height="56" viewBox="0 0 56 56" role="img" aria-label="Shield Score 8 of 100"><circle cx="28" cy="28" r="22" fill="none" stroke="#C9E8D7" stroke-width="6"></circle><circle cx="28" cy="28" r="22" fill="none" stroke="#12A150" stroke-width="6" stroke-linecap="round" stroke-dasharray="11 139" transform="rotate(-90 28 28)"></circle></svg>
+<span style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 800; color: #0B6B35">8</span>
+</div>
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 800; color: #0B6B35">Green · Safe to pay</span><span style="font-size: 13px; line-height: 18px; color: #0B6B35">Paid Ravi 12 times · normal amount · no call right now</span></span>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; border: 1px solid #E3E7EF; border-radius: 16px; padding: 12px 14px">
+<span style="width: 38px; height: 38px; border-radius: 12px; background: #ECEFFF; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; color: #1E3A8A">SBI</span>
+<span style="display: flex; flex-direction: column; flex-grow: 1"><span style="font-size: 14px; font-weight: 700">SBI ••4417</span><span style="font-size: 12.5px; color: #5A6478">Balance ₹42,850</span></span>
+<button style="font: inherit; font-size: 14px; font-weight: 700; color: #1D4ED8; background: none; border: none; padding: 8px">Change</button>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 10px">
+<button style="font: inherit; font-size: 24px; font-weight: 600; height: 50px; border: none; background: none; color: #0A1A3F">1</button>
+<button style="font: inherit; font-size: 24px; font-weight: 600; height: 50px; border: none; background: none; color: #0A1A3F">2</button>
+<button style="font: inherit; font-size: 24px; font-weight: 600; height: 50px; border: none; background: none; color: #0A1A3F">3</button>
+<button style="font: inherit; font-size: 24px; font-weight: 600; height: 50px; border: none; background: none; color: #0A1A3F">4</button>
+<button style="font: inherit; font-size: 24px; font-weight: 600; height: 50px; border: none; background: none; color: #0A1A3F">5</button>
+<button style="font: inherit; font-size: 24px; font-weight: 600; height: 50px; border: none; background: none; color: #0A1A3F">6</button>
+<button style="font: inherit; font-size: 24px; font-weight: 600; height: 50px; border: none; background: none; color: #0A1A3F">7</button>
+<button style="font: inherit; font-size: 24px; font-weight: 600; height: 50px; border: none; background: none; color: #0A1A3F">8</button>
+<button style="font: inherit; font-size: 24px; font-weight: 600; height: 50px; border: none; background: none; color: #0A1A3F">9</button>
+<button style="font: inherit; font-size: 24px; font-weight: 600; height: 50px; border: none; background: none; color: #0A1A3F">.</button>
+<button style="font: inherit; font-size: 24px; font-weight: 600; height: 50px; border: none; background: none; color: #0A1A3F">0</button>
+<button aria-label="Delete" style="font: inherit; height: 50px; border: none; background: none; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0A1A3F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h11v14H9l-6-7z"></path><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"></path></svg></button>
+</div>
+<div style="flex-grow: 1"></div>
+<a href="PinGreen.dc.html" style="display: block; text-align: center; background: linear-gradient(135deg, #1D4ED8 0%, #6D28D9 100%); color: #FFFFFF; font-size: 16px; font-weight: 700; text-decoration: none; padding: 17px; border-radius: 16px; box-shadow: 0 12px 26px -10px rgba(29,78,216,0.65)">Pay ₹1,500</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

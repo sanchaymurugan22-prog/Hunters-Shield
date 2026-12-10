@@ -1,0 +1,12 @@
+{
+  "recommendations": [
+    "oxc.oxc-vscode",
+    "bradlc.vscode-tailwindcss",
+    "ms-python.python",
+    "charliermarsh.ruff",
+    "ms-python.mypy-type-checker",
+    "toba.vsfire",
+    "nomicfoundation.hardhat-solidity",
+    "editorconfig.editorconfig"
+  ]
+}

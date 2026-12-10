@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>QR Check warning</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* premium-v2 premium-v3 */
+body{margin:0}
+h1,h2{font-family:'Sora','Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:-0.02em}
+a{color:#1D4ED8}a:hover{color:#1E3A8A}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0E1730; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #0A1A3F; position: relative; overflow: hidden">
+<div style="position: absolute; left: 0; right: 0; bottom: 0; background: #FFFFFF; border-radius: 28px 28px 0 0; overflow: hidden">
+<div style="background: #FFF1E3; padding: 14px 20px 20px; display: flex; flex-direction: column; gap: 10px">
+<span aria-hidden="true" style="align-self: center; width: 40px; height: 5px; border-radius: 3px; background: #E8C99A"></span>
+<span style="display: inline-flex; align-self: flex-start; align-items: center; gap: 8px; background: #FFFFFF; color: #8A4006; font-size: 12px; font-weight: 800; padding: 6px 10px; border-radius: 10px"><span style="width: 8px; height: 8px; border-radius: 4px; background: linear-gradient(135deg, #FFA23A 0%, #F2600C 100%)"></span>QR CHECK · BE CAREFUL</span>
+<h1 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 800">This QR may not belong to Anna Stores</h1>
+<p style="margin: 0; font-size: 14px; line-height: 20px; color: #6B3A06">A fake QR sticker may be covering the shop's real one.</p>
+</div>
+<div style="padding: 18px 20px 28px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; gap: 12px; align-items: flex-start"><svg width="22" height="22" viewBox="0 0 24 24" style="flex-shrink: 0" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FDEDED"></circle><path d="M8.5 8.5l7 7M15.5 8.5l-7 7" stroke="#DC2626" stroke-width="2" stroke-linecap="round"></path></svg><span style="font-size: 14.5px; line-height: 21px">Pays <span style="font-weight: 800">"Rahul Traders"</span>, not Anna Stores</span></div>
+<div style="display: flex; gap: 12px; align-items: flex-start"><svg width="22" height="22" viewBox="0 0 24 24" style="flex-shrink: 0" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FDEDED"></circle><path d="M8.5 8.5l7 7M15.5 8.5l-7 7" stroke="#DC2626" stroke-width="2" stroke-linecap="round"></path></svg><span style="font-size: 14.5px; line-height: 21px">UPI ID created 5 days ago</span></div>
+<div style="display: flex; gap: 12px; align-items: flex-start"><svg width="22" height="22" viewBox="0 0 24 24" style="flex-shrink: 0" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FFF1E3"></circle><path d="M12 7.5v5.5M12 16v.1" stroke="#C2410C" stroke-width="2.2" stroke-linecap="round"></path></svg><span style="font-size: 14.5px; line-height: 21px">Reported once this week</span></div>
+<div style="background: #F2F4FB; border-radius: 14px; padding: 12px 14px; font-size: 13.5px; line-height: 19px; color: #3B4458">Ask the shopkeeper for their UPI ID and type it in, or pay with cash.</div>
+<a href="Home.dc.html" style="display: block; text-align: center; background: linear-gradient(135deg, #1D4ED8 0%, #6D28D9 100%); color: #FFFFFF; font-size: 16px; font-weight: 700; text-decoration: none; padding: 16px; border-radius: 16px; box-shadow: 0 12px 26px -10px rgba(29,78,216,0.65)">Don't pay</a>
+<div style="display: flex; justify-content: space-between">
+<a href="Amount.dc.html" style="font-size: 14px; font-weight: 600; color: #5A6478; text-decoration: none; padding: 8px 4px">Pay anyway</a>
+<a href="ScamList.dc.html" style="font-size: 14px; font-weight: 700; text-decoration: none; padding: 8px 4px">Report this QR</a>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

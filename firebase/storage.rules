@@ -1,0 +1,10 @@
+rules_version = '2';
+
+// Locked by default. Evidence Locker rules arrive with that feature (step 14).
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

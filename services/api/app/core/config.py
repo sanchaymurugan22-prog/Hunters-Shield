@@ -1,0 +1,83 @@
+"""Backend settings, read from environment variables (and services/api/.env locally)."""
+
+from functools import lru_cache
+from typing import Annotated, Literal, Self
+
+from pydantic import Field, SecretStr, model_validator
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+
+ProviderMode = Literal["sandbox", "live"]
+AppEnv = Literal["local", "test", "staging", "production"]
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", env_prefix="HS_", extra="ignore")
+
+    app_env: AppEnv = "local"
+    service_name: str = "hunters-shield-api"
+    version: str = "0.1.0"
+    log_level: str = "INFO"
+
+    # Browsers allowed to call the API (the web app's addresses), comma-separated.
+    cors_origins: Annotated[list[str], NoDecode] = Field(
+        default_factory=lambda: ["http://localhost:5173", "http://localhost:4173"]
+    )
+
+    # Firebase project whose sign-in tokens the API trusts.
+    firebase_project_id: str | None = None
+
+    # Payment data must stay in India (RBI storage-of-payment-data directive, 2018).
+    data_region: str = "asia-south1"
+
+    # One switch per official connector. "sandbox" = practice version built into this app.
+    # "live" = the real partner, possible only after the approval listed in
+    # docs/production-readiness.md.
+    payments_mode: ProviderMode = "sandbox"  # NPCI UPI via a sponsor PSP bank
+    telecom_mode: ProviderMode = "sandbox"  # DoT FRI / MNRL, SIM-swap signals
+    fraud_registry_mode: ProviderMode = "sandbox"  # I4C suspect registry, bank intel
+    cybercrime_mode: ProviderMode = "sandbox"  # NCRP / CFCFRMS (1930) via a bank or I4C
+    language_mode: ProviderMode = "sandbox"  # Bhashini
+    notifications_mode: ProviderMode = "sandbox"  # Firebase Cloud Messaging
+    ledger_mode: ProviderMode = "sandbox"  # Polygon evidence anchoring
+    ai_mode: ProviderMode = "sandbox"  # Gemini
+
+    gemini_api_key: SecretStr | None = None
+    gemini_model: str = "gemini-2.5-flash"
+
+    @model_validator(mode="before")
+    @classmethod
+    def _split_origins(cls, data: object) -> object:
+        if isinstance(data, dict):
+            raw = data.get("cors_origins")
+            if isinstance(raw, str):
+                data["cors_origins"] = [o.strip() for o in raw.split(",") if o.strip()]
+        return data
+
+    @model_validator(mode="after")
+    def _production_rules(self) -> Self:
+        if self.app_env == "production":
+            if self.payments_mode != "live":
+                raise ValueError("Production cannot run on sandbox payments: set HS_PAYMENTS_MODE=live.")
+            if any(o.startswith("http://") for o in self.cors_origins):
+                raise ValueError("Production allows only https:// origins.")
+        if self.ai_mode == "live" and self.gemini_api_key is None:
+            raise ValueError("HS_AI_MODE=live needs HS_GEMINI_API_KEY.")
+        return self
+
+    @property
+    def provider_modes(self) -> dict[str, ProviderMode]:
+        return {
+            "payments": self.payments_mode,
+            "telecom": self.telecom_mode,
+            "fraud_registry": self.fraud_registry_mode,
+            "cybercrime": self.cybercrime_mode,
+            "language": self.language_mode,
+            "notifications": self.notifications_mode,
+            "ledger": self.ledger_mode,
+            "ai": self.ai_mode,
+        }
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

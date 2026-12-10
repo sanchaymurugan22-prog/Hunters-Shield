@@ -1,0 +1,967 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-10T01:20:00Z"
+ },
+ "title": "Hunter's Shield \u2014 App Designs",
+ "launch": {
+  "view": "canvas",
+  "page": "web"
+ },
+ "pages": [
+  {
+   "id": "web",
+   "name": "Web app on laptop"
+  },
+  {
+   "id": "phone",
+   "name": "Web app on phone"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 300,
+   "w": 390,
+   "h": 844,
+   "title": "01 Splash",
+   "is_interactive": true,
+   "page": "phone"
+  },
+  "Language.dc.html": {
+   "x": 470,
+   "y": 300,
+   "w": 390,
+   "h": 844,
+   "title": "02 Choose language",
+   "is_interactive": true,
+   "page": "phone"
+  },
+  "Welcome.dc.html": {
+   "x": 940,
+   "y": 300,
+   "w": 390,
+   "h": 844,
+   "title": "03 Welcome",
+   "is_interactive": true,
+   "page": "phone"
+  },
+  "Login.dc.html": {
+   "x": 1410,
+   "y": 300,
+   "w": 390,
+   "h": 844,
+   "title": "04 Log in",
+   "is_interactive": true,
+   "page": "phone"
+  },
+  "Signup.dc.html": {
+   "x": 1880,
+   "y": 300,
+   "w": 390,
+   "h": 844,
+   "title": "05 Sign up",
+   "is_interactive": true,
+   "page": "phone"
+  },
+  "Verify.dc.html": {
+   "x": 2350,
+   "y": 300,
+   "w": 390,
+   "h": 844,
+   "title": "06 Verify code",
+   "is_interactive": true,
+   "page": "phone"
+  },
+  "AboutYou.dc.html": {
+   "x": 2820,
+   "y": 300,
+   "w": 390,
+   "h": 844,
+   "title": "07 About your payments",
+   "is_interactive": true,
+   "page": "phone"
+  },
+  "LinkBank.dc.html": {
+   "x": 3290,
+   "y": 300,
+   "w": 390,
+   "h": 844,
+   "title": "08 Link bank",
+   "is_interactive": true,
+   "page": "phone"
+  },
+  "SetPin.dc.html": {
+   "x": 3760,
+   "y": 300,
+   "w": 390,
+   "h": 844,
+   "title": "09 Set app PIN",
+   "is_interactive": true,
+   "page": "phone"
+  },
+  "Home.dc.html": {
+   "x": 0,
+   "y": 1544,
+   "w": 390,
+   "h": 1180,
+   "title": "10 Home",
+   "is_interactive": true,
+   "page": "phone"
+  },
+  "PayTo.dc.html": {
+   "x": 470,
+   "y": 1544,
+   "w": 390,
+   "h": 844,
+   "title": "11 Pay to",
+   "is_interactive": true,
+   "page": "phone"
+  },
+  "ScanQR.dc.html": {
+   "x": 940,
+   "y": 1544,
+   "w": 390,
+   "h": 844,
+   "title": "12 Scan QR",
+   "is_interactive": true,
+   "page": "phone"
+  },
+  "QRCheck.dc.html": {
+   "x": 1410,
+   "y": 1544,
+   "w": 390,
+   "h": 844,
+   "title": "13 QR Check warning",
+   "is_interactive": true,
+   "page": "phone"
+  },
+  "Amount.dc.html": {
+   "x": 1880,
+   "y": 1544,
+   "w": 390,
+   "h": 844,
+   "title": "14 Enter amount",
+   "is_interactive": true,
+   "page": "phone"
+  },
+  "PinGreen.dc.html": {
+   "x": 2350,
+   "y": 1544,
+   "w": 390,
+   "h": 844,
+   "title": "15 Green: enter PIN",
+   "is_interactive": true,
+   "page": "phone"
+  },
+  "AmberWarning.dc.html": {
+   "x": 2820,
+   "y": 1544,
+   "w": 390,
+   "h": 844,
+   "title": "16 Amber warning",
+   "is_interactive": true,
+   "page": "phone"
+  },
+  "Guardian.dc.html": {
+   "x": 3290,
+   "y": 1544,
+   "w": 390,
+   "h": 844,
+   "title": "17 Red: Hunter Guardian",
+   "is_interactive": true,
+   "page": "phone"
+  },
+  "ScamStopped.dc.html": {
+   "x": 3760,
+   "y": 1544,
+   "w": 390,
+   "h": 900,
+   "title": "18 Scam stopped",
+   "is_interactive": true,
+   "page": "phone"
+  },
+  "PaySuccess.dc.html": {
+   "x": 4230,
+   "y": 1544,
+   "w": 390,
+   "h": 844,
+   "title": "19 Payment done",
+   "is_interactive": true,
+   "page": "phone"
+  },
+  "SafetyReport.dc.html": {
+   "x": 0,
+   "y": 3124,
+   "w": 390,
+   "h": 1580,
+   "title": "20 Safety Report",
+   "is_interactive": true,
+   "page": "phone"
+  },
+  "History.dc.html": {
+   "x": 470,
+   "y": 3124,
+   "w": 390,
+   "h": 900,
+   "title": "21 History",
+   "is_interactive": true,
+   "page": "phone"
+  },
+  "PaymentDetail.dc.html": {
+   "x": 940,
+   "y": 3124,
+   "w": 390,
+   "h": 900,
+   "title": "22 Payment details",
+   "is_interactive": true,
+   "page": "phone"
+  },
+  "ScamScanner.dc.html": {
+   "x": 1410,
+   "y": 3124,
+   "w": 390,
+   "h": 844,
+   "title": "23 Scam Scanner",
+   "is_interactive": true,
+   "page": "phone"
+  },
+  "ScanResult.dc.html": {
+   "x": 1880,
+   "y": 3124,
+   "w": 390,
+   "h": 900,
+   "title": "24 Scan result",
+   "is_interactive": true,
+   "page": "phone"
+  },
+  "AskHunter.dc.html": {
+   "x": 2350,
+   "y": 3124,
+   "w": 390,
+   "h": 844,
+   "title": "25 Ask Hunter",
+   "is_interactive": true,
+   "page": "phone"
+  },
+  "ScamSchool.dc.html": {
+   "x": 2820,
+   "y": 3124,
+   "w": 390,
+   "h": 900,
+   "title": "26 Scam School",
+   "is_interactive": true,
+   "page": "phone"
+  },
+  "ScamList.dc.html": {
+   "x": 3290,
+   "y": 3124,
+   "w": 390,
+   "h": 900,
+   "title": "27 Report a scam",
+   "is_interactive": true,
+   "page": "phone"
+  },
+  "FamilyGuardian.dc.html": {
+   "x": 0,
+   "y": 5124,
+   "w": 390,
+   "h": 900,
+   "title": "28 Family Guardian",
+   "is_interactive": true,
+   "page": "phone"
+  },
+  "FamilyAlert.dc.html": {
+   "x": 470,
+   "y": 5124,
+   "w": 390,
+   "h": 844,
+   "title": "29 Alert on family phone",
+   "is_interactive": true,
+   "page": "phone"
+  },
+  "Recovery.dc.html": {
+   "x": 940,
+   "y": 5124,
+   "w": 390,
+   "h": 900,
+   "title": "30 Recovery Helper",
+   "is_interactive": true,
+   "page": "phone"
+  },
+  "Complaint.dc.html": {
+   "x": 1410,
+   "y": 5124,
+   "w": 390,
+   "h": 900,
+   "title": "31 Complaint draft",
+   "is_interactive": true,
+   "page": "phone"
+  },
+  "Evidence.dc.html": {
+   "x": 1880,
+   "y": 5124,
+   "w": 390,
+   "h": 844,
+   "title": "32 Evidence Locker",
+   "is_interactive": true,
+   "page": "phone"
+  },
+  "Notifications.dc.html": {
+   "x": 2350,
+   "y": 5124,
+   "w": 390,
+   "h": 844,
+   "title": "33 Notifications",
+   "is_interactive": true,
+   "page": "phone"
+  },
+  "ReceiveQR.dc.html": {
+   "x": 0,
+   "y": 6424,
+   "w": 390,
+   "h": 844,
+   "title": "34 Receive money",
+   "is_interactive": true,
+   "page": "phone"
+  },
+  "ShopMode.dc.html": {
+   "x": 470,
+   "y": 6424,
+   "w": 390,
+   "h": 844,
+   "title": "35 Shop mode",
+   "is_interactive": true,
+   "page": "phone"
+  },
+  "Profile.dc.html": {
+   "x": 940,
+   "y": 6424,
+   "w": 390,
+   "h": 900,
+   "title": "36 Profile",
+   "is_interactive": true,
+   "page": "phone"
+  },
+  "Settings.dc.html": {
+   "x": 1410,
+   "y": 6424,
+   "w": 390,
+   "h": 1000,
+   "title": "37 Settings",
+   "is_interactive": true,
+   "page": "phone"
+  },
+  "SmartLimits.dc.html": {
+   "x": 1880,
+   "y": 6424,
+   "w": 390,
+   "h": 900,
+   "title": "38 Smart Limits",
+   "is_interactive": true,
+   "page": "phone"
+  },
+  "Permissions.dc.html": {
+   "x": 2350,
+   "y": 6424,
+   "w": 390,
+   "h": 900,
+   "title": "39 Privacy and permissions",
+   "is_interactive": true,
+   "page": "phone"
+  },
+  "TabBar.dc.html": {
+   "x": 2820,
+   "y": 6424,
+   "w": 390,
+   "h": 84,
+   "title": "Component: bottom menu",
+   "is_interactive": true,
+   "page": "phone"
+  },
+  "web/Landing.dc.html": {
+   "x": 0,
+   "y": 300,
+   "w": 1440,
+   "h": 1000,
+   "title": "Web 01 Welcome",
+   "page": "web",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "web/Language.dc.html": {
+   "x": 1520,
+   "y": 300,
+   "w": 1440,
+   "h": 1000,
+   "title": "Web 02 Choose language",
+   "page": "web",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "web/Login.dc.html": {
+   "x": 3040,
+   "y": 300,
+   "w": 1440,
+   "h": 1000,
+   "title": "Web 03 Log in",
+   "page": "web",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "web/Signup.dc.html": {
+   "x": 4560,
+   "y": 300,
+   "w": 1440,
+   "h": 1000,
+   "title": "Web 04 Sign up",
+   "page": "web",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "web/Verify.dc.html": {
+   "x": 6080,
+   "y": 300,
+   "w": 1440,
+   "h": 1000,
+   "title": "Web 05 Verify code",
+   "page": "web",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "web/AboutYou.dc.html": {
+   "x": 7600,
+   "y": 300,
+   "w": 1440,
+   "h": 1000,
+   "title": "Web 06 About your payments",
+   "page": "web",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "web/LinkBank.dc.html": {
+   "x": 9120,
+   "y": 300,
+   "w": 1440,
+   "h": 1000,
+   "title": "Web 07 Link bank",
+   "page": "web",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "web/SetPin.dc.html": {
+   "x": 10640,
+   "y": 300,
+   "w": 1440,
+   "h": 1000,
+   "title": "Web 08 Set app PIN",
+   "page": "web",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "web/Home.dc.html": {
+   "x": 0,
+   "y": 1700,
+   "w": 1440,
+   "h": 1120,
+   "title": "Web 09 Home",
+   "page": "web",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "web/PayTo.dc.html": {
+   "x": 1520,
+   "y": 1700,
+   "w": 1440,
+   "h": 1000,
+   "title": "Web 10 Pay to",
+   "page": "web",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "web/ScanQR.dc.html": {
+   "x": 3040,
+   "y": 1700,
+   "w": 1440,
+   "h": 1000,
+   "title": "Web 11 Scan QR",
+   "page": "web",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "web/QRCheck.dc.html": {
+   "x": 4560,
+   "y": 1700,
+   "w": 1440,
+   "h": 1000,
+   "title": "Web 12 QR Check warning",
+   "page": "web",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "web/Amount.dc.html": {
+   "x": 6080,
+   "y": 1700,
+   "w": 1440,
+   "h": 1000,
+   "title": "Web 13 Enter amount",
+   "page": "web",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "web/PinGreen.dc.html": {
+   "x": 7600,
+   "y": 1700,
+   "w": 1440,
+   "h": 1000,
+   "title": "Web 14 Green: enter PIN",
+   "page": "web",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "web/AmberWarning.dc.html": {
+   "x": 9120,
+   "y": 1700,
+   "w": 1440,
+   "h": 1000,
+   "title": "Web 15 Amber warning",
+   "page": "web",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "web/Guardian.dc.html": {
+   "x": 10640,
+   "y": 1700,
+   "w": 1440,
+   "h": 1000,
+   "title": "Web 16 Red: Hunter Guardian",
+   "page": "web",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "web/ScamStopped.dc.html": {
+   "x": 12160,
+   "y": 1700,
+   "w": 1440,
+   "h": 1000,
+   "title": "Web 17 Scam stopped",
+   "page": "web",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "web/PaySuccess.dc.html": {
+   "x": 13680,
+   "y": 1700,
+   "w": 1440,
+   "h": 1000,
+   "title": "Web 18 Payment done",
+   "page": "web",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "web/SafetyReport.dc.html": {
+   "x": 0,
+   "y": 3220,
+   "w": 1440,
+   "h": 1500,
+   "title": "Web 19 Safety Report",
+   "page": "web",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "web/History.dc.html": {
+   "x": 1520,
+   "y": 3220,
+   "w": 1440,
+   "h": 1100,
+   "title": "Web 20 History",
+   "page": "web",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "web/PaymentDetail.dc.html": {
+   "x": 3040,
+   "y": 3220,
+   "w": 1440,
+   "h": 1000,
+   "title": "Web 21 Payment details",
+   "page": "web",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "web/ScamScanner.dc.html": {
+   "x": 4560,
+   "y": 3220,
+   "w": 1440,
+   "h": 1000,
+   "title": "Web 22 Scam Scanner",
+   "page": "web",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "web/ScanResult.dc.html": {
+   "x": 6080,
+   "y": 3220,
+   "w": 1440,
+   "h": 1000,
+   "title": "Web 23 Scan result",
+   "page": "web",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "web/AskHunter.dc.html": {
+   "x": 7600,
+   "y": 3220,
+   "w": 1440,
+   "h": 1000,
+   "title": "Web 24 Ask Hunter",
+   "page": "web",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "web/ScamSchool.dc.html": {
+   "x": 9120,
+   "y": 3220,
+   "w": 1440,
+   "h": 1000,
+   "title": "Web 25 Scam School",
+   "page": "web",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "web/ScamList.dc.html": {
+   "x": 10640,
+   "y": 3220,
+   "w": 1440,
+   "h": 1000,
+   "title": "Web 26 Report a scam",
+   "page": "web",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "web/FamilyGuardian.dc.html": {
+   "x": 0,
+   "y": 5120,
+   "w": 1440,
+   "h": 1000,
+   "title": "Web 27 Family Guardian",
+   "page": "web",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "web/FamilyAlert.dc.html": {
+   "x": 1520,
+   "y": 5120,
+   "w": 1440,
+   "h": 1000,
+   "title": "Web 28 Alert to family",
+   "page": "web",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "web/Recovery.dc.html": {
+   "x": 3040,
+   "y": 5120,
+   "w": 1440,
+   "h": 1000,
+   "title": "Web 29 Recovery Helper",
+   "page": "web",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "web/Complaint.dc.html": {
+   "x": 4560,
+   "y": 5120,
+   "w": 1440,
+   "h": 1000,
+   "title": "Web 30 Complaint draft",
+   "page": "web",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "web/Evidence.dc.html": {
+   "x": 6080,
+   "y": 5120,
+   "w": 1440,
+   "h": 1000,
+   "title": "Web 31 Evidence Locker",
+   "page": "web",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "web/Notifications.dc.html": {
+   "x": 7600,
+   "y": 5120,
+   "w": 1440,
+   "h": 1000,
+   "title": "Web 32 Notifications",
+   "page": "web",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "web/ReceiveQR.dc.html": {
+   "x": 0,
+   "y": 6520,
+   "w": 1440,
+   "h": 1000,
+   "title": "Web 33 Receive money",
+   "page": "web",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "web/ShopMode.dc.html": {
+   "x": 1520,
+   "y": 6520,
+   "w": 1440,
+   "h": 1000,
+   "title": "Web 34 Shop mode",
+   "page": "web",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "web/Profile.dc.html": {
+   "x": 3040,
+   "y": 6520,
+   "w": 1440,
+   "h": 1000,
+   "title": "Web 35 Profile",
+   "page": "web",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "web/Settings.dc.html": {
+   "x": 4560,
+   "y": 6520,
+   "w": 1440,
+   "h": 1100,
+   "title": "Web 36 Settings",
+   "page": "web",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "web/SmartLimits.dc.html": {
+   "x": 6080,
+   "y": 6520,
+   "w": 1440,
+   "h": 1000,
+   "title": "Web 37 Smart Limits",
+   "page": "web",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "web/Permissions.dc.html": {
+   "x": 7600,
+   "y": 6520,
+   "w": 1440,
+   "h": 1000,
+   "title": "Web 38 Privacy and permissions",
+   "page": "web",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "web/DemoPanel.dc.html": {
+   "x": 0,
+   "y": 8020,
+   "w": 1440,
+   "h": 1000,
+   "title": "Web 39 Demo Control Panel",
+   "page": "web",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "web/BankControl.dc.html": {
+   "x": 1520,
+   "y": 8020,
+   "w": 1440,
+   "h": 1200,
+   "title": "Web 40 Bank Control Room",
+   "page": "web",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "web/Sidebar.dc.html": {
+   "x": 3040,
+   "y": 8020,
+   "w": 264,
+   "h": 1000,
+   "title": "Component: sidebar menu",
+   "page": "web",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "web/Landing.dc.html",
+  "web/Language.dc.html",
+  "web/Login.dc.html",
+  "web/Signup.dc.html",
+  "web/Verify.dc.html",
+  "web/AboutYou.dc.html",
+  "web/LinkBank.dc.html",
+  "web/SetPin.dc.html",
+  "web/Home.dc.html",
+  "web/PayTo.dc.html",
+  "web/ScanQR.dc.html",
+  "web/QRCheck.dc.html",
+  "web/Amount.dc.html",
+  "web/PinGreen.dc.html",
+  "web/AmberWarning.dc.html",
+  "web/Guardian.dc.html",
+  "web/ScamStopped.dc.html",
+  "web/PaySuccess.dc.html",
+  "web/SafetyReport.dc.html",
+  "web/History.dc.html",
+  "web/PaymentDetail.dc.html",
+  "web/ScamScanner.dc.html",
+  "web/ScanResult.dc.html",
+  "web/AskHunter.dc.html",
+  "web/ScamSchool.dc.html",
+  "web/ScamList.dc.html",
+  "web/FamilyGuardian.dc.html",
+  "web/FamilyAlert.dc.html",
+  "web/Recovery.dc.html",
+  "web/Complaint.dc.html",
+  "web/Evidence.dc.html",
+  "web/Notifications.dc.html",
+  "web/ReceiveQR.dc.html",
+  "web/ShopMode.dc.html",
+  "web/Profile.dc.html",
+  "web/Settings.dc.html",
+  "web/SmartLimits.dc.html",
+  "web/Permissions.dc.html",
+  "web/DemoPanel.dc.html",
+  "web/BankControl.dc.html",
+  "web/Sidebar.dc.html",
+  "Main.dc.html",
+  "Language.dc.html",
+  "Welcome.dc.html",
+  "Login.dc.html",
+  "Signup.dc.html",
+  "Verify.dc.html",
+  "AboutYou.dc.html",
+  "LinkBank.dc.html",
+  "SetPin.dc.html",
+  "Home.dc.html",
+  "PayTo.dc.html",
+  "ScanQR.dc.html",
+  "QRCheck.dc.html",
+  "Amount.dc.html",
+  "PinGreen.dc.html",
+  "AmberWarning.dc.html",
+  "Guardian.dc.html",
+  "ScamStopped.dc.html",
+  "PaySuccess.dc.html",
+  "SafetyReport.dc.html",
+  "History.dc.html",
+  "PaymentDetail.dc.html",
+  "ScamScanner.dc.html",
+  "ScanResult.dc.html",
+  "AskHunter.dc.html",
+  "ScamSchool.dc.html",
+  "ScamList.dc.html",
+  "FamilyGuardian.dc.html",
+  "FamilyAlert.dc.html",
+  "Recovery.dc.html",
+  "Complaint.dc.html",
+  "Evidence.dc.html",
+  "Notifications.dc.html",
+  "ReceiveQR.dc.html",
+  "ShopMode.dc.html",
+  "Profile.dc.html",
+  "Settings.dc.html",
+  "SmartLimits.dc.html",
+  "Permissions.dc.html",
+  "TabBar.dc.html"
+ ],
+ "notes": {
+  "rowA": {
+   "x": 0,
+   "y": 40,
+   "text": "1 \u00b7 Getting started",
+   "kind": "title1",
+   "maxW": 4150,
+   "page": "phone"
+  },
+  "rowB": {
+   "x": 0,
+   "y": 1284,
+   "text": "2 \u00b7 Pay and protect",
+   "kind": "title1",
+   "maxW": 4620,
+   "page": "phone"
+  },
+  "rowC": {
+   "x": 0,
+   "y": 2864,
+   "text": "3 \u00b7 Check and learn",
+   "kind": "title1",
+   "maxW": 3680,
+   "page": "phone"
+  },
+  "rowD": {
+   "x": 0,
+   "y": 4864,
+   "text": "4 \u00b7 Family and recovery",
+   "kind": "title1",
+   "maxW": 2740,
+   "page": "phone"
+  },
+  "rowE": {
+   "x": 0,
+   "y": 6164,
+   "text": "5 \u00b7 Money, profile and settings",
+   "kind": "title1",
+   "maxW": 3210,
+   "page": "phone"
+  },
+  "w1": {
+   "x": 0,
+   "y": 40,
+   "text": "1 \u00b7 Getting started",
+   "kind": "title1",
+   "maxW": 12080,
+   "page": "web"
+  },
+  "w2": {
+   "x": 0,
+   "y": 1440,
+   "text": "2 \u00b7 Pay and protect",
+   "kind": "title1",
+   "maxW": 15120,
+   "page": "web"
+  },
+  "w3": {
+   "x": 0,
+   "y": 2960,
+   "text": "3 \u00b7 Check and learn",
+   "kind": "title1",
+   "maxW": 12080,
+   "page": "web"
+  },
+  "w4": {
+   "x": 0,
+   "y": 4860,
+   "text": "4 \u00b7 Family and recovery",
+   "kind": "title1",
+   "maxW": 9040,
+   "page": "web"
+  },
+  "w5": {
+   "x": 0,
+   "y": 6260,
+   "text": "5 \u00b7 Money, profile and settings",
+   "kind": "title1",
+   "maxW": 9040,
+   "page": "web"
+  },
+  "w6": {
+   "x": 0,
+   "y": 7760,
+   "text": "6 \u00b7 Demo and bank side",
+   "kind": "title1",
+   "maxW": 4480,
+   "page": "web"
+  }
+ },
+ "designSystems": []
+}

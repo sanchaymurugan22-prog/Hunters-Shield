@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bank Control Room (web)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* premium-v2 premium-v3 */
+body{margin:0}
+h1,h2{font-family:'Sora','Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:-0.02em}
+a{color:#A5B8FF}a:hover{color:#FFFFFF}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; align-items: stretch; background: radial-gradient(70% 50% at 100% 0%, rgba(255,122,26,0.30) 0%, rgba(255,122,26,0) 65%), radial-gradient(70% 50% at 0% 100%, rgba(18,161,80,0.26) 0%, rgba(18,161,80,0) 65%), radial-gradient(60% 40% at 30% 30%, rgba(109,40,217,0.35) 0%, rgba(109,40,217,0) 70%), linear-gradient(160deg, #081433 0%, #0E1D52 50%, #26145E 100%); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #FFFFFF">
+<nav aria-label="Bank console" style="flex: 0 0 232px; background: linear-gradient(145deg, #0A1A3F 0%, #1B2C78 100%); border-right: 1px solid #1E2B55; padding: 24px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px">
+<span style="display: flex; align-items: center; gap: 10px; padding: 0 8px 20px"><svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 L40 10 V22 C40 32 33 40 24 44 C15 40 8 32 8 22 V10 Z" fill="#1D4ED8"></path><path d="M17 24l5 5 9-10" stroke="#FFFFFF" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg><span style="display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 800">Hunter Engine</span><span style="font-size: 12px; color: #A5B8FF">Bank Control Room</span></span></span>
+<span style="padding: 11px 12px; border-radius: 12px; background: linear-gradient(135deg, #1D4ED8 0%, #6D28D9 100%); font-size: 14.5px; font-weight: 700">Live payments</span>
+<span style="padding: 11px 12px; border-radius: 12px; font-size: 14.5px; font-weight: 600; color: #C7D2FE">Scam account map</span>
+<span style="padding: 11px 12px; border-radius: 12px; font-size: 14.5px; font-weight: 600; color: #C7D2FE">Trends</span>
+<span style="padding: 11px 12px; border-radius: 12px; font-size: 14.5px; font-weight: 600; color: #C7D2FE">Audit check</span>
+<span style="padding: 11px 12px; border-radius: 12px; font-size: 14.5px; font-weight: 600; color: #C7D2FE">SDK and API keys</span>
+<span style="flex-grow: 1"></span>
+<span style="padding: 12px; border-radius: 14px; background: rgba(255,255,255,0.07); font-size: 13px; color: #A9B3D6; backdrop-filter: blur(12px)">Demo bank: <span style="color: #FFFFFF; font-weight: 700">Kovai Co-op Bank</span></span>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; padding: 28px 36px 48px; box-sizing: border-box">
+<div style="max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px">
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px"><h1 style="margin: 0; font-size: 26px; font-weight: 800; flex-grow: 1">Live payments</h1><span style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: #7EE2B0; font-weight: 700"><span style="width: 9px; height: 9px; border-radius: 5px; background: linear-gradient(135deg, #16B65C 0%, #0B7A3B 100%); box-shadow: 0 0 0 4px rgba(18,161,80,0.25)"></span>Live · Firestore stream</span></header>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px">
+<div style="background: rgba(255,255,255,0.05); border: 1px solid #1E2B55; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 4px; backdrop-filter: blur(12px)"><span style="font-size: 13px; color: #A9B3D6; font-weight: 600">Payments checked today</span><span style="font-size: 26px; font-weight: 800">1,24,816</span></div>
+<div style="background: rgba(255,255,255,0.05); border: 1px solid #1E2B55; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 4px; backdrop-filter: blur(12px)"><span style="font-size: 13px; color: #A9B3D6; font-weight: 600">Scams stopped</span><span style="font-size: 26px; font-weight: 800; color: #FF8A8A">37</span></div>
+<div style="background: rgba(255,255,255,0.05); border: 1px solid #1E2B55; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 4px; backdrop-filter: blur(12px)"><span style="font-size: 13px; color: #A9B3D6; font-weight: 600">Money saved</span><span style="font-size: 26px; font-weight: 800; color: #7EE2B0">₹18.4 lakh</span></div>
+<div style="background: rgba(255,255,255,0.05); border: 1px solid #1E2B55; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 4px; backdrop-filter: blur(12px)"><span style="font-size: 13px; color: #A9B3D6; font-weight: 600">Stops per 100 real payments</span><span style="font-size: 26px; font-weight: 800">0.6</span></div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 22px; align-items: start">
+<section style="background: rgba(255,255,255,0.05); border: 1px solid #1E2B55; border-radius: 24px; padding: 22px; display: flex; flex-direction: column; gap: 4px; backdrop-filter: blur(12px)">
+<h2 style="margin: 0 0 10px; font-size: 16px; font-weight: 800">Flagged right now</h2>
+<div style="display: grid; grid-template-columns: 64px 1fr auto auto; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid #1E2B55; font-size: 14px"><span style="color: #A9B3D6">11:40</span><span style="display: flex; flex-direction: column"><span style="font-weight: 700">₹48,000 → new receiver</span><span style="font-size: 12.5px; color: #A9B3D6">On a call · digital arrest pattern</span></span><span style="background: linear-gradient(135deg, #EF4444 0%, #B91C1C 100%); padding: 4px 9px; border-radius: 8px; font-size: 12.5px; font-weight: 800">94</span><span style="color: #FF8A8A; font-weight: 700; font-size: 13px">Blocked</span></div>
+<div style="display: grid; grid-template-columns: 64px 1fr auto auto; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid #1E2B55; font-size: 14px"><span style="color: #A9B3D6">11:38</span><span style="display: flex; flex-direction: column"><span style="font-weight: 700">₹9,999 × 3 → same account</span><span style="font-size: 12.5px; color: #A9B3D6">Split payments · mule account</span></span><span style="background: linear-gradient(135deg, #EF4444 0%, #B91C1C 100%); padding: 4px 9px; border-radius: 8px; font-size: 12.5px; font-weight: 800">88</span><span style="color: #FF8A8A; font-weight: 700; font-size: 13px">Blocked</span></div>
+<div style="display: grid; grid-template-columns: 64px 1fr auto auto; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid #1E2B55; font-size: 14px"><span style="color: #A9B3D6">11:36</span><span style="display: flex; flex-direction: column"><span style="font-weight: 700">₹900 at 11:40 pm, new shop</span><span style="font-size: 12.5px; color: #A9B3D6">QR name mismatch</span></span><span style="background: #C2410C; padding: 4px 9px; border-radius: 8px; font-size: 12.5px; font-weight: 800">46</span><span style="color: #FCD34D; font-weight: 700; font-size: 13px">Asked user</span></div>
+<div style="display: grid; grid-template-columns: 64px 1fr auto auto; gap: 12px; align-items: center; padding: 12px 0; font-size: 14px"><span style="color: #A9B3D6">11:31</span><span style="display: flex; flex-direction: column"><span style="font-weight: 700">₹22,000 after SIM change</span><span style="font-size: 12.5px; color: #A9B3D6">SIM swapped 2 hours ago</span></span><span style="background: linear-gradient(135deg, #EF4444 0%, #B91C1C 100%); padding: 4px 9px; border-radius: 8px; font-size: 12.5px; font-weight: 800">81</span><span style="color: #FCD34D; font-weight: 700; font-size: 13px">Family OK</span></div>
+</section>
+<section style="background: rgba(255,255,255,0.05); border: 1px solid #1E2B55; border-radius: 24px; padding: 22px; display: flex; flex-direction: column; gap: 10px; backdrop-filter: blur(12px)">
+<h2 style="margin: 0; font-size: 16px; font-weight: 800">Scam account map</h2>
+<span style="font-size: 13px; color: #A9B3D6">One collector account linked to 6 mule accounts and 41 victims.</span>
+<svg viewBox="0 0 440 250" width="100%" role="img" aria-label="Network graph: one central collector account connected to six mule accounts, each linked to several victims">
+<g stroke="#26336A" stroke-width="1.5"><line x1="220" y1="125" x2="110" y2="60"></line><line x1="220" y1="125" x2="330" y2="60"></line><line x1="220" y1="125" x2="90" y2="160"></line><line x1="220" y1="125" x2="350" y2="160"></line><line x1="220" y1="125" x2="170" y2="215"></line><line x1="220" y1="125" x2="280" y2="215"></line>
+<line x1="110" y1="60" x2="50" y2="28"></line><line x1="110" y1="60" x2="70" y2="98"></line><line x1="110" y1="60" x2="150" y2="22"></line><line x1="330" y1="60" x2="300" y2="20"></line><line x1="330" y1="60" x2="395" y2="35"></line><line x1="90" y1="160" x2="30" y2="150"></line><line x1="90" y1="160" x2="45" y2="205"></line><line x1="350" y1="160" x2="410" y2="130"></line><line x1="350" y1="160" x2="405" y2="200"></line><line x1="170" y1="215" x2="120" y2="240"></line><line x1="280" y1="215" x2="330" y2="240"></line></g>
+<g fill="#5A6CB8"><circle cx="50" cy="28" r="6"></circle><circle cx="70" cy="98" r="6"></circle><circle cx="150" cy="22" r="6"></circle><circle cx="300" cy="20" r="6"></circle><circle cx="395" cy="35" r="6"></circle><circle cx="30" cy="150" r="6"></circle><circle cx="45" cy="205" r="6"></circle><circle cx="410" cy="130" r="6"></circle><circle cx="405" cy="200" r="6"></circle><circle cx="120" cy="240" r="6"></circle><circle cx="330" cy="240" r="6"></circle></g>
+<g fill="#F59E0B"><circle cx="110" cy="60" r="11"></circle><circle cx="330" cy="60" r="11"></circle><circle cx="90" cy="160" r="11"></circle><circle cx="350" cy="160" r="11"></circle><circle cx="170" cy="215" r="11"></circle><circle cx="280" cy="215" r="11"></circle></g>
+<circle cx="220" cy="125" r="20" fill="#DC2626"></circle><circle cx="220" cy="125" r="28" fill="none" stroke="#DC2626" stroke-opacity="0.4" stroke-width="2"></circle>
+</svg>
+<div style="display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px; color: #C7D2FE"><span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 5px; background: linear-gradient(135deg, #EF4444 0%, #B91C1C 100%)"></span>Collector</span><span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 5px; background: #F59E0B"></span>Mule account</span><span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 5px; background: #5A6CB8"></span>Victim</span></div>
+<button style="font: inherit; background: linear-gradient(135deg, #EF4444 0%, #B91C1C 100%); color: #FFFFFF; border: none; border-radius: 14px; padding: 12px; font-size: 14px; font-weight: 700; box-shadow: 0 18px 36px -18px rgba(220,38,38,0.7)">Freeze all 7 accounts</button>
+</section>
+<section style="background: rgba(255,255,255,0.05); border: 1px solid #1E2B55; border-radius: 24px; padding: 22px; display: flex; flex-direction: column; gap: 12px; backdrop-filter: blur(12px)">
+<h2 style="margin: 0; font-size: 16px; font-weight: 800">Scams this week</h2>
+<svg viewBox="0 0 440 140" width="100%" role="img" aria-label="Scams stopped per day this week rising from 18 on Monday to 37 on Sunday">
+<g stroke="#1E2B55"><line x1="0" y1="30" x2="440" y2="30"></line><line x1="0" y1="70" x2="440" y2="70"></line><line x1="0" y1="110" x2="440" y2="110"></line></g>
+<polyline points="20,96 85,88 150,80 215,84 280,62 345,50 410,34" fill="none" stroke="#FF8A8A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"></polyline>
+<circle cx="410" cy="34" r="5" fill="#FF8A8A"></circle>
+<g font-size="11" fill="#A9B3D6" font-family="Plus Jakarta Sans"><text x="12" y="132">Mon</text><text x="142" y="132">Wed</text><text x="272" y="132">Fri</text><text x="400" y="132">Sun</text></g>
+</svg>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><span style="background: rgba(255,255,255,0.07); padding: 6px 10px; border-radius: 8px; font-size: 12.5px; backdrop-filter: blur(12px)">Digital arrest 34%</span><span style="background: rgba(255,255,255,0.07); padding: 6px 10px; border-radius: 8px; font-size: 12.5px; backdrop-filter: blur(12px)">Fake KYC 21%</span><span style="background: rgba(255,255,255,0.07); padding: 6px 10px; border-radius: 8px; font-size: 12.5px; backdrop-filter: blur(12px)">QR swap 14%</span></div>
+</section>
+<section style="background: rgba(255,255,255,0.05); border: 1px solid #1E2B55; border-radius: 24px; padding: 22px; display: flex; flex-direction: column; gap: 12px; backdrop-filter: blur(12px)">
+<h2 style="margin: 0; font-size: 16px; font-weight: 800">Audit check and SDK</h2>
+<div style="display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,0.07); border-radius: 14px; padding: 14px; backdrop-filter: blur(12px)"><span style="color: #7EE2B0; font-weight: 800">✓</span><span style="display: flex; flex-direction: column; flex-grow: 1"><span style="font-size: 14px; font-weight: 700">Today's records match the blockchain</span><span style="font-size: 12.5px; color: #A9B3D6">Merkle root 0x9a1c…4e07 · Polygon Amoy</span></span></div>
+<div style="display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,0.07); border-radius: 14px; padding: 14px; font-family: ui-monospace, Menlo, monospace; font-size: 13px; backdrop-filter: blur(12px)"><span style="flex-grow: 1">hs_test_••••••••7f2a</span><button style="font: inherit; font-family: 'Plus Jakarta Sans', sans-serif; background: linear-gradient(135deg, #1D4ED8 0%, #6D28D9 100%); color: #FFFFFF; border: none; border-radius: 10px; padding: 8px 12px; font-size: 13px; font-weight: 700; box-shadow: 0 12px 26px -10px rgba(29,78,216,0.65)">Copy</button></div>
+<span style="font-size: 12.5px; color: #A9B3D6">Banks add Hunter Engine with one API call: POST /v1/score</span>
+</section>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

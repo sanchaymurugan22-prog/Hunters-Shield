@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Web sidebar menu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* premium-v2 premium-v3 */
+body{margin:0}
+h1,h2{font-family:'Sora','Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:-0.02em}
+</style>
+</helmet>
+<nav aria-label="Main menu" style="width: 264px; min-height: 1000px; height: 100%; box-sizing: border-box; background: radial-gradient(70% 50% at 100% 0%, rgba(255,122,26,0.30) 0%, rgba(255,122,26,0) 65%), radial-gradient(70% 50% at 0% 100%, rgba(18,161,80,0.26) 0%, rgba(18,161,80,0) 65%), radial-gradient(60% 40% at 30% 30%, rgba(109,40,217,0.35) 0%, rgba(109,40,217,0) 70%), linear-gradient(160deg, #081433 0%, #0E1D52 50%, #26145E 100%); color: #FFFFFF; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; padding: 24px 16px; display: flex; flex-direction: column; gap: 24px">
+<a href="Home.dc.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #FFFFFF; padding: 4px 8px">
+<span style="width: 40px; height: 40px; border-radius: 13px; background: linear-gradient(135deg, #1D4ED8 0%, #6D28D9 100%); box-shadow: 0 0 0 2px rgba(255,255,255,0.08), 0 10px 24px -8px rgba(109,40,217,0.8); display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="24" height="24" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 4 L40 10 V22 C40 32 33 40 24 44 C15 40 8 32 8 22 V10 Z" stroke="#FFFFFF" stroke-width="3.5" stroke-linejoin="round"></path><circle cx="24" cy="23" r="6.5" stroke="#FFFFFF" stroke-width="3.5"></circle></svg></span>
+<span style="display: flex; flex-direction: column; gap: 5px"><span style="font-family: 'Sora', sans-serif; font-size: 18px; font-weight: 800; letter-spacing: -0.3px">Hunter's Shield</span><span style="width: 54px; height: 3px; border-radius: 2px; background: linear-gradient(90deg, #FF9933 0%, #FF9933 33%, #FFFFFF 33%, #FFFFFF 66%, #138808 66%)"></span></span></a>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 11.5px; font-weight: 700; color: #8F9BC4; letter-spacing: 0.8px; padding: 0 12px 6px">MONEY</span>
+<a href="Home.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 12px; text-decoration: none; font-size: 14.5px; font-weight: 600; color: {{c.home}}; background: {{b.home}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5L12 4l8 6.5V20h-5v-6H9v6H4z"></path></svg>Home</a>
+<a href="PayTo.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 12px; text-decoration: none; font-size: 14.5px; font-weight: 600; color: {{c.pay}}; background: {{b.pay}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>Pay</a>
+<a href="ScanQR.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 12px; text-decoration: none; font-size: 14.5px; font-weight: 600; color: {{c.scan}}; background: {{b.scan}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"></path></svg>Scan QR</a>
+<a href="ReceiveQR.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 12px; text-decoration: none; font-size: 14.5px; font-weight: 600; color: {{c.receive}}; background: {{b.receive}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"></path></svg>Receive</a>
+<a href="History.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 12px; text-decoration: none; font-size: 14.5px; font-weight: 600; color: {{c.history}}; background: {{b.history}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"></path><path d="M12 8v4l3 2"></path></svg>History</a>
+<a href="SafetyReport.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 12px; text-decoration: none; font-size: 14.5px; font-weight: 600; color: {{c.report}}; background: {{b.report}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 4v8h8"></path></svg>Safety Report</a>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 11.5px; font-weight: 700; color: #8F9BC4; letter-spacing: 0.8px; padding: 0 12px 6px">PROTECTION</span>
+<a href="ScamScanner.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 12px; text-decoration: none; font-size: 14.5px; font-weight: 600; color: {{c.scanner}}; background: {{b.scanner}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4 4"></path></svg>Scam Scanner</a>
+<a href="AskHunter.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 12px; text-decoration: none; font-size: 14.5px; font-weight: 600; color: {{c.ask}}; background: {{b.ask}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v10H9l-5 4z"></path></svg>Ask Hunter</a>
+<a href="FamilyGuardian.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 12px; text-decoration: none; font-size: 14.5px; font-weight: 600; color: {{c.family}}; background: {{b.family}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"></path><circle cx="17.5" cy="9" r="2.5"></circle></svg>Family Guardian</a>
+<a href="Recovery.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 12px; text-decoration: none; font-size: 14.5px; font-weight: 600; color: {{c.recovery}}; background: {{b.recovery}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 16H3z"></path><path d="M12 10v4"></path></svg>Recovery Helper</a>
+<a href="ScamSchool.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 12px; text-decoration: none; font-size: 14.5px; font-weight: 600; color: {{c.school}}; background: {{b.school}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"></path><path d="M6 11v5c2 2 10 2 12 0v-5"></path></svg>Scam School</a>
+<a href="ScamList.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 12px; text-decoration: none; font-size: 14.5px; font-weight: 600; color: {{c.list}}; background: {{b.list}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4h11l-2 4 2 4H5"></path></svg>Report a scam</a>
+</div>
+<div style="flex-grow: 1"></div>
+<div style="background: linear-gradient(135deg, rgba(18,161,80,0.24) 0%, rgba(255,255,255,0.04) 100%); border: 1px solid rgba(52,211,153,0.25); backdrop-filter: blur(12px); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+<span style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700"><span style="width: 8px; height: 8px; border-radius: 4px; background: #34D399"></span>Protection on</span>
+<span style="font-size: 12px; line-height: 17px; color: #A9B3D6">Hunter Guardian checked 214 payments this month.</span>
+</div>
+<a href="Profile.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 8px; border-radius: 12px; text-decoration: none; color: #FFFFFF">
+<span style="width: 40px; height: 40px; border-radius: 20px; background: linear-gradient(135deg, #1D4ED8 0%, #6D28D9 100%); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; flex-shrink: 0">MR</span>
+<span style="display: flex; flex-direction: column; flex-grow: 1"><span style="font-size: 14px; font-weight: 700">Meena Raghavan</span><span style="font-size: 12px; color: #A9B3D6">Profile and settings</span></span>
+</a>
+</nav>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["home","pay","scan","receive","history","report","scanner","ask","family","recovery","school","list","none"],"default":"home"},"$preview":{"width":264,"height":1000}}'>
+class Component extends DCLogic {
+renderVals() {
+const a = this.props.active ?? 'home';
+const keys = ['home','pay','scan','receive','history','report','scanner','ask','family','recovery','school','list'];
+const c = {}, b = {};
+keys.forEach(k => { c[k] = k === a ? '#FFFFFF' : '#C7D2FE'; b[k] = k === a ? 'linear-gradient(90deg, #FF7A1A 0px, #FF7A1A 3px, rgba(255,255,255,0.14) 3px, rgba(255,255,255,0.04) 100%)' : 'transparent'; });
+return { c, b };
+}
+}
+</script>
+</body>
+</html>

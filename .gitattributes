@@ -1,0 +1,13 @@
+# Keep line endings consistent between Windows and the cloud servers.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary
+*.pkl binary
+*.onnx binary
+
+# Windows scripts need Windows line endings.
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Scan QR</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* premium-v2 premium-v3 */
+body{margin:0}
+h1,h2{font-family:'Sora','Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:-0.02em}
+a{color:#1D4ED8}a:hover{color:#1E3A8A}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #16213F; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #FFFFFF; position: relative; overflow: hidden">
+<div style="position: absolute; top: 20px; left: 20px; right: 20px; display: flex; justify-content: space-between; align-items: center">
+<a href="Home.dc.html" aria-label="Close" style="width: 44px; height: 44px; border-radius: 14px; background: rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></a>
+<span style="font-size: 17px; font-weight: 700">Scan QR to pay</span>
+<button aria-label="Turn on torch" style="width: 44px; height: 44px; border-radius: 14px; border: none; background: rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8l-1 5H9z"></path><path d="M9 8v12h6V8M12 12v3"></path></svg></button>
+</div>
+<div style="position: absolute; top: 160px; left: 55px; width: 280px; height: 280px">
+<span aria-hidden="true" style="position: absolute; top: 0; left: 0; width: 52px; height: 52px; border-top: 5px solid #FFFFFF; border-left: 5px solid #FFFFFF; border-radius: 18px 0 0 0"></span>
+<span aria-hidden="true" style="position: absolute; top: 0; right: 0; width: 52px; height: 52px; border-top: 5px solid #FFFFFF; border-right: 5px solid #FFFFFF; border-radius: 0 18px 0 0"></span>
+<span aria-hidden="true" style="position: absolute; bottom: 0; left: 0; width: 52px; height: 52px; border-bottom: 5px solid #FFFFFF; border-left: 5px solid #FFFFFF; border-radius: 0 0 0 18px"></span>
+<span aria-hidden="true" style="position: absolute; bottom: 0; right: 0; width: 52px; height: 52px; border-bottom: 5px solid #FFFFFF; border-right: 5px solid #FFFFFF; border-radius: 0 0 18px 0"></span>
+<span aria-hidden="true" style="position: absolute; left: 22px; right: 22px; top: 138px; height: 3px; border-radius: 2px; background: #3B6BF0"></span>
+</div>
+<p style="position: absolute; top: 464px; left: 0; right: 0; margin: 0; text-align: center; color: #DDE3FF; font-size: 15px; font-weight: 600">Hold the QR code inside the frame</p>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; background: rgba(255,255,255,0.84); color: #0A1A3F; border-radius: 28px 28px 0 0; padding: 14px 20px 28px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 1px 2px rgba(10,26,63,0.05), 0 14px 34px -14px rgba(29,78,216,0.22); border: 1px solid rgba(255,255,255,0.9); backdrop-filter: blur(18px) saturate(1.3)">
+<span aria-hidden="true" style="align-self: center; width: 40px; height: 5px; border-radius: 3px; background: #D3D9E6"></span>
+<div style="display: flex; gap: 12px; background: #FDEDED; border-radius: 16px; padding: 14px">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 1px" aria-hidden="true"><path d="M12 3l9 16H3z"></path><path d="M12 10v4M12 17v.1"></path></svg>
+<span style="font-size: 13.5px; line-height: 20px; color: #7F1D1D">Scanning a QR and entering your PIN always <span style="font-weight: 800">sends</span> money. You never scan to receive.</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<a href="QRCheck.dc.html" style="display: flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid #D3D9E6; border-radius: 14px; padding: 14px; text-decoration: none; color: #0A1A3F; font-size: 14px; font-weight: 600"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0A1A3F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"></rect><path d="M4 15l4-4 4 4 3-3 5 5"></path></svg>From gallery</a>
+<a href="ReceiveQR.dc.html" style="display: flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid #D3D9E6; border-radius: 14px; padding: 14px; text-decoration: none; color: #0A1A3F; font-size: 14px; font-weight: 600"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0A1A3F" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"></rect><rect x="14" y="4" width="6" height="6" rx="1"></rect><rect x="4" y="14" width="6" height="6" rx="1"></rect><path d="M14 14h2v2M20 14v6h-4"></path></svg>My QR</a>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
