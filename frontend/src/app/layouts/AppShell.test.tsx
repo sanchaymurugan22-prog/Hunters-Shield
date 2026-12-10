@@ -18,7 +18,7 @@ describe('app frame', () => {
   it('shows a placeholder for a screen that is not built yet, with its build step', async () => {
     renderAt('/history')
     expect(await screen.findByRole('heading', { level: 1, name: 'History' })).toBeInTheDocument()
-    expect(screen.getByText('Coming in step 7')).toBeInTheDocument()
+    expect(screen.getByText('Coming in step 6')).toBeInTheDocument()
   })
 
   it('marks the current page in the laptop menu and the phone menu', async () => {

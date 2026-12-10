@@ -15,9 +15,9 @@ client and switch one setting (`HS_<NAME>_MODE=live`). No feature code changes.
 | `fraud_registry` | I4C Suspect Registry, bank and NPCI fraud intelligence | Authorised access as a regulated entity or via the partner bank | MHA (I4C), partner bank | Sandbox: practice registry, our own Shared Scam List |
 | `cybercrime` | NCRP (cybercrime.gov.in) and CFCFRMS (1930) | No public filing API: integration through the bank's CFCFRMS connection or an I4C partnership | I4C | Sandbox: prepares the full complaint; the user files it in one tap |
 | `language` | Bhashini (MeitY) | Bhashini/ULCA account and API key | MeitY Bhashini | Sandbox: app's own translations and the browser's speech |
-| `notifications` | Firebase Cloud Messaging | Set up in our Firebase project | Us | Sandbox until step 14 |
-| `ledger` | Polygon (Amoy testnet, then mainnet) | Deployed contract and a small funded wallet | Us | Sandbox until step 15 |
-| `ai` | Google Gemini | API key (free tier for development, paid tier before real users) | Us | Sandbox until step 12 |
+| `notifications` | Firebase Cloud Messaging | Set up in our Firebase project | Us | Sandbox until step 19 |
+| `ledger` | Polygon (Amoy testnet, then mainnet) | Deployed contract and a small funded wallet | Us | Sandbox until step 20 |
+| `ai` | Google Gemini | API key (free tier for development, paid tier before real users) | Us | Sandbox until step 17 |
 
 ## Rules that shape the design now
 
@@ -26,7 +26,7 @@ encrypted to the bank. Hunter's Shield checks the payment **before** that screen
 designs are the stand-in for the Common Library.
 
 **Real UPI payments happen in the Android app.** UPI device binding (an SMS from the registered SIM) and the
-Common Library are mobile SDKs, so live payments run in the Android app (step 20). The web app keeps every
+Common Library are mobile SDKs, so live payments run in the Android app (step 24). The web app keeps every
 safety feature (Scam Scanner, reports, family, recovery, Bank Control Room) and the full flow in sandbox mode.
 
 **Call hold and cut need Android.** Holding or ending a call needs the default phone app role (or call

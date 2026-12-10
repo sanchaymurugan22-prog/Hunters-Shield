@@ -1,0 +1,52 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Link, useNavigate } from 'react-router'
+import { BackLink, Button, ChipGroup, StepProgress, Toggle } from '../../components/ui'
+
+const WHO = ['salaried', 'business', 'student', 'retired', 'homemaker'] as const
+const SIZE = ['small', 'medium', 'large'] as const
+const NIGHT = ['yes', 'sometimes', 'rarely'] as const
+
+/**
+ * A few questions so the Shield Score knows what "normal" looks like for this person,
+ * and honest payments are not stopped by mistake. Every question can be skipped.
+ */
+export function AboutYouPage() {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  const [who, setWho] = useState<(typeof WHO)[number] | null>(null)
+  const [size, setSize] = useState<(typeof SIZE)[number] | null>(null)
+  const [night, setNight] = useState<(typeof NIGHT)[number] | null>(null)
+  const [family, setFamily] = useState(true)
+
+  const options = <T extends string>(group: string, values: readonly T[]) =>
+    values.map((value) => ({ value, label: t(['aboutYou', group, value].join('.')) }))
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex items-center gap-4">
+        <BackLink to="/verify" />
+        <StepProgress step={3} total={4} />
+        <Link to="/setup/link-bank" className="py-2.5 text-sm font-semibold text-blue-600 no-underline">
+          {t('common.skip')}
+        </Link>
+      </div>
+      <div className="flex flex-col gap-2">
+        <h1 className="m-0 text-[26px] leading-8 font-extrabold">{t('aboutYou.title')}</h1>
+        <p className="m-0 text-sm leading-[21px] text-ink-muted">{t('aboutYou.body')}</p>
+      </div>
+
+      <ChipGroup label={t('aboutYou.who.label')} options={options('who', WHO)} value={who} onChange={setWho} />
+      <ChipGroup label={t('aboutYou.size.label')} options={options('size', SIZE)} value={size} onChange={setSize} />
+      <ChipGroup label={t('aboutYou.night.label')} options={options('night', NIGHT)} value={night} onChange={setNight} />
+
+      <div className="rounded-2xl bg-surface-soft px-4">
+        <Toggle label={t('aboutYou.family.label')} description={t('aboutYou.family.body')} checked={family} onChange={setFamily} />
+      </div>
+
+      <Button size="lg" block onClick={() => void navigate('/setup/link-bank')}>
+        {t('common.continue')}
+      </Button>
+    </div>
+  )
+}

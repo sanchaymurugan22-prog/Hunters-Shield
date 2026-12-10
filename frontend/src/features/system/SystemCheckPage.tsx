@@ -28,7 +28,7 @@ function StatusRow({ label, status, detail }: { label: string; status: Status; d
 
 /**
  * Temporary start page for the project skeleton: confirms the laptop setup
- * (backend running, Firebase configured). Replaced by the real Splash screen in step 6.
+ * (backend running, Firebase configured). Kept at /system for checking a new setup.
  */
 export function SystemCheckPage() {
   const { t } = useTranslation()

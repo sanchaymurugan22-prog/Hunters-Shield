@@ -29,8 +29,9 @@ Hunter's Shield/
 └── firebase.json  Firebase Hosting settings (+ .firebaserc: which Firebase project)
 ```
 
-Coming in later steps: `ml-system/` (scam-detection models), `blockchain/` (evidence contract) and
-`android/` (phone app). Each main folder has its own README.
+Coming in later steps: `blockchain/` (evidence contract, step 20) and `android/` (phone app, step 24).
+The scam-detection models are built in the separate `ML System` folder (step 16); the trained models are
+copied into `backend/`. Each main folder has its own README.
 
 ## Run it
 

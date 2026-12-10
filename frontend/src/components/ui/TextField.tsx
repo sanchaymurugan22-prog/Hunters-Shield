@@ -7,9 +7,11 @@ type TextFieldProps = InputHTMLAttributes<HTMLInputElement> & {
   error?: string
   /** Icon or text shown inside the box, before the input (for example "+91"). */
   leading?: ReactNode
+  /** A small button inside the box, after the input (for example show/hide password). */
+  trailing?: ReactNode
 }
 
-export function TextField({ label, hint, error, leading, id, className, ...rest }: TextFieldProps) {
+export function TextField({ label, hint, error, leading, trailing, id, className, ...rest }: TextFieldProps) {
   const autoId = useId()
   const inputId = id ?? autoId
   const hintId = `${inputId}-hint`
@@ -35,6 +37,7 @@ export function TextField({ label, hint, error, leading, id, className, ...rest 
           className="h-full min-w-0 flex-1 border-0 bg-transparent text-base text-ink outline-none placeholder:text-[#8a93a6]"
           {...rest}
         />
+        {trailing}
       </div>
       {hint ? (
         <span id={hintId} className="text-[13px] text-ink-muted">

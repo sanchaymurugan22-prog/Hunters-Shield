@@ -1,6 +1,22 @@
 {
   "language": {
-    "name": "English"
+    "name": "English",
+    "title": "Choose your language",
+    "body": "The app and Hunter Guardian will talk to you in this language. You can change it any time.",
+    "english": {
+      "en": "English",
+      "ta": "Tamil",
+      "hi": "Hindi",
+      "te": "Telugu",
+      "kn": "Kannada",
+      "ml": "Malayalam",
+      "bn": "Bengali",
+      "mr": "Marathi"
+    },
+    "voiceTitle": "Say your language",
+    "voiceBody": "Just speak, and we will pick it for you",
+    "voiceSoon": "Voice arrives in step 18. For now, tap your language above.",
+    "alsoEnglish": "Also show English below"
   },
   "app": {
     "name": "Hunter's Shield",
@@ -20,7 +36,10 @@
     "nextStep": "Next: follow docs/setup-guide.md to finish setting up."
   },
   "common": {
-    "back": "Back"
+    "back": "Back",
+    "continue": "Continue",
+    "skip": "Skip",
+    "or": "or"
   },
   "shell": {
     "language": "Language",
@@ -66,9 +85,50 @@
   },
   "onboarding": {
     "promise": {
-      "check": "Every payment checked before your PIN",
+      "check": "Checks every payment before your PIN",
       "warn": "Clear warnings in your language",
-      "family": "Your family can protect you"
+      "family": "Your family can protect you",
+      "talk": "Talks to scam callers for you",
+      "languages": "Works in 8 Indian languages"
+    },
+    "stepOf": "Step {{step}} of {{total}}",
+    "example": {
+      "safeTitle": "₹1,500 to Ravi · Safe",
+      "safeBody": "Shield Score checked in 0.4 s",
+      "green": "GREEN",
+      "scamTitle": "Scam call cut · ₹48,000 saved",
+      "scamBody": "Fake \"CBI officer\" stopped"
+    },
+    "practiceNote": "Practice mode uses fake money. No real bank is charged.",
+    "aside": {
+      "language": {
+        "title": "Your app, in your language.",
+        "body": "Hunter Guardian speaks to you in the language you choose. You can change it any time."
+      },
+      "login": {
+        "title": "Welcome back.",
+        "body": "Log in to keep your money safe on this device. Your phone stays protected too."
+      },
+      "signup": {
+        "title": "Start safe in 2 minutes.",
+        "body": "Create your account. Sign-in is handled by Firebase, so we never see or store your password."
+      },
+      "verify": {
+        "title": "Only you can open your account.",
+        "body": "We check your email so nobody else can sign up as you."
+      },
+      "aboutYou": {
+        "title": "Hunter learns what normal looks like for you.",
+        "body": "A shop owner and a retired teacher pay very differently. Telling us helps Hunter ask fewer questions."
+      },
+      "linkBank": {
+        "title": "Your bank, with a guard at the door.",
+        "body": "Hunter sits between you and your bank and checks every payment before it leaves."
+      },
+      "setPin": {
+        "title": "One last lock.",
+        "body": "This app lock keeps Hunter's Shield safe if someone else picks up your device. It is not your UPI PIN."
+      }
     }
   },
   "placeholder": {
@@ -83,5 +143,171 @@
     "title": "Page not found",
     "body": "This page does not exist.",
     "goHome": "Go home"
+  },
+  "form": {
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "error": {
+      "name": "Enter your full name.",
+      "mobile": "Enter a 10-digit Indian mobile number.",
+      "email": "Enter a valid email address.",
+      "passwordLength": "Use at least 8 characters.",
+      "passwordRequired": "Enter your password.",
+      "agree": "Please agree to continue.",
+      "emailOrMobile": "Enter your email or 10-digit mobile number."
+    }
+  },
+  "pin": {
+    "entered": "{{count}} of {{total}} digits entered",
+    "delete": "Delete"
+  },
+  "splash": {
+    "continue": "Tap to continue",
+    "footer": "Every payment checked by AI · Made in India"
+  },
+  "welcome": {
+    "checking": "Checking payment…",
+    "example": {
+      "safe": "Mum · ₹2,000 · Safe",
+      "check": "New shop · ₹900 · Check",
+      "scam": "Unknown · ₹48,000 · Scam"
+    },
+    "title": "Every payment checked before you pay",
+    "point": {
+      "stop": "Stops scams before you enter your PIN",
+      "language": "Talks to you in your own language",
+      "family": "Alerts your family when you need help"
+    },
+    "create": "Create account",
+    "haveAccount": "I already have an account",
+    "landing": {
+      "nav": "Main",
+      "how": "How it works",
+      "banks": "For banks",
+      "login": "Log in",
+      "start": "Get started",
+      "badge": "Stops scams before you enter your PIN",
+      "titleStart": "The payment app that",
+      "titleHighlight": "talks back",
+      "titleEnd": "to scammers.",
+      "body": "Pay like you do today. If something looks wrong, Hunter Guardian pauses the payment, puts the scam call on hold, and helps you get out safely, in your own language.",
+      "startFree": "Start free",
+      "watch": "Watch a scam get stopped",
+      "scoreLabel": "SHIELD SCORE",
+      "redTitle": "Red: likely scam",
+      "redBody": "₹48,000 to a new receiver",
+      "reason1": "You are on a call with an unknown number",
+      "reason2": "\"CBI\" and \"arrest\" were said",
+      "reason3": "10× your usual payment",
+      "guardian": "HUNTER GUARDIAN",
+      "savedTitle": "Call cut. ₹48,000 saved.",
+      "savedBody": "Arjun was told. Complaint is ready to send.",
+      "voiceLine": "\"Amma, real police never ask for money on a call.\"",
+      "feature": {
+        "before": {
+          "title": "Checks before the PIN",
+          "body": "About 40 warning signs, read in under a second."
+        },
+        "learns": {
+          "title": "Learns you",
+          "body": "A shop owner and a night nurse get different checks."
+        },
+        "family": {
+          "title": "Family Guardian",
+          "body": "Your son or daughter can OK a risky payment."
+        },
+        "proof": {
+          "title": "Proof that can't change",
+          "body": "Evidence is sealed on the Polygon blockchain."
+        }
+      }
+    }
+  },
+  "login": {
+    "title": "Welcome back",
+    "body": "Log in to keep your payments protected.",
+    "google": "Continue with Google",
+    "id": "Email or mobile number",
+    "password": "Password",
+    "passwordPlaceholder": "Your password",
+    "forgot": "Forgot password?",
+    "submit": "Log in",
+    "fingerprint": "Log in with fingerprint",
+    "new": "New here?",
+    "create": "Create account"
+  },
+  "signup": {
+    "title": "Create your account",
+    "body": "It takes less than 2 minutes.",
+    "name": "Full name",
+    "namePlaceholder": "As on your bank account",
+    "mobile": "Mobile number",
+    "email": "Email",
+    "password": "Password",
+    "passwordPlaceholder": "At least 8 characters",
+    "agree": "I agree to the Terms and Privacy Policy. My data stays private and is never sold.",
+    "submit": "Send verification code",
+    "have": "Have an account?"
+  },
+  "verify": {
+    "title": "Enter the 6-digit code",
+    "sentTo": "We sent it to",
+    "change": "Change",
+    "codeLabel": "Verification code digit",
+    "resendIn": "Resend code in",
+    "resend": "Resend",
+    "resent": "A new code is on its way.",
+    "warning": "Never share this code with anyone, even if they say they are from the bank or Hunter's Shield.",
+    "submit": "Verify"
+  },
+  "aboutYou": {
+    "title": "Help us learn what is normal for you",
+    "body": "So honest payments are never stopped by mistake. The app keeps learning from your payments too.",
+    "who": {
+      "label": "What best describes you?",
+      "salaried": "Salaried",
+      "business": "Shop or business owner",
+      "student": "Student",
+      "retired": "Retired",
+      "homemaker": "Homemaker"
+    },
+    "size": {
+      "label": "How big are your usual payments?",
+      "small": "Under ₹1,000",
+      "medium": "₹1,000 – 10,000",
+      "large": "Above ₹10,000"
+    },
+    "night": {
+      "label": "Do you pay late at night?",
+      "yes": "Yes, I work nights",
+      "sometimes": "Sometimes",
+      "rarely": "Rarely"
+    },
+    "family": {
+      "label": "I often send money to family",
+      "body": "They will stay green, never stopped"
+    }
+  },
+  "linkBank": {
+    "title": "Link your bank account",
+    "body": "We find accounts linked to your mobile number. Your bank login is never shared with us.",
+    "search": "Search your bank",
+    "choose": "Choose your bank",
+    "none": "No bank matches that name.",
+    "searching": "Looking for accounts linked to {{mobile}}…",
+    "found": "Account found",
+    "account": "Savings account ••{{last4}}",
+    "practice": "Practice mode: uses practice bank accounts with pretend money. Real UPI needs an NPCI partner bank.",
+    "link": "Link account",
+    "linkNamed": "Link {{bank}} ••{{last4}}"
+  },
+  "setPin": {
+    "title": "Set your app PIN",
+    "body": "A {{count}}-digit PIN to open Hunter's Shield. This is different from your UPI PIN.",
+    "confirmTitle": "Enter the same PIN again",
+    "confirmBody": "Just to be sure you remember it.",
+    "mismatch": "The two PINs did not match. Please set it again.",
+    "biometric": "Also unlock with fingerprint or face",
+    "finish": "Finish setup"
   }
 }

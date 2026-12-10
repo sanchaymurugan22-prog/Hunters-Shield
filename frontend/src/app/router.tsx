@@ -9,6 +9,15 @@ import { SCREENS, type ScreenLayout } from './screens'
 
 /** Screens that are already built. Everything else shows a placeholder until its step. */
 const BUILT: Record<string, RouteObject['lazy']> = {
+  splash: async () => ({ Component: (await import('../features/onboarding/SplashPage')).SplashPage }),
+  welcome: async () => ({ Component: (await import('../features/onboarding/WelcomePage')).WelcomePage }),
+  language: async () => ({ Component: (await import('../features/onboarding/LanguagePage')).LanguagePage }),
+  login: async () => ({ Component: (await import('../features/onboarding/LoginPage')).LoginPage }),
+  signup: async () => ({ Component: (await import('../features/onboarding/SignupPage')).SignupPage }),
+  verify: async () => ({ Component: (await import('../features/onboarding/VerifyPage')).VerifyPage }),
+  aboutYou: async () => ({ Component: (await import('../features/onboarding/AboutYouPage')).AboutYouPage }),
+  linkBank: async () => ({ Component: (await import('../features/onboarding/LinkBankPage')).LinkBankPage }),
+  setPin: async () => ({ Component: (await import('../features/onboarding/SetPinPage')).SetPinPage }),
   systemCheck: async () => ({
     Component: (await import('../features/system/SystemCheckPage')).SystemCheckPage,
   }),
@@ -30,6 +39,7 @@ export const routes: RouteObject[] = [
   {
     Component: RootLayout,
     children: [
+      ...routesFor('standalone'),
       { Component: AppShell, children: routesFor('app') },
       { Component: OnboardingLayout, children: routesFor('onboarding') },
       { Component: FocusLayout, children: routesFor('focus') },
