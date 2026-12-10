@@ -4,7 +4,7 @@ import { DEFAULT_FIREBASE_CONFIG } from './firebase.config'
 type FirebaseDefaults = Record<keyof typeof DEFAULT_FIREBASE_CONFIG, string>
 
 /**
- * All browser-side settings come from Vite env variables (apps/web/.env.local).
+ * All browser-side settings come from Vite env variables (frontend/.env.local).
  * Firebase web config values are public identifiers, not secrets; security comes from
  * Firebase Auth + Firestore/Storage security rules. Real secrets (Gemini key, bank keys)
  * live only on the backend.

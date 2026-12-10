@@ -4,12 +4,12 @@
 
 | Part | Folder | Technology | Hosted on |
 |---|---|---|---|
-| Web app (laptop + phone browser, installable PWA) | `apps/web` | React 19, Vite, TypeScript, Tailwind CSS 4, React Router, TanStack Query, i18next | Firebase Hosting |
-| Backend API | `services/api` | Python 3.12, FastAPI, Pydantic | Render (staging); India region before launch |
+| Web app (laptop + phone browser, installable PWA) | `frontend/` | React 19, Vite, TypeScript, Tailwind CSS 4, React Router, TanStack Query, i18next | Firebase Hosting |
+| Backend API | `backend/` | Python 3.12, FastAPI, Pydantic | Render (staging); India region before launch |
 | Sign-in, database, files | `firebase/` | Firebase Authentication, Cloud Firestore (asia-south1), Cloud Storage | Firebase |
-| ML system (step 9) | `ml/` | pandas, LightGBM/XGBoost, scikit-learn, NetworkX, SHAP | Trained on Colab/Kaggle; served by the API |
-| Evidence contract (step 15) | `contracts/` | Solidity, Hardhat | Polygon Amoy (testnet) |
-| Android app (later) | `apps/android` | Capacitor + native call-control and UPI SDKs | Google Play |
+| ML system (step 9) | `ml-system/` | pandas, LightGBM/XGBoost, scikit-learn, NetworkX, SHAP | Trained on Colab/Kaggle; served by the API |
+| Blockchain evidence contract (step 15) | `blockchain/` | Solidity, Hardhat | Polygon Amoy (testnet) |
+| Android app (step 20) | `android/` | Capacitor + native call-control and UPI SDKs | Google Play |
 
 ## How one payment is checked
 
@@ -26,7 +26,7 @@
 
 ## Principles
 
-- **Connectors, not vendors.** Feature code depends on `app/providers/base.py` interfaces only.
+- **Connectors, not vendors.** Feature code depends on `backend/app/providers/base.py` interfaces only.
   See [production-readiness.md](production-readiness.md).
 - **The backend is the authority.** The browser never decides if a payment is safe; it shows what the API decides.
 - **Secrets stay on the server.** The browser holds only Firebase's public web config. Gemini, bank and

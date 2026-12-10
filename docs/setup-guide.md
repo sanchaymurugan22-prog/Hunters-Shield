@@ -17,8 +17,8 @@ npm install -g firebase-tools
 
 ```powershell
 npm install                                   # root tools (runs both servers together)
-npm --prefix apps/web install                 # web app libraries
-cd services\api
+npm --prefix frontend install                 # web app libraries
+cd backend
 py -3.12 -m venv .venv
 .venv\Scripts\python.exe -m pip install -e ".[dev]"
 Copy-Item .env.example .env                   # local backend settings (never committed)
@@ -35,9 +35,9 @@ cd ..\..
 
 ## Settings
 
-- **Web app:** Firebase project `hunters-shield` is built in (`apps/web/src/lib/firebase.config.ts`). To point at
-  another project, set `VITE_FIREBASE_*` in `apps/web/.env.local`.
-- **Backend:** `services/api/.env` (copy of `.env.example`). Secrets such as the Gemini key go only here and in
+- **Web app:** Firebase project `hunters-shield` is built in (`frontend/src/lib/firebase.config.ts`). To point at
+  another project, set `VITE_FIREBASE_*` in `frontend/.env.local`.
+- **Backend:** `backend/.env` (copy of `.env.example`). Secrets such as the Gemini key go only here and in
   the hosting provider's settings, never in Git.
 
 ## Problems
@@ -46,4 +46,4 @@ cd ..\..
 |---|---|
 | `node` / `py` not found | Close and reopen the terminal after installing. |
 | Port 5173 or 8000 in use | Stop the other running copy (Ctrl+C in its terminal). |
-| System check says backend "Not reachable" | Check the `api` lines in the `npm run dev` output for errors. |
+| System check says backend "Not reachable" | Check the `backend` lines in the `npm run dev` output for errors. |

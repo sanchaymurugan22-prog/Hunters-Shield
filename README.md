@@ -19,11 +19,18 @@ language, alerts their family, and prepares the cybercrime complaint.
 ## Project layout
 
 ```
-apps/web/         React + TypeScript web app
-services/api/     FastAPI backend with connectors for every official partner
-firebase/         Firestore and Storage security rules
-docs/             Architecture, production readiness, build plan, setup
+Hunter's Shield/
+├── frontend/      Web app for laptop and phone browsers (React + TypeScript)
+├── backend/       API server and official-partner connectors (Python + FastAPI)
+├── firebase/      Firebase database and file-storage security rules
+├── docs/          Architecture, production readiness, build plan, setup guide
+├── README.md      This file
+├── package.json   Project-wide commands (npm run dev, npm run check, npm run deploy:web)
+└── firebase.json  Firebase Hosting settings (+ .firebaserc: which Firebase project)
 ```
+
+Coming in later steps: `ml-system/` (scam-detection models), `blockchain/` (evidence contract) and
+`android/` (phone app). Each main folder has its own README.
 
 ## Run it
 

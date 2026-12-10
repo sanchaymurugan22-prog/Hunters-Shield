@@ -2,6 +2,6 @@
   "editor.formatOnSave": true,
   "files.eol": "\n",
   "[python]": { "editor.defaultFormatter": "charliermarsh.ruff" },
-  "python.defaultInterpreterPath": "services/api/.venv/Scripts/python.exe",
-  "typescript.tsdk": "apps/web/node_modules/typescript/lib"
+  "python.defaultInterpreterPath": "backend/.venv/Scripts/python.exe",
+  "typescript.tsdk": "frontend/node_modules/typescript/lib"
 }

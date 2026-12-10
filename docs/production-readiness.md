@@ -2,7 +2,7 @@
 
 Hunter's Shield is built as a real product. Everything we can build ourselves is built for real.
 Where a feature needs an official licence, partnership or government access, the app talks to a
-**connector** (`services/api/app/providers/base.py`). Today each connector runs a **sandbox**
+**connector** (`backend/app/providers/base.py`). Today each connector runs a **sandbox**
 (practice) version that behaves like the real partner. When the approval arrives, we add the live
 client and switch one setting (`HS_<NAME>_MODE=live`). No feature code changes.
 
@@ -48,7 +48,7 @@ be stored only in India.
 - collect only what a feature needs
 - the user can see, download and delete their data (Permissions and privacy screen)
 - a way to raise grievances, and breach handling
-- personal data is masked in logs (`app/core/logging.py`); only fingerprints (hashes) go on-chain
+- personal data is masked in logs (`backend/app/core/logging.py`); only fingerprints (hashes) go on-chain
 
 **Security incident reporting.** CERT-In's 2022 directions require reporting cyber incidents within 6 hours
 and keeping logs for 180 days in India. Our structured logs and request IDs are the start of this.

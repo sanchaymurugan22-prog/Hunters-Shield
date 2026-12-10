@@ -1,4 +1,4 @@
-"""Backend settings, read from environment variables (and services/api/.env locally)."""
+"""Backend settings, read from environment variables (and backend/.env locally)."""
 
 from functools import lru_cache
 from typing import Annotated, Literal, Self

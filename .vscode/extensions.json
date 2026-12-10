@@ -6,7 +6,6 @@
     "charliermarsh.ruff",
     "ms-python.mypy-type-checker",
     "toba.vsfire",
-    "nomicfoundation.hardhat-solidity",
-    "editorconfig.editorconfig"
+    "nomicfoundation.hardhat-solidity"
   ]
 }
