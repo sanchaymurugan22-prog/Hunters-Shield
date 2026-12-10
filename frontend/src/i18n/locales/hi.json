@@ -4,5 +4,70 @@
   },
   "app": {
     "tagline": "वह पेमेंट ऐप जो आपके भुगतान से पहले सोचता है।"
+  },
+  "common": {
+    "back": "वापस"
+  },
+  "shell": {
+    "language": "भाषा",
+    "mainMenu": "मुख्य मेनू",
+    "protectionOn": "सुरक्षा चालू",
+    "protectionNote": "Hunter Guardian आपके PIN डालने से पहले हर भुगतान की जाँच करता है।",
+    "profileAndSettings": "प्रोफ़ाइल और सेटिंग्स",
+    "updateReady": "Hunter's Shield का नया संस्करण तैयार है।",
+    "later": "बाद में",
+    "update": "अपडेट करें",
+    "skipToContent": "सामग्री पर जाएँ",
+    "cancelAndGoHome": "रद्द करें और होम पर जाएँ",
+    "backToApp": "ऐप पर वापस जाएँ"
+  },
+  "nav": {
+    "home": "होम",
+    "pay": "भुगतान",
+    "scan": "QR स्कैन",
+    "receive": "पैसे पाएँ",
+    "history": "इतिहास",
+    "safetyReport": "सुरक्षा रिपोर्ट",
+    "scamScanner": "स्कैम स्कैनर",
+    "askHunter": "Hunter से पूछें",
+    "familyGuardian": "परिवार सुरक्षा",
+    "recovery": "रिकवरी सहायक",
+    "scamSchool": "स्कैम स्कूल",
+    "reportScam": "स्कैम की शिकायत",
+    "report": "रिपोर्ट",
+    "profile": "प्रोफ़ाइल",
+    "notifications": "सूचनाएँ",
+    "section": {
+      "money": "पैसे",
+      "protection": "सुरक्षा"
+    }
+  },
+  "shield": {
+    "level": {
+      "green": "सुरक्षित",
+      "amber": "सावधान रहें",
+      "red": "संभावित धोखा"
+    },
+    "gaugeLabel": "Shield Score 100 में से {{score}}: {{level}}"
+  },
+  "onboarding": {
+    "promise": {
+      "check": "PIN से पहले हर भुगतान की जाँच",
+      "warn": "आपकी भाषा में साफ़ चेतावनी",
+      "family": "आपका परिवार आपकी रक्षा कर सकता है"
+    }
+  },
+  "placeholder": {
+    "comingInStep": "चरण {{step}} में आ रहा है",
+    "body": "यह स्क्रीन बन रही है। आप अभी भी ऐप में घूमकर देख सकते हैं कि सब कैसे जुड़ा है।",
+    "phoneDesign": "फ़ोन स्क्रीन {{n}}",
+    "laptopDesign": "लैपटॉप स्क्रीन {{n}}",
+    "design": "डिज़ाइन: {{list}}",
+    "openDesigns": "डिज़ाइन खोलें"
+  },
+  "notFound": {
+    "title": "पेज नहीं मिला",
+    "body": "यह पेज मौजूद नहीं है।",
+    "goHome": "होम पर जाएँ"
   }
 }

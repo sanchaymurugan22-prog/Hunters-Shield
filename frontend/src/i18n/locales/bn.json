@@ -4,5 +4,70 @@
   },
   "app": {
     "tagline": "যে পেমেন্ট অ্যাপ আপনার পেমেন্টের আগে ভাবে।"
+  },
+  "common": {
+    "back": "ফিরে যান"
+  },
+  "shell": {
+    "language": "ভাষা",
+    "mainMenu": "প্রধান মেনু",
+    "protectionOn": "সুরক্ষা চালু",
+    "protectionNote": "আপনি PIN দেওয়ার আগেই Hunter Guardian প্রতিটি পেমেন্ট যাচাই করে।",
+    "profileAndSettings": "প্রোফাইল ও সেটিংস",
+    "updateReady": "Hunter's Shield-এর নতুন সংস্করণ প্রস্তুত।",
+    "later": "পরে",
+    "update": "আপডেট করুন",
+    "skipToContent": "মূল বিষয়ে যান",
+    "cancelAndGoHome": "বাতিল করে হোমে যান",
+    "backToApp": "অ্যাপে ফিরে যান"
+  },
+  "nav": {
+    "home": "হোম",
+    "pay": "পেমেন্ট করুন",
+    "scan": "QR স্ক্যান",
+    "receive": "টাকা নিন",
+    "history": "ইতিহাস",
+    "safetyReport": "সুরক্ষা রিপোর্ট",
+    "scamScanner": "প্রতারণা স্ক্যানার",
+    "askHunter": "Hunter-কে জিজ্ঞাসা করুন",
+    "familyGuardian": "পরিবার রক্ষক",
+    "recovery": "পুনরুদ্ধার সহায়ক",
+    "scamSchool": "প্রতারণা স্কুল",
+    "reportScam": "প্রতারণার অভিযোগ করুন",
+    "report": "রিপোর্ট",
+    "profile": "প্রোফাইল",
+    "notifications": "বিজ্ঞপ্তি",
+    "section": {
+      "money": "টাকা",
+      "protection": "সুরক্ষা"
+    }
+  },
+  "shield": {
+    "level": {
+      "green": "নিরাপদ",
+      "amber": "সাবধান থাকুন",
+      "red": "সম্ভবত প্রতারণা"
+    },
+    "gaugeLabel": "Shield Score 100-এর মধ্যে {{score}}: {{level}}"
+  },
+  "onboarding": {
+    "promise": {
+      "check": "PIN-এর আগেই প্রতিটি পেমেন্ট যাচাই",
+      "warn": "আপনার ভাষায় স্পষ্ট সতর্কবার্তা",
+      "family": "আপনার পরিবার আপনাকে রক্ষা করতে পারে"
+    }
+  },
+  "placeholder": {
+    "comingInStep": "ধাপ {{step}}-এ আসছে",
+    "body": "এই স্ক্রিনটি তৈরি হচ্ছে। সবকিছু কীভাবে যুক্ত তা দেখতে আপনি এখনই অ্যাপে ঘুরে দেখতে পারেন।",
+    "phoneDesign": "ফোন স্ক্রিন {{n}}",
+    "laptopDesign": "ল্যাপটপ স্ক্রিন {{n}}",
+    "design": "ডিজাইন: {{list}}",
+    "openDesigns": "ডিজাইন খুলুন"
+  },
+  "notFound": {
+    "title": "পেজ পাওয়া যায়নি",
+    "body": "এই পেজটি নেই।",
+    "goHome": "হোমে যান"
   }
 }

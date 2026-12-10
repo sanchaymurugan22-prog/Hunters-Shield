@@ -4,5 +4,70 @@
   },
   "app": {
     "tagline": "ನೀವು ಪಾವತಿಸುವ ಮೊದಲು ಯೋಚಿಸುವ ಪಾವತಿ ಆ್ಯಪ್."
+  },
+  "common": {
+    "back": "ಹಿಂದೆ"
+  },
+  "shell": {
+    "language": "ಭಾಷೆ",
+    "mainMenu": "ಮುಖ್ಯ ಮೆನು",
+    "protectionOn": "ರಕ್ಷಣೆ ಆನ್ ಆಗಿದೆ",
+    "protectionNote": "ನೀವು PIN ನಮೂದಿಸುವ ಮೊದಲೇ Hunter Guardian ಪ್ರತಿಯೊಂದು ಪಾವತಿಯನ್ನು ಪರಿಶೀಲಿಸುತ್ತದೆ.",
+    "profileAndSettings": "ಪ್ರೊಫೈಲ್ ಮತ್ತು ಸೆಟ್ಟಿಂಗ್‌ಗಳು",
+    "updateReady": "Hunter's Shield ನ ಹೊಸ ಆವೃತ್ತಿ ಸಿದ್ಧವಾಗಿದೆ.",
+    "later": "ನಂತರ",
+    "update": "ಅಪ್‌ಡೇಟ್ ಮಾಡಿ",
+    "skipToContent": "ವಿಷಯಕ್ಕೆ ಹೋಗಿ",
+    "cancelAndGoHome": "ರದ್ದುಮಾಡಿ ಮುಖಪುಟಕ್ಕೆ ಹೋಗಿ",
+    "backToApp": "ಆ್ಯಪ್‌ಗೆ ಹಿಂತಿರುಗಿ"
+  },
+  "nav": {
+    "home": "ಮುಖಪುಟ",
+    "pay": "ಪಾವತಿಸಿ",
+    "scan": "QR ಸ್ಕ್ಯಾನ್",
+    "receive": "ಹಣ ಸ್ವೀಕರಿಸಿ",
+    "history": "ಇತಿಹಾಸ",
+    "safetyReport": "ಸುರಕ್ಷತಾ ವರದಿ",
+    "scamScanner": "ವಂಚನೆ ಸ್ಕ್ಯಾನರ್",
+    "askHunter": "Hunter ಅನ್ನು ಕೇಳಿ",
+    "familyGuardian": "ಕುಟುಂಬ ರಕ್ಷಕ",
+    "recovery": "ಮರುಪಡೆಯುವಿಕೆ ಸಹಾಯಕ",
+    "scamSchool": "ವಂಚನೆ ಶಾಲೆ",
+    "reportScam": "ವಂಚನೆ ವರದಿ ಮಾಡಿ",
+    "report": "ವರದಿ",
+    "profile": "ಪ್ರೊಫೈಲ್",
+    "notifications": "ಅಧಿಸೂಚನೆಗಳು",
+    "section": {
+      "money": "ಹಣ",
+      "protection": "ರಕ್ಷಣೆ"
+    }
+  },
+  "shield": {
+    "level": {
+      "green": "ಸುರಕ್ಷಿತ",
+      "amber": "ಎಚ್ಚರದಿಂದಿರಿ",
+      "red": "ವಂಚನೆ ಇರಬಹುದು"
+    },
+    "gaugeLabel": "Shield Score 100 ರಲ್ಲಿ {{score}}: {{level}}"
+  },
+  "onboarding": {
+    "promise": {
+      "check": "PIN ಗೆ ಮೊದಲೇ ಪ್ರತಿಯೊಂದು ಪಾವತಿ ಪರಿಶೀಲನೆ",
+      "warn": "ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ಸ್ಪಷ್ಟ ಎಚ್ಚರಿಕೆಗಳು",
+      "family": "ನಿಮ್ಮ ಕುಟುಂಬ ನಿಮ್ಮನ್ನು ರಕ್ಷಿಸಬಹುದು"
+    }
+  },
+  "placeholder": {
+    "comingInStep": "ಹಂತ {{step}} ರಲ್ಲಿ ಬರುತ್ತದೆ",
+    "body": "ಈ ಪರದೆಯನ್ನು ನಿರ್ಮಿಸಲಾಗುತ್ತಿದೆ. ಎಲ್ಲವೂ ಹೇಗೆ ಸಂಪರ್ಕಗೊಳ್ಳುತ್ತದೆ ಎಂದು ನೋಡಲು ನೀವು ಈಗಲೇ ಆ್ಯಪ್‌ನಲ್ಲಿ ಸುತ್ತಾಡಬಹುದು.",
+    "phoneDesign": "ಫೋನ್ ಪರದೆ {{n}}",
+    "laptopDesign": "ಲ್ಯಾಪ್‌ಟಾಪ್ ಪರದೆ {{n}}",
+    "design": "ವಿನ್ಯಾಸ: {{list}}",
+    "openDesigns": "ವಿನ್ಯಾಸಗಳನ್ನು ತೆರೆಯಿರಿ"
+  },
+  "notFound": {
+    "title": "ಪುಟ ಕಂಡುಬಂದಿಲ್ಲ",
+    "body": "ಈ ಪುಟ ಅಸ್ತಿತ್ವದಲ್ಲಿಲ್ಲ.",
+    "goHome": "ಮುಖಪುಟಕ್ಕೆ ಹೋಗಿ"
   }
 }

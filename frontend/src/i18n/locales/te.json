@@ -4,5 +4,70 @@
   },
   "app": {
     "tagline": "మీరు చెల్లించే ముందు ఆలోచించే పేమెంట్ యాప్."
+  },
+  "common": {
+    "back": "వెనుకకు"
+  },
+  "shell": {
+    "language": "భాష",
+    "mainMenu": "ప్రధాన మెను",
+    "protectionOn": "రక్షణ ఆన్‌లో ఉంది",
+    "protectionNote": "మీరు PIN నమోదు చేసే ముందే Hunter Guardian ప్రతి చెల్లింపును తనిఖీ చేస్తుంది.",
+    "profileAndSettings": "ప్రొఫైల్ మరియు సెట్టింగ్‌లు",
+    "updateReady": "Hunter's Shield కొత్త వెర్షన్ సిద్ధంగా ఉంది.",
+    "later": "తర్వాత",
+    "update": "అప్‌డేట్ చేయండి",
+    "skipToContent": "కంటెంట్‌కు వెళ్లండి",
+    "cancelAndGoHome": "రద్దు చేసి హోమ్‌కు వెళ్లండి",
+    "backToApp": "యాప్‌కు తిరిగి వెళ్లండి"
+  },
+  "nav": {
+    "home": "హోమ్",
+    "pay": "చెల్లించండి",
+    "scan": "QR స్కాన్",
+    "receive": "డబ్బు స్వీకరించండి",
+    "history": "చరిత్ర",
+    "safetyReport": "భద్రతా నివేదిక",
+    "scamScanner": "మోసం స్కానర్",
+    "askHunter": "Hunter‌ని అడగండి",
+    "familyGuardian": "కుటుంబ రక్షకుడు",
+    "recovery": "రికవరీ సహాయకుడు",
+    "scamSchool": "మోసాల పాఠశాల",
+    "reportScam": "మోసాన్ని నివేదించండి",
+    "report": "నివేదిక",
+    "profile": "ప్రొఫైల్",
+    "notifications": "నోటిఫికేషన్‌లు",
+    "section": {
+      "money": "డబ్బు",
+      "protection": "రక్షణ"
+    }
+  },
+  "shield": {
+    "level": {
+      "green": "సురక్షితం",
+      "amber": "జాగ్రత్తగా ఉండండి",
+      "red": "మోసం కావచ్చు"
+    },
+    "gaugeLabel": "Shield Score 100కి {{score}}: {{level}}"
+  },
+  "onboarding": {
+    "promise": {
+      "check": "PINకి ముందే ప్రతి చెల్లింపు తనిఖీ",
+      "warn": "మీ భాషలో స్పష్టమైన హెచ్చరికలు",
+      "family": "మీ కుటుంబం మిమ్మల్ని రక్షించగలదు"
+    }
+  },
+  "placeholder": {
+    "comingInStep": "దశ {{step}}లో వస్తుంది",
+    "body": "ఈ స్క్రీన్ నిర్మాణంలో ఉంది. అన్నీ ఎలా కలుస్తాయో చూడటానికి మీరు ఇప్పటికే యాప్‌లో తిరగవచ్చు.",
+    "phoneDesign": "ఫోన్ స్క్రీన్ {{n}}",
+    "laptopDesign": "ల్యాప్‌టాప్ స్క్రీన్ {{n}}",
+    "design": "డిజైన్: {{list}}",
+    "openDesigns": "డిజైన్‌లను తెరవండి"
+  },
+  "notFound": {
+    "title": "పేజీ కనుగొనబడలేదు",
+    "body": "ఈ పేజీ లేదు.",
+    "goHome": "హోమ్‌కు వెళ్లండి"
   }
 }

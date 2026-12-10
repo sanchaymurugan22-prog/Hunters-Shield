@@ -7,8 +7,8 @@ Status: ✅ done · 🔨 in progress · ⬜ next
 | 1 | Laptop setup (Node LTS, Python 3.12, Git, VS Code, Java 21, Firebase CLI) | ✅ |
 | 2 | Project skeleton: web app, API with official-partner connectors, docs, CI | ✅ |
 | 3 | Cloud setup: Firebase project `hunters-shield` (Mumbai), GitHub repo. Render and the Gemini key are added in steps 19 and 12 | ✅ |
-| 4 | App base: design system in code, laptop and phone layouts, navigation, PWA, 8 languages | 🔨 |
-| 5 | Sign-in and data: Firebase Auth, Firestore model, tested security rules | ⬜ |
+| 4 | App base: design system in code, laptop and phone layouts, navigation, PWA, 8 languages | ✅ |
+| 5 | Sign-in and data: Firebase Auth, Firestore model, tested security rules | 🔨 |
 | 6 | All screens, built from the designs | ⬜ |
 | 7 | Backend: practice UPI, payments, history, API gateway | ⬜ |
 | 8 | Shield Score in the payment flow (rules first) | ⬜ |

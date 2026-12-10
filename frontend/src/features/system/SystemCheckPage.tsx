@@ -38,7 +38,7 @@ export function SystemCheckPage() {
   const firebaseStatus: Status = config.firebase ? 'ok' : 'notConfigured'
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-xl flex-col gap-6 px-5 py-12">
+    <div className="mx-auto flex max-w-xl flex-col gap-6">
       <section className="bg-hero relative overflow-hidden rounded-[28px] p-7 text-white shadow-[var(--shadow-hero)]">
         <span aria-hidden className="bg-tricolour absolute inset-x-0 top-0 h-1" />
         <div className="flex items-center gap-4">
@@ -82,6 +82,6 @@ export function SystemCheckPage() {
           {t('system.environment')}: <strong>{config.appEnv}</strong>. {t('system.nextStep')}
         </p>
       </section>
-    </main>
+    </div>
   )
 }

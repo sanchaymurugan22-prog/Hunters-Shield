@@ -18,5 +18,70 @@
     "offline": "Not reachable",
     "environment": "Environment",
     "nextStep": "Next: follow docs/setup-guide.md to finish setting up."
+  },
+  "common": {
+    "back": "Back"
+  },
+  "shell": {
+    "language": "Language",
+    "mainMenu": "Main menu",
+    "protectionOn": "Protection on",
+    "protectionNote": "Hunter Guardian checks every payment before you enter your PIN.",
+    "profileAndSettings": "Profile and settings",
+    "updateReady": "A new version of Hunter's Shield is ready.",
+    "later": "Later",
+    "update": "Update",
+    "skipToContent": "Skip to content",
+    "cancelAndGoHome": "Cancel and go home",
+    "backToApp": "Back to the app"
+  },
+  "nav": {
+    "home": "Home",
+    "pay": "Pay",
+    "scan": "Scan QR",
+    "receive": "Receive",
+    "history": "History",
+    "safetyReport": "Safety Report",
+    "scamScanner": "Scam Scanner",
+    "askHunter": "Ask Hunter",
+    "familyGuardian": "Family Guardian",
+    "recovery": "Recovery Helper",
+    "scamSchool": "Scam School",
+    "reportScam": "Report a scam",
+    "report": "Report",
+    "profile": "Profile",
+    "notifications": "Notifications",
+    "section": {
+      "money": "Money",
+      "protection": "Protection"
+    }
+  },
+  "shield": {
+    "level": {
+      "green": "Safe",
+      "amber": "Be careful",
+      "red": "Likely scam"
+    },
+    "gaugeLabel": "Shield Score {{score}} out of 100: {{level}}"
+  },
+  "onboarding": {
+    "promise": {
+      "check": "Every payment checked before your PIN",
+      "warn": "Clear warnings in your language",
+      "family": "Your family can protect you"
+    }
+  },
+  "placeholder": {
+    "comingInStep": "Coming in step {{step}}",
+    "body": "This screen is being built. You can already move around the app to see how everything connects.",
+    "phoneDesign": "phone screen {{n}}",
+    "laptopDesign": "laptop screen {{n}}",
+    "design": "Design: {{list}}",
+    "openDesigns": "Open the designs"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "This page does not exist.",
+    "goHome": "Go home"
   }
 }

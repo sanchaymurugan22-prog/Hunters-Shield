@@ -21,10 +21,13 @@
   /* Safety levels (Shield Score) */
   --color-safe-600: #12a150;
   --color-safe-100: #e3f6ea;
+  --color-safe-700: #0b6b35;
   --color-caution-600: #f2600c;
   --color-caution-100: #fff1e3;
+  --color-caution-700: #b4470a;
   --color-danger-600: #dc2626;
   --color-danger-100: #fdeded;
+  --color-danger-700: #b91c1c;
 
   /* Neutrals */
   --color-ink: #0a1a3f;
@@ -43,6 +46,8 @@
   --shadow-card: 0 1px 2px rgb(10 26 63 / 0.05), 0 14px 34px -14px rgb(29 78 216 / 0.22);
   --shadow-hero: 0 28px 56px -24px rgb(10 26 63 / 0.65);
   --shadow-cta: 0 12px 26px -10px rgb(29 78 216 / 0.65);
+  --shadow-safe: 0 12px 26px -10px rgb(18 161 80 / 0.6);
+  --shadow-danger: 0 12px 26px -10px rgb(220 38 38 / 0.6);
 }
 
 :root {
@@ -50,6 +55,7 @@
   --gradient-safe: linear-gradient(135deg, #16b65c 0%, #0b7a3b 100%);
   --gradient-caution: linear-gradient(135deg, #ffa23a 0%, #f2600c 100%);
   --gradient-danger: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+  --gradient-scan: linear-gradient(135deg, #ff7a1a 0%, #e0337a 45%, #6d28d9 100%);
   --gradient-tricolour: linear-gradient(90deg, #ff9933 0%, #ff9933 33.3%, #ffffff 33.3%, #ffffff 66.6%, #138808 66.6%);
   --gradient-hero:
     radial-gradient(120% 90% at 100% 0%, rgb(255 122 26 / 0.34) 0%, rgb(255 122 26 / 0) 55%),

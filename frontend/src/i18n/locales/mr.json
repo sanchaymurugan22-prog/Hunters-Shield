@@ -4,5 +4,70 @@
   },
   "app": {
     "tagline": "तुम्ही पैसे भरण्याआधी विचार करणारे पेमेंट ॲप."
+  },
+  "common": {
+    "back": "मागे"
+  },
+  "shell": {
+    "language": "भाषा",
+    "mainMenu": "मुख्य मेनू",
+    "protectionOn": "संरक्षण चालू",
+    "protectionNote": "तुम्ही PIN टाकण्यापूर्वीच Hunter Guardian प्रत्येक पेमेंट तपासतो.",
+    "profileAndSettings": "प्रोफाइल आणि सेटिंग्ज",
+    "updateReady": "Hunter's Shield ची नवीन आवृत्ती तयार आहे.",
+    "later": "नंतर",
+    "update": "अपडेट करा",
+    "skipToContent": "मजकुराकडे जा",
+    "cancelAndGoHome": "रद्द करा आणि होमवर जा",
+    "backToApp": "ॲपवर परत जा"
+  },
+  "nav": {
+    "home": "होम",
+    "pay": "पैसे द्या",
+    "scan": "QR स्कॅन",
+    "receive": "पैसे मिळवा",
+    "history": "इतिहास",
+    "safetyReport": "सुरक्षा अहवाल",
+    "scamScanner": "फसवणूक स्कॅनर",
+    "askHunter": "Hunter ला विचारा",
+    "familyGuardian": "कुटुंब संरक्षक",
+    "recovery": "रिकव्हरी मदतनीस",
+    "scamSchool": "फसवणूक शाळा",
+    "reportScam": "फसवणुकीची तक्रार करा",
+    "report": "अहवाल",
+    "profile": "प्रोफाइल",
+    "notifications": "सूचना",
+    "section": {
+      "money": "पैसे",
+      "protection": "संरक्षण"
+    }
+  },
+  "shield": {
+    "level": {
+      "green": "सुरक्षित",
+      "amber": "सावध राहा",
+      "red": "फसवणूक असू शकते"
+    },
+    "gaugeLabel": "Shield Score 100 पैकी {{score}}: {{level}}"
+  },
+  "onboarding": {
+    "promise": {
+      "check": "PIN आधी प्रत्येक पेमेंटची तपासणी",
+      "warn": "तुमच्या भाषेत स्पष्ट इशारे",
+      "family": "तुमचे कुटुंब तुमचे संरक्षण करू शकते"
+    }
+  },
+  "placeholder": {
+    "comingInStep": "टप्पा {{step}} मध्ये येत आहे",
+    "body": "ही स्क्रीन तयार होत आहे. सर्व काही कसे जोडलेले आहे ते पाहण्यासाठी तुम्ही आताच ॲपमध्ये फिरू शकता.",
+    "phoneDesign": "फोन स्क्रीन {{n}}",
+    "laptopDesign": "लॅपटॉप स्क्रीन {{n}}",
+    "design": "डिझाइन: {{list}}",
+    "openDesigns": "डिझाइन उघडा"
+  },
+  "notFound": {
+    "title": "पेज सापडले नाही",
+    "body": "हे पेज अस्तित्वात नाही.",
+    "goHome": "होमवर जा"
   }
 }

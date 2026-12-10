@@ -44,6 +44,18 @@
   .bg-brand {
     background: var(--gradient-brand);
   }
+  .bg-safe {
+    background: var(--gradient-safe);
+  }
+  .bg-danger {
+    background: var(--gradient-danger);
+  }
+  .bg-caution {
+    background: var(--gradient-caution);
+  }
+  .bg-scan {
+    background: var(--gradient-scan);
+  }
   .bg-tricolour {
     background: var(--gradient-tricolour);
   }
@@ -53,6 +65,13 @@
     border-radius: var(--radius-card);
     box-shadow: var(--shadow-card);
     backdrop-filter: blur(18px) saturate(1.3);
+  }
+  .glass-bar {
+    background: rgb(255 255 255 / 0.82);
+    backdrop-filter: blur(20px) saturate(1.4);
+  }
+  .nav-active {
+    background: linear-gradient(90deg, #ff7a1a 0px, #ff7a1a 3px, rgb(255 255 255 / 0.14) 3px, rgb(255 255 255 / 0.04) 100%);
   }
   .btn-primary {
     background: var(--gradient-brand);
