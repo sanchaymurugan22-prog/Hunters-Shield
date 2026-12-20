@@ -3,6 +3,7 @@ import { createMemoryRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import i18n from '../../i18n'
 import { routes } from '../router'
+import { resetSession } from '../../features/session/session'
 
 function renderAt(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] })
@@ -10,15 +11,17 @@ function renderAt(path: string) {
   return router
 }
 
+beforeEach(() => resetSession({ languageChosen: true, signedIn: true, setupDone: true }))
+
 afterEach(async () => {
   await act(() => i18n.changeLanguage('en'))
 })
 
 describe('app frame', () => {
   it('shows a placeholder for a screen that is not built yet, with its build step', async () => {
-    renderAt('/history')
-    expect(await screen.findByRole('heading', { level: 1, name: 'History' })).toBeInTheDocument()
-    expect(screen.getByText('Coming in step 6')).toBeInTheDocument()
+    renderAt('/safety-report')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Safety Report' })).toBeInTheDocument()
+    expect(screen.getByText('Coming in step 7')).toBeInTheDocument()
   })
 
   it('marks the current page in the laptop menu and the phone menu', async () => {
@@ -40,11 +43,18 @@ describe('app frame', () => {
 
   it('switches the menus to another language', async () => {
     renderAt('/')
-    await screen.findByRole('heading', { level: 1, name: 'Home' })
+    await screen.findByRole('heading', { level: 1, name: 'Meena Raghavan' })
     const [laptopSwitcher] = screen.getAllByRole('combobox', { name: 'Language' })
     fireEvent.change(laptopSwitcher, { target: { value: 'ta' } })
     expect((await screen.findAllByRole('link', { name: 'வரலாறு' })).length).toBeGreaterThan(0)
     expect(document.documentElement.lang).toBe('ta')
+  })
+
+  it('sends people who are not signed in to the splash screen', async () => {
+    resetSession()
+    const router = renderAt('/history')
+    await screen.findByRole('link', { name: /Tap to continue/ })
+    expect(router.state.location.pathname).toBe('/start')
   })
 
   it('shows the not-found page for an unknown address', async () => {

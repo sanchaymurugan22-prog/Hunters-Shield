@@ -1,0 +1,453 @@
+import {
+  ArrowDownToLine,
+  AtSign,
+  Bell,
+  ChevronRight,
+  CircleCheck,
+  Eye,
+  EyeOff,
+  LifeBuoy,
+  MessageCircle,
+  Plus,
+  QrCode,
+  ScanSearch,
+  Search,
+  ShieldCheck,
+  UserPlus,
+  Users,
+  type LucideIcon,
+} from 'lucide-react'
+import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Link, useNavigate } from 'react-router'
+import { Avatar, ButtonLink, Card, HeroCard } from '../../components/ui'
+import { cn } from '../../lib/cn'
+import { localeFor, partOfDay, rupees, shortDateTime } from '../../lib/format'
+import { initials } from '../../lib/initials'
+import { CONTACTS, PAYMENTS, SAMPLE_BALANCE, SAMPLE_MONTH, SAMPLE_USER } from '../../lib/sample'
+import { useIsLaptop } from '../../lib/useMediaQuery'
+import { useSession } from '../session/session'
+import { PaymentAmount, PaymentAvatar, PaymentRow, StatusBadge } from './PaymentRow'
+
+interface Action {
+  key: string
+  to: string
+  icon: LucideIcon
+  tone: string
+}
+
+const ACTIONS: Action[] = [
+  { key: 'payContact', to: '/pay', icon: UserPlus, tone: 'from-[#3b6bf0] to-[#6d28d9] shadow-[0_10px_20px_-8px_rgb(59_107_240/0.6)]' },
+  { key: 'scanQr', to: '/scan', icon: QrCode, tone: 'from-[#ffa23a] to-[#f2600c] shadow-[0_10px_20px_-8px_rgb(242_96_12/0.6)]' },
+  { key: 'payUpi', to: '/pay?by=upi', icon: AtSign, tone: 'from-[#8b5cf6] to-[#5b21b6] shadow-[0_10px_20px_-8px_rgb(109_40_217/0.6)]' },
+  { key: 'receive', to: '/receive', icon: ArrowDownToLine, tone: 'from-[#22c55e] to-[#0b7a3b] shadow-[0_10px_20px_-8px_rgb(18_161_80/0.6)]' },
+  { key: 'scamCheck', to: '/scanner', icon: ScanSearch, tone: 'from-[#1e3a8a] to-[#0a1a3f] shadow-[0_10px_20px_-8px_rgb(10_26_63/0.55)]' },
+  { key: 'askHunter', to: '/ask', icon: MessageCircle, tone: 'from-[#0ea5e9] to-[#1d4ed8] shadow-[0_10px_20px_-8px_rgb(14_165_233/0.6)]' },
+  { key: 'family', to: '/family', icon: Users, tone: 'from-[#f43f5e] to-[#9d174d] shadow-[0_10px_20px_-8px_rgb(244_63_94/0.55)]' },
+  { key: 'gotScammed', to: '/recovery', icon: LifeBuoy, tone: 'from-[#ef4444] to-[#991b1b] shadow-[0_10px_20px_-8px_rgb(220_38_38/0.6)]' },
+]
+
+function useName() {
+  return useSession().name ?? SAMPLE_USER.name
+}
+
+function NotificationsButton() {
+  const { t } = useTranslation()
+  return (
+    <Link
+      to="/notifications"
+      aria-label={t('home.notifications', { count: 2 })}
+      className="relative inline-flex size-11 shrink-0 items-center justify-center rounded-[14px] border border-line bg-white text-ink"
+    >
+      <Bell size={21} aria-hidden />
+      <span aria-hidden className="bg-danger absolute top-2.5 right-2.5 size-2.5 rounded-full border-2 border-white" />
+    </Link>
+  )
+}
+
+/** The dark balance card. On laptop it also holds the four main payment actions. */
+function BalanceHero({ withActions }: { withActions: boolean }) {
+  const { t } = useTranslation()
+  const [hidden, setHidden] = useState(false)
+  return (
+    <HeroCard className="flex flex-col gap-4 p-5 lg:gap-5 lg:p-7">
+      <div className="flex items-center justify-between gap-3">
+        <span className="inline-flex items-center gap-2 rounded-full bg-[rgb(29_78_216/0.25)] py-1.5 pr-3 pl-2 text-[13px] font-bold text-[#dde3ff]">
+          <ShieldCheck size={16} aria-hidden />
+          {t('shell.protectionOn')}
+        </span>
+        <span className="text-[13px] text-[#a9b3d6] lg:text-sm">
+          <span className="hidden lg:inline">State Bank of India </span>
+          <span className="lg:hidden">SBI </span>••{SAMPLE_USER.accountLast4}
+        </span>
+      </div>
+      <div className="flex flex-col gap-1">
+        <span className="text-[13px] text-[#a9b3d6] lg:text-sm">{t('home.balance')}</span>
+        <div className="flex items-center gap-2.5">
+          <span className="font-money text-[36px] leading-none font-semibold tracking-tight lg:text-[46px]" aria-live="polite">
+            {hidden ? '₹ ••••••' : rupees(SAMPLE_BALANCE, { paise: true })}
+          </span>
+          <button
+            type="button"
+            onClick={() => setHidden((h) => !h)}
+            aria-label={hidden ? t('home.showBalance') : t('home.hideBalance')}
+            aria-pressed={hidden}
+            className="inline-flex cursor-pointer rounded-lg border-0 bg-transparent p-2 text-[#c7d2fe] hover:text-white"
+          >
+            {hidden ? <Eye size={20} aria-hidden /> : <EyeOff size={20} aria-hidden />}
+          </button>
+        </div>
+        <span className="flex items-center gap-2 text-[13px] text-[#c7d2fe] lg:text-sm">
+          <span aria-hidden className="size-2 rounded-full bg-[#34d399]" />
+          {t('home.watching')}
+        </span>
+      </div>
+      {withActions ? (
+        <div className="grid grid-cols-4 gap-2.5">
+          {ACTIONS.slice(0, 4).map(({ key, to, icon: Icon }) => (
+            <Link
+              key={key}
+              to={to}
+              className="flex flex-col items-center gap-2 rounded-2xl border border-white/14 bg-[linear-gradient(180deg,rgb(255_255_255/0.14)_0%,rgb(255_255_255/0.05)_100%)] px-2 py-3.5 text-center text-[13px] font-semibold text-white no-underline backdrop-blur-md transition hover:bg-white/16"
+            >
+              <Icon size={22} aria-hidden />
+              {t(`home.action.${key}`)}
+            </Link>
+          ))}
+        </div>
+      ) : null}
+    </HeroCard>
+  )
+}
+
+function QuickActions() {
+  const { t } = useTranslation()
+  return (
+    <Card as="section" padding="none" aria-label={t('home.quickActions')} className="grid grid-cols-4 gap-x-1 gap-y-4 px-3 py-4.5">
+      {ACTIONS.map(({ key, to, icon: Icon, tone }) => (
+        <Link key={key} to={to} className="flex flex-col items-center gap-2 text-ink no-underline">
+          <span className={cn('relative flex size-13 items-center justify-center overflow-hidden rounded-[18px] bg-gradient-to-br text-white ring-1 ring-white/25 ring-inset', tone)}>
+            <span aria-hidden className="absolute inset-x-0 top-0 h-1/2 bg-[linear-gradient(180deg,rgb(255_255_255/0.28)_0%,rgb(255_255_255/0)_100%)]" />
+            <Icon size={24} aria-hidden />
+          </span>
+          <span className="text-center text-xs leading-4 font-semibold">{t(`home.action.${key}`)}</span>
+        </Link>
+      ))}
+    </Card>
+  )
+}
+
+/** Share of payments by safety level, as a bar (phone) or ring (laptop). */
+function SafetySnapshot({ ring }: { ring: boolean }) {
+  const { t, i18n } = useTranslation()
+  const { safe, warned, stopped, saved } = SAMPLE_MONTH
+  const total = safe + warned + stopped
+  const month = new Date(`${SAMPLE_MONTH.month}-01`).toLocaleDateString(localeFor(i18n.resolvedLanguage ?? 'en'), { month: 'long' })
+  const parts = [
+    { key: 'safe', value: safe, color: '#12A150', bg: 'bg-safe' },
+    { key: 'warned', value: warned, color: '#F2600C', bg: 'bg-caution' },
+    { key: 'stopped', value: stopped, color: '#DC2626', bg: 'bg-danger' },
+  ] as const
+  const r = 52
+  const c = 2 * Math.PI * r
+  let offset = 0
+
+  return (
+    <Link to="/safety-report" className="card flex flex-col gap-3.5 px-5 py-4.5 text-ink no-underline transition hover:-translate-y-0.5 lg:gap-5 lg:p-6">
+      <span className="flex items-center justify-between">
+        <span className="text-base font-extrabold lg:text-lg">{t('home.snapshot', { month })}</span>
+        <span className="flex items-center gap-1 text-sm font-semibold text-blue-600">
+          <span className="hidden lg:inline">{t('home.fullReport')}</span>
+          <ChevronRight size={18} aria-hidden />
+        </span>
+      </span>
+      {ring ? (
+        <span className="flex flex-wrap items-center gap-7">
+          <span className="relative size-35 shrink-0">
+            <svg width="140" height="140" viewBox="0 0 140 140" role="img" aria-label={t('home.snapshotLabel', { safe, warned, stopped })}>
+              <circle cx="70" cy="70" r={r} fill="none" stroke="#EEF1F6" strokeWidth="18" />
+              {parts.map((p) => {
+                const len = (p.value / total) * c
+                const el = (
+                  <circle
+                    key={p.key}
+                    cx="70"
+                    cy="70"
+                    r={r}
+                    fill="none"
+                    stroke={p.color}
+                    strokeWidth="18"
+                    strokeDasharray={`${Math.max(len - 2, 1)} ${c}`}
+                    strokeDashoffset={-offset}
+                    transform="rotate(-90 70 70)"
+                  />
+                )
+                offset += len
+                return el
+              })}
+            </svg>
+            <span className="absolute inset-0 flex flex-col items-center justify-center">
+              <span className="font-display text-[26px] font-extrabold">{total}</span>
+              <span className="text-xs text-ink-muted">{t('home.payments')}</span>
+            </span>
+          </span>
+          <span className="flex flex-1 flex-col gap-3.5">
+            {parts.map((p) => (
+              <span key={p.key} className="flex items-center gap-2.5 text-sm">
+                <span aria-hidden className={cn('size-2.5 rounded-[3px]', p.bg)} />
+                <span className="flex-1">{t(`home.legend.${p.key}`)}</span>
+                <span className="text-[15px] font-extrabold">{p.value}</span>
+              </span>
+            ))}
+            <span className="rounded-xl bg-safe-100 px-3 py-2.5 text-sm font-bold text-safe-700">{t('home.savedThisMonth', { amount: rupees(saved) })}</span>
+          </span>
+        </span>
+      ) : (
+        <>
+          <span className="grid grid-cols-3 gap-2">
+            <span className="flex flex-col gap-0.5">
+              <span className="font-display text-2xl font-extrabold text-safe-600">{safe}</span>
+              <span className="text-xs text-ink-muted">{t('home.stat.safe')}</span>
+            </span>
+            <span className="flex flex-col gap-0.5">
+              <span className="font-display text-2xl font-extrabold text-danger-600">{stopped}</span>
+              <span className="text-xs text-ink-muted">{t('home.stat.stopped')}</span>
+            </span>
+            <span className="flex flex-col gap-0.5">
+              <span className="font-money text-2xl font-semibold">{rupees(saved)}</span>
+              <span className="text-xs text-ink-muted">{t('home.stat.saved')}</span>
+            </span>
+          </span>
+          <span aria-hidden className="flex h-2 gap-1 overflow-hidden rounded-full">
+            {parts.map((p) => (
+              <span key={p.key} className={p.bg} style={{ flexGrow: p.value }} />
+            ))}
+          </span>
+        </>
+      )}
+    </Link>
+  )
+}
+
+function TrustedPeople() {
+  const { t } = useTranslation()
+  const people = CONTACTS.filter((c) => c.trust === 'trusted').slice(0, 4)
+  return (
+    <Card className="flex flex-col gap-4">
+      <div className="flex items-center justify-between">
+        <h2 className="m-0 text-base font-extrabold">{t('home.trusted')}</h2>
+        <Link to="/pay" className="text-sm font-semibold text-blue-600 no-underline">
+          {t('home.seeAll')}
+        </Link>
+      </div>
+      <ul className="m-0 grid list-none grid-cols-5 gap-2 p-0 lg:grid-cols-4">
+        {people.map((p) => (
+          <li key={p.upi}>
+            <Link to={`/pay/amount?to=${encodeURIComponent(p.upi)}`} className="flex flex-col items-center gap-1.5 text-ink no-underline">
+              <Avatar name={p.name} />
+              <span className="w-full truncate text-center text-[13px] font-semibold">{p.name.split(' ')[0]}</span>
+            </Link>
+          </li>
+        ))}
+        <li className="lg:hidden">
+          <Link to="/pay" className="flex flex-col items-center gap-1.5 text-ink no-underline">
+            <span className="flex size-12 items-center justify-center rounded-full border-[1.5px] border-dashed border-[#c5ccda] text-ink-muted">
+              <Plus size={20} aria-hidden />
+            </span>
+            <span className="text-[13px] font-semibold">{t('home.add')}</span>
+          </Link>
+        </li>
+      </ul>
+    </Card>
+  )
+}
+
+function GuardianChecks() {
+  const { t } = useTranslation()
+  return (
+    <Card className="flex flex-col gap-3.5">
+      <h2 className="m-0 text-base font-extrabold">{t('home.guardianChecking')}</h2>
+      {(['payments', 'calls', 'links', 'screenShare'] as const).map((k) => (
+        <span key={k} className="flex items-center gap-2.5 text-sm">
+          <CircleCheck size={18} aria-hidden className="shrink-0 text-safe-600" />
+          {t(`home.checks.${k}`)}
+        </span>
+      ))}
+    </Card>
+  )
+}
+
+function SafetyTools() {
+  const { t } = useTranslation()
+  const tools = [
+    { key: 'check', to: '/scanner', icon: ScanSearch, tone: 'blue' },
+    { key: 'ask', to: '/ask', icon: MessageCircle, tone: 'purple' },
+    { key: 'lost', to: '/recovery', icon: LifeBuoy, tone: 'danger' },
+  ] as const
+  return (
+    <Card className="flex flex-col gap-2">
+      <h2 className="m-0 mb-1 text-base font-extrabold">{t('home.safetyTools')}</h2>
+      {tools.map(({ key, to, icon: Icon, tone }) => (
+        <Link key={key} to={to} className="flex items-center gap-3 rounded-xl px-1 py-1.5 text-sm font-semibold text-ink no-underline hover:bg-surface-soft">
+          <span
+            className={cn(
+              'flex size-9 items-center justify-center rounded-xl',
+              tone === 'blue' && 'bg-blue-100 text-blue-600',
+              tone === 'purple' && 'bg-[#f1eafd] text-purple-600',
+              tone === 'danger' && 'bg-danger-100 text-danger-600',
+            )}
+          >
+            <Icon size={18} aria-hidden />
+          </span>
+          <span className="flex-1">{t(`home.tools.${key}`)}</span>
+          <ChevronRight size={16} aria-hidden className="text-ink-muted" />
+        </Link>
+      ))}
+    </Card>
+  )
+}
+
+function RecentPhone() {
+  const { t } = useTranslation()
+  return (
+    <Card className="flex flex-col gap-2 px-3 pb-3">
+      <div className="flex items-center justify-between px-2">
+        <h2 className="m-0 text-base font-extrabold">{t('home.recent')}</h2>
+        <Link to="/history" className="text-sm font-semibold text-blue-600 no-underline">
+          {t('nav.history')}
+        </Link>
+      </div>
+      <ul className="m-0 list-none p-0">
+        {[PAYMENTS[0], PAYMENTS[2], PAYMENTS[5]].map((p) => (
+          <PaymentRow key={p.id} payment={p} />
+        ))}
+      </ul>
+    </Card>
+  )
+}
+
+function RecentTable() {
+  const { t, i18n } = useTranslation()
+  const lang = i18n.resolvedLanguage ?? 'en'
+  const rows = [PAYMENTS[0], PAYMENTS[2], PAYMENTS[3], PAYMENTS[5]]
+  return (
+    <Card padding="none" className="overflow-hidden">
+      <div className="flex items-center justify-between px-6 pt-5 pb-3">
+        <h2 className="m-0 text-lg font-extrabold">{t('home.recent')}</h2>
+        <Link to="/history" className="text-sm font-semibold text-blue-600 no-underline">
+          {t('home.seeAllHistory')}
+        </Link>
+      </div>
+      <table className="w-full border-collapse text-left text-sm">
+        <thead>
+          <tr className="text-xs tracking-wide text-ink-muted uppercase">
+            <th className="px-6 py-2.5 font-bold">{t('history.col.who')}</th>
+            <th className="px-3 py-2.5 font-bold">{t('history.col.date')}</th>
+            <th className="px-3 py-2.5 font-bold">{t('history.col.check')}</th>
+            <th className="px-6 py-2.5 text-right font-bold">{t('history.col.amount')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((p) => (
+            <tr key={p.id} className="border-t border-line hover:bg-surface-soft">
+              <td className="px-6 py-3">
+                <Link to={`/history/${p.id}`} className="flex items-center gap-3 font-bold text-ink no-underline">
+                  <PaymentAvatar payment={p} />
+                  {p.name}
+                </Link>
+              </td>
+              <td className="px-3 py-3 text-ink-muted">{shortDateTime(p.at, lang)}</td>
+              <td className="px-3 py-3">
+                <StatusBadge payment={p} />
+              </td>
+              <td className="px-6 py-3 text-right">
+                <PaymentAmount payment={p} />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </Card>
+  )
+}
+
+function PhoneHome() {
+  const { t } = useTranslation()
+  const name = useName()
+  return (
+    <div className="flex flex-col gap-5">
+      <header className="flex items-center gap-3">
+        <Link
+          to="/profile"
+          aria-label={t('nav.profile')}
+          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(145deg,#070d2e_0%,#142273_100%)] text-[15px] font-bold text-white no-underline shadow-[0_0_0_2px_#fff,0_0_0_4px_#f6b23c]"
+        >
+          {initials(name)}
+        </Link>
+        <div className="flex flex-1 flex-col">
+          <span className="text-[13px] text-ink-muted">{t(`home.greeting.${partOfDay()}`)}</span>
+          <h1 className="m-0 text-lg font-extrabold">{name}</h1>
+        </div>
+        <NotificationsButton />
+      </header>
+      <BalanceHero withActions={false} />
+      <QuickActions />
+      <SafetySnapshot ring={false} />
+      <TrustedPeople />
+      <RecentPhone />
+    </div>
+  )
+}
+
+function LaptopHome() {
+  const { t, i18n } = useTranslation()
+  const navigate = useNavigate()
+  const name = useName()
+  const [query, setQuery] = useState('')
+  const [now] = useState(() => new Date())
+  const today = now.toLocaleDateString(localeFor(i18n.resolvedLanguage ?? 'en'), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Kolkata' })
+
+  const onSearch = (e: FormEvent) => {
+    e.preventDefault()
+    void navigate(`/history?q=${encodeURIComponent(query.trim())}`)
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <header className="flex flex-wrap items-center gap-4">
+        <div className="flex flex-1 flex-col gap-0.5">
+          <span className="text-sm text-ink-muted">{today}</span>
+          <h1 className="m-0 text-[28px] font-extrabold">{t(`home.greetingName.${partOfDay()}`, { name: name.split(' ')[0] })}</h1>
+        </div>
+        <form role="search" onSubmit={onSearch} className="flex h-12 w-[340px] items-center gap-2.5 rounded-[14px] border border-line bg-white px-4">
+          <Search size={18} aria-hidden className="text-ink-muted" />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            aria-label={t('home.search')}
+            placeholder={t('home.search')}
+            className="min-w-0 flex-1 border-0 bg-transparent text-sm outline-none"
+          />
+        </form>
+        <NotificationsButton />
+        <ButtonLink to="/pay" icon={<Plus size={18} aria-hidden />}>
+          {t('home.newPayment')}
+        </ButtonLink>
+      </header>
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(380px,1fr))] gap-6">
+        <BalanceHero withActions />
+        <SafetySnapshot ring />
+      </div>
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-6">
+        <TrustedPeople />
+        <GuardianChecks />
+        <SafetyTools />
+      </div>
+      <RecentTable />
+    </div>
+  )
+}
+
+export function HomePage() {
+  return useIsLaptop() ? <LaptopHome /> : <PhoneHome />
+}

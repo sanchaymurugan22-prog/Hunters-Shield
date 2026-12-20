@@ -19,7 +19,7 @@ Then the real systems are connected behind those screens (Part B).
 | # | Step | Screens | Status |
 |---|---|---|---|
 | 5 | Splash and getting started | Splash, Choose language, Welcome, Log in, Sign up, Verify code, About your payments, Link bank, Set app PIN | ✅ |
-| 6 | Home and money | Home, Pay to, Scan QR, Receive money, Shop mode, History, Payment details | ⬜ |
+| 6 | Home and money | Home, Pay to, Scan QR, Receive money, Shop mode, History, Payment details | ✅ |
 | 7 | Payment flow and Shield Score | QR Check warning, Enter amount, Green: enter PIN, Amber warning, Red: Hunter Guardian, Scam stopped, Payment done, Safety Report | ⬜ |
 | 8 | Protection | Scam Scanner, Scan result, Ask Hunter, Scam School, Report a scam | ⬜ |
 | 9 | Family and recovery | Family Guardian, Alert on family phone, Recovery Helper, Complaint draft, Evidence Locker, Notifications | ⬜ |

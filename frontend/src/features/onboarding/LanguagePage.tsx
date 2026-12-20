@@ -5,6 +5,7 @@ import { SUPPORTED_LANGUAGES, type LanguageCode } from '../../i18n'
 import { LANGUAGE_NAMES } from '../../i18n/languageNames'
 import { ButtonLink, IconTile, Toggle } from '../../components/ui'
 import { cn } from '../../lib/cn'
+import { homeFor, updateSession, useSession } from '../session/session'
 
 /** Choose the app's language. Changes the app immediately, so people see what they chose. */
 export function LanguagePage() {
@@ -12,6 +13,8 @@ export function LanguagePage() {
   const current = (i18n.resolvedLanguage ?? 'en') as LanguageCode
   const [showEnglish, setShowEnglish] = useState(() => localStorage.getItem('hs.showEnglish') === '1')
   const [voiceNote, setVoiceNote] = useState(false)
+  const session = useSession()
+  const next = homeFor({ ...session, languageChosen: true })
 
   return (
     <div className="flex flex-col gap-6">
@@ -78,7 +81,7 @@ export function LanguagePage() {
         </div>
       ) : null}
 
-      <ButtonLink to="/welcome" size="lg" block className="mt-2">
+      <ButtonLink to={next} onClick={() => updateSession({ languageChosen: true })} size="lg" block className="mt-2">
         {t('common.continue')}
       </ButtonLink>
     </div>

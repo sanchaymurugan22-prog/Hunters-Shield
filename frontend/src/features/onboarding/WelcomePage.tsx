@@ -25,8 +25,8 @@ function PhoneWelcome() {
   const { t } = useTranslation()
   return (
     <div className="flex min-h-dvh flex-col">
-      <div className="relative flex h-[400px] items-center justify-center overflow-hidden rounded-b-[36px] bg-[linear-gradient(145deg,#0a1a3f_0%,#1b2c78_100%)]">
-        <span aria-hidden className="absolute -top-2.5 -left-4 size-[420px] rounded-full border border-white/7" />
+      <div className="bg-mesh-dark relative isolate flex h-[400px] items-center justify-center overflow-hidden rounded-b-[36px]">
+        <span aria-hidden className="rosette absolute -top-16 -left-24 -z-10 size-[460px] opacity-[0.16]" />
         <div className="absolute top-4 right-4">
           <LanguageSwitcher onDark />
         </div>
@@ -76,7 +76,8 @@ const FEATURES = ['before', 'learns', 'family', 'proof'] as const
 function LaptopLanding() {
   const { t } = useTranslation()
   return (
-    <div className="bg-mesh-dark min-h-dvh px-12 pt-7 pb-14 text-white">
+    <div className="bg-mesh-dark relative isolate min-h-dvh overflow-hidden px-12 pt-7 pb-14 text-white">
+      <span aria-hidden className="rosette absolute top-24 -right-40 -z-10 size-[760px] opacity-[0.1]" />
       <div className="mx-auto flex max-w-[1240px] flex-col gap-14">
         <nav aria-label={t('welcome.landing.nav')} className="flex flex-wrap items-center gap-7">
           <span className="flex flex-1 items-center gap-3">

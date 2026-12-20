@@ -1,8 +1,9 @@
 import { Hammer, Palette } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { useMatches } from 'react-router'
+import { useMatches, useNavigate } from 'react-router'
+import { signOut } from '../session/session'
 import type { Screen } from '../../app/screens'
-import { Badge, ButtonLink, Card } from '../../components/ui'
+import { Badge, Button, ButtonLink, Card } from '../../components/ui'
 
 const DESIGNS_URL = 'https://claude.ai/artifact/LU392oQLyd3gDMpW2cT1dY'
 
@@ -12,6 +13,7 @@ const DESIGNS_URL = 'https://claude.ai/artifact/LU392oQLyd3gDMpW2cT1dY'
  */
 export function PlaceholderPage() {
   const { t } = useTranslation()
+  const navigate = useNavigate()
   const screen = (useMatches().at(-1)?.handle as { screen?: Screen } | undefined)?.screen
   if (!screen) return null
 
@@ -39,9 +41,22 @@ export function PlaceholderPage() {
             {t('placeholder.design', { list: designs.join(' · ') })}
           </p>
         ) : null}
-        <ButtonLink to={DESIGNS_URL} target="_blank" rel="noreferrer" variant="secondary" className="self-start">
-          {t('placeholder.openDesigns')}
-        </ButtonLink>
+        <div className="flex flex-wrap gap-3">
+          <ButtonLink to={DESIGNS_URL} target="_blank" rel="noreferrer" variant="secondary">
+            {t('placeholder.openDesigns')}
+          </ButtonLink>
+          {screen.id === 'profile' ? (
+            <Button
+              variant="danger"
+              onClick={() => {
+                signOut()
+                void navigate('/start', { replace: true })
+              }}
+            >
+              {t('shell.logOut')}
+            </Button>
+          ) : null}
+        </div>
       </Card>
     </div>
   )

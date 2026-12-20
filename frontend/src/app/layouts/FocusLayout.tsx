@@ -2,6 +2,7 @@ import { X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, Outlet } from 'react-router'
 import { ShieldLogo } from '../../components/ShieldLogo'
+import { RequireSession } from '../../features/session/RequireSession'
 
 /**
  * The payment flow: no menus, nothing to tap by accident. Only a way out.
@@ -10,6 +11,7 @@ import { ShieldLogo } from '../../components/ShieldLogo'
 export function FocusLayout() {
   const { t } = useTranslation()
   return (
+    <RequireSession>
     <div className="flex min-h-dvh flex-col">
       <header className="mx-auto flex w-full max-w-xl items-center justify-between px-5 py-4">
         <ShieldLogo size={36} />
@@ -25,5 +27,6 @@ export function FocusLayout() {
         <Outlet />
       </main>
     </div>
+    </RequireSession>
   )
 }

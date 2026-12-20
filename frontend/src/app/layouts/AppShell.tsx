@@ -1,9 +1,10 @@
-import { Bell, ShieldCheck, User } from 'lucide-react'
+import { ShieldCheck, User } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Link, NavLink, Outlet } from 'react-router'
+import { NavLink, Outlet, useLocation } from 'react-router'
 import { Brand } from '../../components/shell/Brand'
 import { LanguageSwitcher } from '../../components/shell/LanguageSwitcher'
 import { cn } from '../../lib/cn'
+import { RequireSession } from '../../features/session/RequireSession'
 import { SIDEBAR, TABS, type NavItem } from '../navigation'
 
 function Sidebar() {
@@ -11,8 +12,9 @@ function Sidebar() {
   return (
     <nav
       aria-label={t('shell.mainMenu')}
-      className="bg-mesh-dark sticky top-0 hidden h-dvh w-66 shrink-0 flex-col gap-5 overflow-y-auto px-4 py-5 text-white lg:flex"
+      className="bg-mesh-dark sticky top-0 isolate hidden h-dvh w-66 shrink-0 flex-col gap-5 overflow-x-hidden overflow-y-auto px-4 py-5 text-white shadow-[inset_-1px_0_0_rgb(255_255_255/0.06)] lg:flex [&>*]:shrink-0"
     >
+      <span aria-hidden className="rosette absolute -bottom-40 -left-36 -z-10 size-[420px] opacity-[0.1]" />
       <Brand onDark className="px-2" />
       {SIDEBAR.map((group) => (
         <div key={group.section} className="flex flex-col gap-0.5">
@@ -64,23 +66,6 @@ function Sidebar() {
   )
 }
 
-function TopBar() {
-  const { t } = useTranslation()
-  return (
-    <header className="glass-bar sticky top-0 z-30 flex items-center gap-2 border-b border-white/90 px-4 py-3 lg:hidden">
-      <Brand className="flex-1" />
-      <LanguageSwitcher className="px-2.5" />
-      <Link
-        to="/notifications"
-        aria-label={t('nav.notifications')}
-        className="inline-flex size-11 items-center justify-center rounded-[14px] border border-line bg-white text-ink"
-      >
-        <Bell size={21} aria-hidden />
-      </Link>
-    </header>
-  )
-}
-
 function Tab({ item }: { item: NavItem }) {
   const { t } = useTranslation()
   return (
@@ -106,14 +91,17 @@ function TabBar() {
   return (
     <nav
       aria-label={t('shell.mainMenu')}
-      className="glass-bar fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 items-start rounded-t-[26px] border-t border-white/90 px-2 pt-2.5 pb-[max(env(safe-area-inset-bottom),12px)] shadow-[0_-10px_30px_-12px_rgb(10_26_63/0.18)] lg:hidden"
+      className="tabbar-float fixed inset-x-3 bottom-[max(env(safe-area-inset-bottom),12px)] z-30 grid grid-cols-5 items-start rounded-[28px] px-1.5 pt-2 pb-2 lg:hidden"
     >
       {TABS.left.map((item) => (
         <Tab key={item.key} item={item} />
       ))}
       <NavLink to={TABS.centre.to} aria-label={t('nav.scan')} className="-mt-7 flex justify-center">
-        <span className="bg-scan inline-flex size-15 items-center justify-center rounded-[22px] border-4 border-white text-white shadow-[0_14px_28px_-10px_rgb(224_51_122/0.7)]">
-          <Centre size={26} aria-hidden />
+        <span className="rounded-[24px] bg-[conic-gradient(from_200deg,#ffd37a,#ff8fb8,#a58bff,#6fd6ff,#7cf0bf,#ffd37a)] p-[3px] shadow-[0_16px_30px_-10px_rgb(232_54_138/0.65)]">
+          <span className="bg-scan relative inline-flex size-15 items-center justify-center overflow-hidden rounded-[21px] border-[3px] border-white text-white">
+            <span aria-hidden className="absolute inset-x-0 top-0 h-1/2 bg-[linear-gradient(180deg,rgb(255_255_255/0.3)_0%,rgb(255_255_255/0)_100%)]" />
+            <Centre size={26} aria-hidden className="relative" />
+          </span>
         </span>
       </NavLink>
       {TABS.right.map((item) => (
@@ -123,22 +111,34 @@ function TabBar() {
   )
 }
 
+const TAB_PATHS = new Set([...TABS.left, ...TABS.right].map((t) => t.to))
+
 /**
  * The main app frame. Laptop (1024px and wider): dark sidebar on the left.
- * Phone and tablet: top bar, and the bottom menu with the big Scan QR button.
+ * Phone and tablet: each screen has its own header (as in the designs), and the four
+ * main tabs (Home, Report, History, Profile) show the bottom menu with the big Scan QR button.
  */
 export function AppShell() {
+  const { pathname } = useLocation()
+  const showTabs = TAB_PATHS.has(pathname)
   return (
-    <div className="min-h-dvh lg:flex">
-      <Sidebar />
-      <div className="min-w-0 flex-1">
-        <TopBar />
-        <main id="main" className="mx-auto w-full max-w-[1180px] px-4 pt-5 pb-32 sm:px-6 lg:px-10 lg:pt-7 lg:pb-12">
-          <Outlet />
-        </main>
+    <RequireSession>
+      <div className="min-h-dvh lg:flex">
+        <Sidebar />
+        <div className="min-w-0 flex-1">
+          <main
+            id="main"
+            className={cn(
+              'mx-auto w-full max-w-[1180px] px-5 pt-5 sm:px-6 lg:px-10 lg:pt-7 lg:pb-12',
+              showTabs ? 'pb-36' : 'pb-10',
+            )}
+          >
+            <Outlet />
+          </main>
+        </div>
+        {showTabs ? <TabBar /> : null}
       </div>
-      <TabBar />
-    </div>
+    </RequireSession>
   )
 }
 

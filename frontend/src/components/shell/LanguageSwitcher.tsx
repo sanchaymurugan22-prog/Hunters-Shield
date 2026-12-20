@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { SUPPORTED_LANGUAGES, type LanguageCode } from '../../i18n'
 import { LANGUAGE_NAMES } from '../../i18n/languageNames'
 import { cn } from '../../lib/cn'
+import { updateSession } from '../../features/session/session'
 
 export function LanguageSwitcher({ onDark = false, className }: { onDark?: boolean; className?: string }) {
   const { t, i18n } = useTranslation()
@@ -22,7 +23,10 @@ export function LanguageSwitcher({ onDark = false, className }: { onDark?: boole
       <span className="sr-only">{t('shell.language')}</span>
       <select
         value={current}
-        onChange={(e) => void i18n.changeLanguage(e.target.value)}
+        onChange={(e) => {
+          updateSession({ languageChosen: true })
+          void i18n.changeLanguage(e.target.value)
+        }}
         className="cursor-pointer appearance-none border-0 bg-transparent pr-1 font-semibold text-inherit outline-none"
       >
         {SUPPORTED_LANGUAGES.map((code) => (

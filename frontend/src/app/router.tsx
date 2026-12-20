@@ -9,6 +9,13 @@ import { SCREENS, type ScreenLayout } from './screens'
 
 /** Screens that are already built. Everything else shows a placeholder until its step. */
 const BUILT: Record<string, RouteObject['lazy']> = {
+  home: async () => ({ Component: (await import('../features/money/HomePage')).HomePage }),
+  payTo: async () => ({ Component: (await import('../features/money/PayToPage')).PayToPage }),
+  scanQr: async () => ({ Component: (await import('../features/money/ScanQrPage')).ScanQrPage }),
+  receive: async () => ({ Component: (await import('../features/money/ReceivePage')).ReceivePage }),
+  shopMode: async () => ({ Component: (await import('../features/money/ShopModePage')).ShopModePage }),
+  history: async () => ({ Component: (await import('../features/money/HistoryPage')).HistoryPage }),
+  paymentDetail: async () => ({ Component: (await import('../features/money/PaymentDetailPage')).PaymentDetailPage }),
   splash: async () => ({ Component: (await import('../features/onboarding/SplashPage')).SplashPage }),
   welcome: async () => ({ Component: (await import('../features/onboarding/WelcomePage')).WelcomePage }),
   language: async () => ({ Component: (await import('../features/onboarding/LanguagePage')).LanguagePage }),

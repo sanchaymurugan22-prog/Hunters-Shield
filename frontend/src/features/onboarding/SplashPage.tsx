@@ -1,17 +1,28 @@
 import { ArrowRight } from 'lucide-react'
+import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
+import { homeFor, useSession } from '../session/session'
 
 /** The first thing people see: the shield on the dark night sky, and one way forward. */
 export function SplashPage() {
   const { t } = useTranslation()
+  const navigate = useNavigate()
+  const session = useSession()
+  const next = homeFor(session)
+
+  // Someone already signed in sees the splash briefly, then their Home, like any banking app.
+  useEffect(() => {
+    if (next !== '/') return
+    const timer = setTimeout(() => void navigate('/', { replace: true }), 1200)
+    return () => clearTimeout(timer)
+  }, [next, navigate])
   return (
     <main
       id="main"
       className="bg-mesh-dark relative flex min-h-dvh flex-col items-center justify-between overflow-hidden px-8 pt-18 pb-12 text-white"
     >
-      <span aria-hidden className="absolute top-[26%] left-1/2 size-[520px] -translate-x-1/2 rounded-full border border-white/6" />
-      <span aria-hidden className="absolute top-[34%] left-1/2 size-[380px] -translate-x-1/2 rounded-full border border-white/8" />
+      <span aria-hidden className="rosette absolute top-1/2 left-1/2 size-[560px] -translate-x-1/2 -translate-y-[58%] animate-[spin_240s_linear_infinite] opacity-[0.22] motion-reduce:animate-none" />
       <span className="h-6" />
       <div className="rise relative flex flex-col items-center gap-6">
         <div className="animate-[hs-glow_3s_ease-in-out_infinite] rounded-[36px] bg-[conic-gradient(from_210deg,#ff9933,#ffffff,#138808,#1d4ed8,#6d28d9,#ff9933)] p-[3px]">
@@ -23,7 +34,7 @@ export function SplashPage() {
             </svg>
           </div>
         </div>
-        <h1 className="m-0 bg-[linear-gradient(180deg,#fff_0%,#dce4ff_100%)] bg-clip-text text-center text-4xl font-extrabold text-transparent">
+        <h1 className="m-0 bg-[linear-gradient(180deg,#fff_0%,#ffe2a8_100%)] bg-clip-text text-center text-[40px] font-extrabold text-transparent">
           {t('app.name')}
         </h1>
         <span aria-hidden className="bg-tricolour -mt-2.5 h-1 w-18 rounded-sm" />
@@ -36,7 +47,7 @@ export function SplashPage() {
           <span className="size-2 rounded-full bg-[#16b65c]" />
         </div>
         <Link
-          to="/language"
+          to={next}
           autoFocus
           className="inline-flex items-center gap-2 rounded-full border border-white/18 bg-white/8 px-7 py-3.5 text-[15px] font-bold text-white no-underline backdrop-blur-md hover:bg-white/14"
         >

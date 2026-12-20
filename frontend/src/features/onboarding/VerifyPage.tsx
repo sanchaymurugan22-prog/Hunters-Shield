@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import { BackLink, Button, CodeInput, IconTile, StepProgress } from '../../components/ui'
 import { SAMPLE_USER } from '../../lib/sample'
+import { updateSession } from '../session/session'
 import { readDraft } from './draft'
 
 const RESEND_AFTER = 42
@@ -13,7 +14,8 @@ const mmss = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${St
 export function VerifyPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const email = readDraft().email ?? SAMPLE_USER.email
+  const draft = readDraft()
+  const email = draft.email ?? SAMPLE_USER.email
   const [code, setCode] = useState('')
   const [wait, setWait] = useState(RESEND_AFTER)
   const [resent, setResent] = useState(false)
@@ -26,7 +28,9 @@ export function VerifyPage() {
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault()
-    if (code.length === 6) void navigate('/setup/about-you')
+    if (code.length !== 6) return
+    updateSession({ languageChosen: true, signedIn: true, setupDone: false, name: draft.name ?? SAMPLE_USER.name, email })
+    void navigate('/setup/about-you')
   }
 
   return (

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { BackLink, Button, PinPad, Toggle } from '../../components/ui'
+import { updateSession } from '../session/session'
 
 const APP_PIN_LENGTH = 6
 
@@ -71,7 +72,15 @@ export function SetPinPage() {
         </div>
       </div>
 
-      <Button size="lg" block disabled={!done} onClick={() => void navigate('/')}>
+      <Button
+        size="lg"
+        block
+        disabled={!done}
+        onClick={() => {
+          updateSession({ setupDone: true })
+          void navigate('/', { replace: true })
+        }}
+      >
         {t('setPin.finish')}
       </Button>
     </div>

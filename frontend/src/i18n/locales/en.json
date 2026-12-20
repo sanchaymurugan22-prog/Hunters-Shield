@@ -39,7 +39,9 @@
     "back": "Back",
     "continue": "Continue",
     "skip": "Skip",
-    "or": "or"
+    "or": "or",
+    "close": "Close",
+    "breadcrumb": "You are here"
   },
   "shell": {
     "language": "Language",
@@ -52,7 +54,8 @@
     "update": "Update",
     "skipToContent": "Skip to content",
     "cancelAndGoHome": "Cancel and go home",
-    "backToApp": "Back to the app"
+    "backToApp": "Back to the app",
+    "logOut": "Log out"
   },
   "nav": {
     "home": "Home",
@@ -309,5 +312,260 @@
     "mismatch": "The two PINs did not match. Please set it again.",
     "biometric": "Also unlock with fingerprint or face",
     "finish": "Finish setup"
+  },
+  "home": {
+    "notifications": "Notifications, {{count}} new",
+    "balance": "Account balance",
+    "showBalance": "Show balance",
+    "hideBalance": "Hide balance",
+    "watching": "Hunter Guardian is watching · 0 threats today",
+    "quickActions": "Quick actions",
+    "action": {
+      "payContact": "Pay contact",
+      "scanQr": "Scan QR",
+      "payUpi": "Pay UPI ID",
+      "receive": "Receive",
+      "scamCheck": "Scam check",
+      "askHunter": "Ask Hunter",
+      "family": "Family",
+      "gotScammed": "Got scammed?"
+    },
+    "snapshot": "Safety snapshot · {{month}}",
+    "fullReport": "Full report",
+    "snapshotLabel": "{{safe}} safe, {{warned}} warned, {{stopped}} scam stopped",
+    "payments": "payments",
+    "legend": {
+      "safe": "Safe",
+      "warned": "Checked with a warning",
+      "stopped": "Scams stopped"
+    },
+    "savedThisMonth": "{{amount}} saved this month",
+    "stat": {
+      "safe": "safe payments",
+      "stopped": "scam stopped",
+      "saved": "money saved"
+    },
+    "trusted": "Trusted people",
+    "seeAll": "See all",
+    "add": "Add",
+    "recent": "Recent payments",
+    "seeAllHistory": "See all history",
+    "guardianChecking": "Hunter Guardian is checking",
+    "checks": {
+      "payments": "Every payment, before your PIN",
+      "calls": "Calls from unknown numbers",
+      "links": "Links and QR codes you open",
+      "screenShare": "Screen-sharing apps"
+    },
+    "safetyTools": "Safety tools",
+    "tools": {
+      "check": "Check a message or link",
+      "ask": "Ask Hunter a question",
+      "lost": "I lost money to a scam"
+    },
+    "greeting": {
+      "morning": "Good morning",
+      "afternoon": "Good afternoon",
+      "evening": "Good evening"
+    },
+    "greetingName": {
+      "morning": "Good morning, {{name}}",
+      "afternoon": "Good afternoon, {{name}}",
+      "evening": "Good evening, {{name}}"
+    },
+    "search": "Search people, payments or help",
+    "newPayment": "New payment"
+  },
+  "payment": {
+    "notSent": "Not sent:",
+    "from": "From {{name}}",
+    "status": {
+      "safe": "Safe",
+      "warned": "Warned, you paid",
+      "stopped": "Scam stopped",
+      "received": "Received"
+    },
+    "score": "score {{score}}",
+    "title": "Payment details",
+    "toLine": "To {{who}} · {{when}}",
+    "fromLine": "From {{who}} · {{when}}",
+    "why": {
+      "stopped": "Why it was stopped",
+      "warned": "Why you were warned",
+      "safe": "Why it was safe"
+    },
+    "whyBody": "How much each sign added to the Shield Score",
+    "reason": {
+      "reportedCall": "Long call with an unknown, reported number",
+      "unusualAmount": "Amount 6× your usual payment",
+      "newReportedUpi": "New UPI ID, 3 days old, reported twice",
+      "digitalArrest": "Story matched the \"digital arrest\" pattern",
+      "appSwitching": "Switching between call and app while paying",
+      "lateNight": "Late at night, when you rarely pay",
+      "firstTimeReceiver": "First payment to this receiver",
+      "amountAboveUsual": "A bit more than you usually pay",
+      "trustedReceiver": "Someone you pay often",
+      "usualAmount": "A usual amount for you",
+      "nameMatches": "Name matches the bank's records",
+      "family": "Family member you marked as trusted",
+      "verifiedBiller": "Verified biller"
+    },
+    "steps": "What happened, step by step",
+    "event": {
+      "callStarted": "Call from unknown number +91 90xxx x2741 started",
+      "typedNewUpi": "You opened Hunter's Shield and typed a new UPI ID",
+      "turnedRed": "Payment turned red; call put on hold before the PIN",
+      "callerHungUp": "Caller hung up when asked for official details; payment cancelled",
+      "familyAlerted": "Arjun alerted; complaint draft prepared"
+    },
+    "proofTitle": "Proof saved on blockchain",
+    "proofBody": "This record's fingerprint was saved on Polygon. It proves no one has changed it since.",
+    "block": "block {{block}}",
+    "verified": "Verified, unchanged",
+    "shieldScore": "Shield Score",
+    "complaint": "Complaint",
+    "complaintReady": "Ready · waiting for you to send",
+    "reviewComplaint": "Review and send complaint",
+    "link": {
+      "evidence": "Open in Evidence Locker",
+      "scamList": "See this UPI ID on the scam list",
+      "pdf": "Download as PDF"
+    },
+    "notFound": "We could not find this payment.",
+    "backToHistory": "Back to history",
+    "notSentShort": "not sent"
+  },
+  "pay": {
+    "title": "Pay",
+    "who": "Who do you want to pay?",
+    "mode": {
+      "contact": "Contact",
+      "upi": "UPI ID",
+      "phone": "Phone"
+    },
+    "upiLabel": "Receiver's UPI ID",
+    "upiHint": "A UPI ID looks like name@bank.",
+    "nameMatches": "Name matches bank",
+    "trusted": "Trusted",
+    "paidOnce": "Paid once",
+    "timesPaid_one": "Paid once",
+    "timesPaid_other": "Paid {{count}} times",
+    "reportedTitle": "Reported as a scam",
+    "reportedBody_one": "Someone reported this UPI ID as a scam. Do not pay it.",
+    "reportedBody_other": "{{count}} people reported this UPI ID as a scam. Do not pay it.",
+    "newReceiver": "New receiver: you haven't paid them before. We'll check them with the bank.",
+    "recent": "Recent receivers",
+    "searchContacts": "Search name or UPI ID",
+    "phoneHint": "We'll find the UPI ID linked to this number and show you the name first.",
+    "everyReceiver": "Every receiver is checked: name, how old the UPI ID is, and scam reports.",
+    "checkedTitle": "Every receiver is checked",
+    "checkedBody": "Before you pay, Hunter's Shield checks the receiver's name, how old the UPI ID is, and whether anyone has reported it.",
+    "check": {
+      "name": "Name",
+      "age": "UPI ID age",
+      "reports": "scam reports",
+      "matches": "Matches",
+      "years_one": "{{count}} yr",
+      "years_other": "{{count}} yrs"
+    },
+    "callTip": "Someone on a call asking you to pay right now? Stop and tap",
+    "callTipEnd": "first."
+  },
+  "scan": {
+    "title": "Scan QR to pay",
+    "laptopTitle": "Scan a QR code to pay",
+    "hold": "Hold the QR code inside the frame",
+    "turnOn": "Turn on camera",
+    "starting": "Starting camera…",
+    "blocked": "Camera access was blocked. Allow the camera in your browser's site settings, or upload a photo of the QR.",
+    "noCamera": "No camera found. Upload a photo or screenshot of the QR instead.",
+    "notUpi": "That code is not a UPI payment QR. Nothing was paid.",
+    "noReader": "This browser can't read QR images yet. Try Chrome, or use the sample below.",
+    "noCodeInImage": "No QR code found in that picture. Try a clearer photo.",
+    "trySample": "Try with a sample shop QR",
+    "ruleStart": "Scanning a QR and entering your PIN always",
+    "ruleSends": "sends",
+    "ruleEnd": "money. You never scan to receive.",
+    "gallery": "From gallery",
+    "myQr": "My QR",
+    "laptopCamera": "Laptop camera",
+    "upload": "Upload a QR image",
+    "drop": "Drop a screenshot or photo of a QR code here, or click to choose one",
+    "looksFor": "QR Check looks for",
+    "check": {
+      "name": "A receiver name that doesn't match the shop",
+      "amount": "An amount already filled in for you",
+      "links": "Hidden website links inside the code",
+      "reported": "UPI IDs other people have reported"
+    },
+    "remember": "Remember:"
+  },
+  "receive": {
+    "title": "Receive money",
+    "subtitle": "Show this QR or share your UPI ID. People pay you; you never enter a PIN.",
+    "qrLabel": "QR code to pay {{upi}}",
+    "signed": "Signed QR · shows a verified name",
+    "copy": "Copy ID",
+    "copied": "Copied",
+    "download": "Download",
+    "share": "Share",
+    "shareText": "Pay {{name}} on UPI: {{upi}}",
+    "asking": "Asking for {{amount}}",
+    "setAmount": "Ask for a set amount",
+    "amountLabel": "Amount to ask for",
+    "makeQr": "Make QR",
+    "neverTitle": "To receive money, you never…",
+    "neverBody": "scan someone's QR code, enter your UPI PIN, or approve a \"request\". If anyone asks you to, it is a scam.",
+    "recent": "Recently received"
+  },
+  "shop": {
+    "title": "Shop mode",
+    "subtitle": "Every payment is spoken aloud, so fake \"payment done\" screens can't fool you.",
+    "on": "On",
+    "off": "Off",
+    "justNow": "JUST NOW",
+    "received": "{{amount}} received",
+    "from": "from {{name}} · {{time}}",
+    "play": "Play",
+    "voiceLine": "{{amount}} rupees received",
+    "onlyReal": "The voice speaks only when money really reaches your bank, not when a customer shows you a screen.",
+    "today": "Received today",
+    "paymentsCount_one": "{{count}} payment",
+    "paymentsCount_other": "{{count}} payments",
+    "fakesCaught": "Fake screens caught",
+    "thisWeek": "This week",
+    "fakeTitle": "Fake payment screen · {{time}}",
+    "fakeBody": "A customer showed \"{{amount}} paid\", but no money arrived. No voice was played. Saved to your Evidence Locker.",
+    "todaysPayments": "Today's payments",
+    "settings": "Voice settings",
+    "mode": "Shop mode",
+    "modeBody": "Speak every payment that reaches your bank",
+    "bilingual": "Speak in Tamil and English",
+    "refunds": "Warn me about refund requests",
+    "stickerTitle": "QR sticker check",
+    "stickerOk": "Your own QR · last checked {{time}}"
+  },
+  "history": {
+    "title": "Payment history",
+    "filter": "Show",
+    "filters": {
+      "all": "All",
+      "safe": "Safe",
+      "warned": "Warned",
+      "stopped": "Scams",
+      "received": "Received"
+    },
+    "search": "Search name or UPI ID",
+    "empty": "No payments match.",
+    "col": {
+      "who": "Receiver",
+      "whoBoth": "Receiver or sender",
+      "date": "Date",
+      "dateTime": "Date and time",
+      "check": "Safety check",
+      "score": "Shield Score",
+      "amount": "Amount"
+    },
+    "older": "Load older payments"
   }
 }

@@ -1,23 +1,32 @@
 import { Fingerprint } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { BackLink, Button, PasswordField, TextField } from '../../components/ui'
 import { GoogleIcon } from './GoogleIcon'
-import { fieldErrors, loginSchema } from './validation'
+import { SAMPLE_USER } from '../../lib/sample'
+import { updateSession } from '../session/session'
+import { fieldErrors, isEmail, loginSchema } from './validation'
 
 export function LoginPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const location = useLocation()
   const [form, setForm] = useState({ id: '', password: '' })
   const [errors, setErrors] = useState<Record<string, string>>({})
+
+  // Part A: sample sign-in on this device. Real Firebase sign-in replaces this in step 13.
+  const signIn = (email: string = SAMPLE_USER.email) => {
+    updateSession({ languageChosen: true, signedIn: true, setupDone: true, name: SAMPLE_USER.name, email })
+    const from = (location.state as { from?: string } | null)?.from
+    void navigate(from && from !== '/start' ? from : '/', { replace: true })
+  }
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault()
     const result = loginSchema.safeParse(form)
     if (!result.success) return setErrors(fieldErrors(result.error))
-    // Part A: screens only. Real Firebase sign-in is connected in step 13.
-    void navigate('/')
+    signIn(isEmail(form.id) ? form.id.trim() : undefined)
   }
 
   return (
@@ -30,7 +39,7 @@ export function LoginPage() {
         <p className="m-0 text-[15px] leading-[22px] text-ink-muted">{t('login.body')}</p>
       </div>
 
-      <Button variant="secondary" size="lg" block icon={<GoogleIcon />} onClick={() => void navigate('/')}>
+      <Button variant="secondary" size="lg" block icon={<GoogleIcon />} onClick={() => signIn()}>
         {t('login.google')}
       </Button>
       <div className="flex items-center gap-3 text-[13px] text-[#8a93a6]">
@@ -70,7 +79,7 @@ export function LoginPage() {
         block
         className="lg:hidden"
         icon={<Fingerprint size={20} aria-hidden />}
-        onClick={() => void navigate('/')}
+        onClick={() => signIn()}
       >
         {t('login.fingerprint')}
       </Button>
