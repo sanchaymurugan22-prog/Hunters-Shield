@@ -1,0 +1,145 @@
+import { CircleCheck, ExternalLink, FileText, Landmark, Lock, Pencil, ShieldCheck, Users } from 'lucide-react'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useSearchParams } from 'react-router'
+import { Badge, Button, Card, PageHeader, Toggle } from '../../components/ui'
+import { rupees } from '../../lib/format'
+import { SAMPLE_USER } from '../../lib/sample'
+import { CASE, EVIDENCE, GUARDIAN } from '../family/data'
+
+const PORTAL = 'https://cybercrime.gov.in/'
+
+/**
+ * The complaint Hunter's Shield wrote from the call and payment details. The person reads it,
+ * can change any word, and sends it themselves: nothing is ever filed automatically.
+ */
+export function ComplaintPage() {
+  const { t } = useTranslation()
+  const [params] = useSearchParams()
+  const forBank = params.get('to') === 'bank'
+  const [editing, setEditing] = useState(false)
+  const [story, setStory] = useState(() => t('complaint.story', { amount: rupees(CASE.amount), caller: CASE.caller, upi: CASE.upi }))
+  const [send, setSend] = useState({ portal: !forBank, bank: true, family: true })
+  const [sent, setSent] = useState(false)
+  const files = EVIDENCE[0].files
+
+  const rows: [string, string][] = [
+    ['complainant', `${SAMPLE_USER.name}, ${CASE.city}`],
+    ['type', t('complaint.typeValue')],
+    ['when', t('complaint.whenValue')],
+    ['amount', t('complaint.amountValue', { amount: rupees(CASE.amount) })],
+    ['caller', CASE.caller],
+    ['upi', CASE.upi],
+  ]
+
+  const submit = async () => {
+    const text = [...rows.map(([k, v]) => `${t(`complaint.field.${k}`)}: ${v}`), '', story].join('\n')
+    await navigator.clipboard?.writeText(text).catch(() => {})
+    if (send.portal) window.open(PORTAL, '_blank', 'noopener')
+    setSent(true)
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title={t('complaint.title')}
+        subtitle={t('complaint.subtitle')}
+        backTo="/recovery"
+        crumbs={[{ label: t('nav.recovery'), to: '/recovery' }]}
+        actions={<Badge tone={sent ? 'safe' : 'caution'}>{sent ? t('complaint.sentBadge') : t('complaint.notSent')}</Badge>}
+      />
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(320px,0.7fr)]">
+        <Card padding="lg" className="flex flex-col gap-4">
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-xs font-extrabold tracking-[0.6px] text-ink-muted">{t('complaint.heading')}</span>
+            <Button variant="ghost" icon={<Pencil size={16} aria-hidden />} onClick={() => setEditing((e) => !e)}>
+              {editing ? t('complaint.doneEditing') : t('complaint.edit')}
+            </Button>
+          </div>
+          <dl className="m-0 grid gap-x-6 sm:grid-cols-2">
+            {rows.map(([k, v]) => (
+              <div key={k} className="flex flex-col gap-0.5 border-b border-line py-2.5">
+                <dt className="text-[13px] text-ink-muted">{t(`complaint.field.${k}`)}</dt>
+                <dd className="m-0 font-bold break-all">{v}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="flex flex-col gap-2">
+            <span className="text-[13px] text-ink-muted">{t('complaint.what')}</span>
+            {editing ? (
+              <textarea
+                aria-label={t('complaint.what')}
+                rows={7}
+                value={story}
+                onChange={(e) => setStory(e.target.value)}
+                className="resize-y rounded-2xl border border-blue-500 bg-white p-4 text-[15px] leading-6 outline-none focus:ring-4 focus:ring-blue-100"
+              />
+            ) : (
+              <p className="m-0 rounded-2xl bg-surface-soft p-4 text-[15px] leading-6">{story}</p>
+            )}
+            <span className="text-xs text-ink-muted">{t('complaint.written')}</span>
+          </div>
+          <div className="flex flex-col gap-2">
+            <span className="flex items-center gap-2 text-sm font-bold">
+              <Lock size={16} aria-hidden className="text-safe-600" />
+              {t('complaint.evidence', { count: files.length })}
+            </span>
+            <div className="flex flex-wrap gap-2">
+              {files.map((f) => (
+                <span key={f.name} className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-white px-3 py-2 text-sm font-semibold">
+                  <FileText size={15} aria-hidden className="text-blue-600" />
+                  {f.name}
+                </span>
+              ))}
+            </div>
+            <span className="text-xs text-ink-muted">{t('complaint.sealed')}</span>
+          </div>
+        </Card>
+        <aside className="flex flex-col gap-4">
+          {sent ? (
+            <Card className="flex flex-col items-center gap-3 text-center" role="status">
+              <CircleCheck size={44} aria-hidden className="text-safe-600" />
+              <h2 className="m-0 text-xl font-extrabold">{t('complaint.sentTitle')}</h2>
+              <p className="m-0 text-sm text-ink-muted">{t('complaint.sentBody')}</p>
+              <a href={PORTAL} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 font-bold text-blue-600 no-underline">
+                {t('complaint.openPortal')}
+                <ExternalLink size={15} aria-hidden />
+              </a>
+            </Card>
+          ) : (
+            <Card className="flex flex-col gap-1">
+              <h2 className="m-0 mb-1 text-base font-extrabold">{t('complaint.sendTo')}</h2>
+              <div className="flex flex-col divide-y divide-line">
+                <Toggle label={t('complaint.to.portal')} description={t('complaint.to.portalSub')} checked={send.portal} onChange={(v) => setSend((s) => ({ ...s, portal: v }))} />
+                <Toggle label={t('complaint.to.bank')} description={t('complaint.to.bankSub')} checked={send.bank} onChange={(v) => setSend((s) => ({ ...s, bank: v }))} />
+                <Toggle
+                  label={t('complaint.to.family', { name: GUARDIAN.short })}
+                  description={t('complaint.to.familySub')}
+                  checked={send.family}
+                  onChange={(v) => setSend((s) => ({ ...s, family: v }))}
+                />
+              </div>
+              <Button size="lg" block className="mt-3" disabled={!send.portal && !send.bank && !send.family} onClick={() => void submit()}>
+                {t('complaint.send')}
+              </Button>
+              <p className="m-0 mt-2 flex items-start gap-2 text-xs text-ink-muted">
+                <ShieldCheck size={14} aria-hidden className="mt-0.5 shrink-0" />
+                {t('complaint.autoOff')}
+              </p>
+            </Card>
+          )}
+          <Card className="hidden flex-col gap-2 lg:flex">
+            <span className="flex items-center gap-2 text-sm font-bold">
+              <Landmark size={16} aria-hidden className="text-blue-600" />
+              {t('complaint.bankNote')}
+            </span>
+            <span className="flex items-center gap-2 text-sm font-bold">
+              <Users size={16} aria-hidden className="text-blue-600" />
+              {t('complaint.familyNote', { name: GUARDIAN.short })}
+            </span>
+          </Card>
+        </aside>
+      </div>
+    </div>
+  )
+}

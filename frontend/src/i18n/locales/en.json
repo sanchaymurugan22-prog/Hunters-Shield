@@ -41,7 +41,9 @@
     "skip": "Skip",
     "or": "or",
     "close": "Close",
-    "breadcrumb": "You are here"
+    "breadcrumb": "You are here",
+    "yes": "Yes",
+    "no": "No"
   },
   "shell": {
     "language": "Language",
@@ -567,5 +569,1039 @@
       "amount": "Amount"
     },
     "older": "Load older payments"
+  },
+  "shieldReason": {
+    "newReceiver": "You have never paid this receiver before",
+    "firstTimeReceiver": "You have paid this receiver only once",
+    "reportedUpi": "This UPI ID has been reported as a scam",
+    "newUpiId": "This UPI ID is less than a month old",
+    "unusualAmount": "Much more than you usually pay",
+    "amountAboveUsual": "More than you usually pay",
+    "lateNight": "You rarely pay this late at night",
+    "reportedCall": "You are on a call with an unknown number",
+    "screenSharing": "A screen-sharing app is open"
+  },
+  "shieldGood": {
+    "paidBefore": "You have paid them many times before",
+    "noReports": "No scam reports for this UPI ID",
+    "normalAmount": "A normal amount for you",
+    "noCall": "No call or suspicious message right now",
+    "noScreenShare": "No screen-sharing app open"
+  },
+  "amount": {
+    "title": "Enter amount",
+    "laptopTitle": "How much do you want to pay?",
+    "label": "Amount",
+    "keypad": "Amount keypad",
+    "enter": "Enter an amount",
+    "pay": "Pay {{amount}}",
+    "from": "Pay from SBI ••{{last4}}",
+    "balance": "Balance {{amount}}",
+    "tooMuch": "That is more than your balance",
+    "note": "What is it for? (optional)",
+    "notePlaceholder": "Rent, groceries, gift…",
+    "liveTitle": "Live safety check",
+    "liveBody": "Updated as you type",
+    "of100": "of 100",
+    "level": {
+      "green": "Green · Safe to pay",
+      "amber": "Amber · Check first",
+      "red": "Red · Hunter Guardian will check"
+    },
+    "levelBody": {
+      "green": "Shield Score: 0 is safe, 100 is a scam. You can go straight to your PIN.",
+      "amber": "You'll see a short warning before your PIN, then you decide.",
+      "red": "Hunter Guardian will step in before your PIN to check this with you."
+    },
+    "coloursTitle": "What the colours mean",
+    "colour": {
+      "green": "Green",
+      "amber": "Amber",
+      "red": "Red"
+    },
+    "colourMeans": {
+      "green": "goes straight to your PIN",
+      "amber": "a short warning, then you decide",
+      "red": "Hunter Guardian steps in before the PIN"
+    }
+  },
+  "qr": {
+    "title": "QR check",
+    "okTag": "QR CHECK · VERIFIED",
+    "okTitle": "This QR belongs to {{name}}",
+    "okBody": "The name in the QR matches the bank's records for {{upi}}.",
+    "warnTag": "QR CHECK · BE CAREFUL",
+    "warnTitle": "This QR code may not belong to {{shop}}",
+    "warnBody": "Someone may have stuck a fake QR sticker over the shop's real one.",
+    "signName": "The QR pays \"{{real}}\", not {{shop}}",
+    "signAge_one": "This UPI ID was created {{count}} day ago",
+    "signAge_other": "This UPI ID was created {{count}} days ago",
+    "signReported_one": "{{count}} person reported it this week",
+    "signReported_other": "{{count}} people reported it this week",
+    "signUnknown": "We could not check who this UPI ID belongs to",
+    "advice": "Ask the shopkeeper for their UPI ID and type it in, or pay with cash.",
+    "dontPay": "Don't pay",
+    "payAnyway": "Pay anyway",
+    "report": "Report this QR code"
+  },
+  "upiPin": {
+    "protected": "Protected by Hunter's Shield",
+    "paying": "Paying {{name}} from SBI ••{{last4}}",
+    "enter": "Enter your {{count}}-digit UPI PIN",
+    "sending": "Sending securely…",
+    "secure": "Practice keypad: your PIN is never stored. Real payments use the bank's own secure screen."
+  },
+  "amber": {
+    "tag": "AMBER · CHECK BEFORE YOU PAY",
+    "title": "Check before paying {{name}}",
+    "why": "Why we are asking",
+    "noReports": "No scam reports · name matches the bank's records",
+    "saveTrusted": "Save {{name}} as trusted",
+    "continue": "Yes, continue",
+    "cancel": "Cancel payment",
+    "ask": "Not sure? Ask Hunter"
+  },
+  "guardian": {
+    "name": "Hunter Guardian",
+    "title": "Let's check this payment together",
+    "paused": "Payment paused before your PIN · {{amount}} to {{upi}}",
+    "call": "Call on hold · {{number}}",
+    "callInfo_one": "Unknown number · reported {{count}} time",
+    "callInfo_other": "Unknown number · reported {{count}} times",
+    "hold": "ON HOLD",
+    "ended": "ENDED",
+    "question": "Who asked you to send this money, and why?",
+    "you": "YOU",
+    "sampleAnswer": "A CBI officer called. He said my account is in a money-laundering case and I must move the money to a safe RBI account.",
+    "reply": "I have put the caller on hold. I am asking him for his name, office and official number now.",
+    "toCaller": "TO THE CALLER",
+    "callerLine": "This call is being checked by Hunter's Shield. Please tell your full name, office and official phone number.",
+    "hungUp": "Caller hung up after 4 seconds.",
+    "answerLabel": "Type your answer",
+    "speak": "Hold to speak",
+    "voiceSoon": "Voice arrives in step 18",
+    "speaking": "Speaking in your language · English shown below",
+    "redTag": "RED · VERY LIKELY A SCAM",
+    "pattern": "This matches the \"digital arrest\" scam",
+    "rule": "No police, CBI or RBI officer ever asks for money on a call.",
+    "cut": "Cut the call and cancel payment",
+    "callFamily": "Call my son {{name}}",
+    "wait": "I am sure, wait 30 minutes",
+    "waiting": "Payment held. You can decide again in {{time}}."
+  },
+  "stopped": {
+    "title": "Your money is safe, {{name}}",
+    "body": "{{amount}} was not sent. Hunter Guardian stopped a \"digital arrest\" scam.",
+    "whatWeDid": "What Hunter's Shield did",
+    "done": {
+      "call": "Cut the call and blocked the number",
+      "payment": "Cancelled the payment",
+      "family": "Alerted your son Arjun",
+      "evidence": "Saved the evidence",
+      "list": "Added to the Shared Scam List",
+      "complaint": "Complaint is ready to send"
+    },
+    "doneDetail": {
+      "call": "+91 90xxx x2741",
+      "payment": "Not a single rupee left your account",
+      "family": "He saw the alert a minute later",
+      "evidence": "Call details, UPI ID and timeline, sealed with a fingerprint",
+      "list": "Anyone else they try will get a warning",
+      "complaint": "For the 1930 helpline and cybercrime.gov.in"
+    },
+    "inShort": "The scam, in short",
+    "story": "A caller pretending to be a CBI officer said your account was in a crime case. He asked you to move {{amount}} to a \"safe RBI account\". This is called a digital arrest scam. Real officers never ask for money on a call.",
+    "learn": "Learn to spot this scam",
+    "othersTitle": "Others are protected too",
+    "othersBody": "The caller's number and the UPI ID {{upi}} were added to the Shared Scam List. Anyone else they try will get a warning.",
+    "again": "If they call again, don't pick up. Hunter's Shield will block the number automatically.",
+    "review": "Review and send complaint",
+    "home": "Back to home"
+  },
+  "done": {
+    "title": "Payment successful",
+    "sentTo": "sent to {{name}}",
+    "row": {
+      "to": "To",
+      "from": "From",
+      "when": "Date and time",
+      "reference": "UPI reference",
+      "note": "Note"
+    },
+    "checked": "Checked by Hunter's Shield · Shield Score {{score}} (safe)",
+    "trusted": "{{name}} is now saved as trusted.",
+    "share": "Share receipt",
+    "done": "Done",
+    "shareText": "Paid {{amount}} to {{name}} with Hunter's Shield. UPI reference {{ref}}."
+  },
+  "report": {
+    "title": "Safety Report",
+    "subtitle": "How Hunter's Shield protected your money",
+    "pdf": "Download PDF",
+    "period": "Period",
+    "week": "Week",
+    "month": "Month",
+    "half": "6 months",
+    "listen": "Hear this report",
+    "spoken": "This period, Hunter's Shield checked {{checked}} payments, stopped {{stopped}} scam, and saved {{saved}} rupees.",
+    "stat": {
+      "checked": "Payments checked",
+      "stopped": "Scams stopped",
+      "saved": "Money saved",
+      "falseAlarms": "False alarms"
+    },
+    "statNote": {
+      "checked": "All of them, before the PIN",
+      "stopped": "Digital arrest · 10 Dec",
+      "saved": "Not a rupee lost",
+      "falseAlarms": "Honest payments stopped"
+    },
+    "byColour": "Payments by safety colour",
+    "colour": {
+      "safe": "Green · safe",
+      "warned": "Amber · warned",
+      "stopped": "Red · scam stopped"
+    },
+    "monthly": "Money paid each month",
+    "monthlyLabel": "Bar chart of money paid and scams blocked, July to December",
+    "paid": "Paid",
+    "blocked": "Scams blocked",
+    "level": "Your safety level",
+    "levelLabel": "Safety level rose from {{from}} to {{to}}",
+    "levelBody": "Up from {{from}} in July. Saving trusted people and finishing Scam School lessons raise it.",
+    "where": "Where your money goes",
+    "spend": {
+      "family": "Family",
+      "shops": "Shops and groceries",
+      "bills": "Bills",
+      "other": "Other"
+    },
+    "when": "When you usually pay",
+    "whenLabel": "How often you pay at each time of day",
+    "weekdays": "Weekdays",
+    "weekends": "Weekends",
+    "whenBody": "This is the normal pattern Hunter's Shield has learned for you. Payments far outside it get a closer look.",
+    "stoppedList": "Scams stopped",
+    "stoppedItem": "Digital arrest · fake CBI officer",
+    "stoppedItemDetail": "10 Dec, 11:42 · {{amount}} saved"
+  },
+  "scanner": {
+    "subtitle": "Got a strange message, link or call? Check it before you act.",
+    "what": "What do you want to check?",
+    "kind": {
+      "message": "Message",
+      "link": "Link",
+      "screenshot": "Screenshot",
+      "qr": "QR code",
+      "upi": "UPI ID",
+      "phone": "Phone"
+    },
+    "label": {
+      "message": "Paste the message",
+      "link": "Paste the link",
+      "upi": "Type the UPI ID",
+      "phone": "Type the phone number"
+    },
+    "placeholder": {
+      "message": "Paste an SMS, WhatsApp or email message here",
+      "link": "e.g. sbi-kyc-verify.in/update",
+      "screenshot": "",
+      "qr": "",
+      "upi": "e.g. rbi.safe.acc@ybl",
+      "phone": "e.g. +91 70000 01180"
+    },
+    "pick": {
+      "screenshot": "Choose a screenshot of the message",
+      "qr": "Choose a photo of the QR code"
+    },
+    "check": "Check now",
+    "readAloud": "Read it aloud to me",
+    "private": "What you check stays on your phone. Nothing is sent to anyone.",
+    "ocrSoon": "Got {{name}}. Reading words from pictures comes soon — for now, paste the message text.",
+    "recent": "Recently checked",
+    "recentItem": {
+      "electricity": "\"Electricity will be cut tonight…\"",
+      "amazon": "amazon.in/orders",
+      "phone": "+91 70xxx x1180"
+    },
+    "verdict": {
+      "scam": "Scam",
+      "suspicious": "Be careful",
+      "safe": "Safe"
+    },
+    "shareTitle": "Share straight from any app",
+    "shareBody": "On your phone, tap Share on any message or link and choose Hunter's Shield. It is checked in a second."
+  },
+  "result": {
+    "pageTitle": "Check result",
+    "title": {
+      "scam": "This is a scam",
+      "suspicious": "Be careful with this",
+      "safe": "This looks safe"
+    },
+    "summary": {
+      "scam": "It uses well-known scam tricks",
+      "suspicious": "Some things here are not right",
+      "safe": "We found no scam tricks"
+    },
+    "pattern": {
+      "kyc": "Fake KYC update",
+      "electricity": "Fake electricity bill",
+      "digitalArrest": "Fake police or \"digital arrest\"",
+      "job": "Fake job or task offer",
+      "prize": "Fake prize or lottery",
+      "refund": "Fake refund",
+      "customerCare": "Fake customer care"
+    },
+    "sure": "{{percent}}% sure",
+    "listen": "Listen",
+    "tricksTitle": "The tricks it uses",
+    "trick": {
+      "rush": "Rushes you.",
+      "fear": "Scares you.",
+      "fakeSite": "Fake website.",
+      "secret": "Asks you to keep it secret.",
+      "money": "Asks for money or a payment.",
+      "callNumber": "Asks you to call a number.",
+      "reported": "Reported by other people.",
+      "newId": "Made only a few days ago.",
+      "remoteApp": "Asks you to install a screen-sharing app."
+    },
+    "trickWhy": {
+      "rush": "Real banks never give you only hours to act.",
+      "fear": "Threats of blocking or arrest are meant to stop you thinking.",
+      "fakeSite": "The link is not the real website, even if the name looks close.",
+      "secret": "Real officers and banks never ask you to hide things from family.",
+      "money": "No real offer asks you to pay first.",
+      "callNumber": "Scammers give their own number to pretend to be the bank.",
+      "reported": "People have already reported this as a scam.",
+      "newId": "Scammers make new IDs often, because old ones get blocked.",
+      "remoteApp": "These apps let the caller see and control your phone."
+    },
+    "noTricks": "We found no scam tricks. Still, never share your OTP or UPI PIN with anyone.",
+    "todo": "What to do now",
+    "do": {
+      "noLink": "Do not open the link",
+      "noOtp": "Never share an OTP or UPI PIN",
+      "delete": "Delete the message after you report it"
+    },
+    "linkCheck": "Link check",
+    "site": {
+      "website": "Website",
+      "official": "Official website",
+      "created": "Made",
+      "listed": "On fake-website lists",
+      "looksLike": "Pretends to be"
+    },
+    "daysAgo_one": "{{count}} day ago",
+    "daysAgo_other": "{{count}} days ago",
+    "report": "Report and block sender",
+    "warnFamily": "Warn my family",
+    "checkAnother": "Check something else",
+    "familyText": "Careful! A scam is going around: {{summary}}. Don't open links or share OTPs. — sent from Hunter's Shield"
+  },
+  "ask": {
+    "status": "Your safety helper. Ask anything about payments and scams.",
+    "conversation": "Conversation with Hunter",
+    "example": "Someone on OLX wants to buy my sofa. He sent a QR code and says to scan it to receive ₹12,000. Is that okay?",
+    "thinking": "Hunter is thinking…",
+    "placeholder": "Ask Hunter anything…",
+    "send": "Send",
+    "source": "Source: {{source}}",
+    "sources": {
+      "npci": "NPCI UPI safety guide",
+      "rbi": "RBI \"Be(A)ware\" guide",
+      "certin": "CERT-In advisory",
+      "cybercrime": "National Cyber Crime portal (1930)",
+      "hunter": "Hunter's Shield"
+    },
+    "open": {
+      "receive": "Open Receive money",
+      "scanner": "Check the number in Scam Scanner",
+      "school": "Learn about it in Scam School",
+      "recovery": "Open Recovery Helper"
+    },
+    "fallback": "I'm not sure about that one yet. A safe rule: never share an OTP or UPI PIN, never scan a QR code to receive money, and don't install apps a caller asks for.\nIf you already lost money, call 1930 right away.",
+    "suggest": {
+      "shareUpi": "Is it safe to share my UPI ID?",
+      "scamNumber": "Is this number a scam?",
+      "paidMistake": "I paid the wrong person by mistake",
+      "digitalArrest": "What is \"digital arrest\"?",
+      "refund": "Someone sent me a money request for a refund",
+      "customerCare": "Where do I find real customer care numbers?",
+      "remoteApp": "A caller asked me to install AnyDesk",
+      "job": "Is a \"like videos and earn\" job real?"
+    },
+    "answer": {
+      "qrReceive": {
+        "title": "No — don't scan it. This is a common OLX scam.",
+        "body": "You never need to scan a QR code or enter your UPI PIN to receive money. Scanning sends money out of your account.\nTell the buyer to pay to your UPI ID instead, and check your bank app before you hand over the sofa."
+      },
+      "shareUpi": {
+        "title": "Yes, sharing your UPI ID is safe.",
+        "body": "Someone can only send you money with it. Never share your UPI PIN or an OTP — those let money leave your account."
+      },
+      "scamNumber": {
+        "title": "Let's check it.",
+        "body": "Paste the number in Scam Scanner. We'll tell you if others have reported it. Real banks never call asking for OTPs, PINs or card details."
+      },
+      "paidMistake": {
+        "title": "Act fast — it can often be fixed.",
+        "body": "1. Raise a complaint in your UPI app under the payment (Help or Report issue).\n2. Call your bank's official number from its website.\n3. If you don't hear back in 30 days, you can complain to the RBI Ombudsman."
+      },
+      "digitalArrest": {
+        "title": "There is no such thing as \"digital arrest\".",
+        "body": "Police, CBI or customs never arrest anyone on a video call or ask for money to \"clear your name\". Cut the call, don't pay, and report it at 1930 or cybercrime.gov.in."
+      },
+      "refund": {
+        "title": "Don't approve it.",
+        "body": "A money request takes money out of your account when you enter your PIN. A real refund just arrives — you never need to approve it."
+      },
+      "customerCare": {
+        "title": "Only from the official website or app.",
+        "body": "Scammers put fake helpline numbers on search results and social media. Open the company's own website or app and use the number there."
+      },
+      "remoteApp": {
+        "title": "Don't install it — cut the call.",
+        "body": "AnyDesk, TeamViewer and similar apps let the caller see your screen and your OTPs. No real bank asks you to install them. If you already did, uninstall it and call your bank."
+      },
+      "job": {
+        "title": "This is almost always a scam.",
+        "body": "\"Task\" jobs pay small amounts at first, then ask you to \"invest\" to unlock bigger earnings — and the money is gone. Real jobs never ask you to pay."
+      },
+      "lost": {
+        "title": "Call 1930 now — the first hours matter most.",
+        "body": "1930 is the National Cyber Crime helpline. Then call your bank to block the payment, and report at cybercrime.gov.in. Recovery Helper walks you through every step."
+      },
+      "otp": {
+        "title": "Never share an OTP, PIN or CVV.",
+        "body": "Not with bank staff, police or family on the phone. Anyone who asks for one is a scammer."
+      }
+    },
+    "whereTitle": "Where answers come from",
+    "whereBody": "Hunter answers from official safety advice by RBI, NPCI, CERT-In and the National Cyber Crime portal. Each answer shows its source.",
+    "popular": "Popular questions",
+    "lostTitle": "Already lost money?",
+    "lostBody": "Call 1930 right away. Recovery Helper tells you what to do next."
+  },
+  "school": {
+    "subtitle": "Two minutes a day to spot scams before they spot you.",
+    "level": "Level 4",
+    "levelValue": "Sharp eye",
+    "streak": "Streak",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "challenge": "Today's challenge · {{n}} of {{total}}",
+    "question": "Scam or safe?",
+    "scam": "Scam",
+    "safe": "Safe",
+    "right": "Right!",
+    "wrong": "Not quite — it's {{answer}}.",
+    "next": "Next",
+    "finish": "See my score",
+    "readIt": "Read it to me",
+    "finished": "{{score}} of {{total}} right today",
+    "finishedBody": "Come back tomorrow to keep your streak going.",
+    "card": {
+      "kycSms": {
+        "from": "SMS · VM-SBIKYC",
+        "text": "Dear customer, your SBI KYC has expired. Update in 24 hrs or account will be blocked: sbi-kyc-verify.in",
+        "why": "It rushes you and the link is not sbi.co.in. Banks never ask for KYC by SMS link."
+      },
+      "bankAlert": {
+        "from": "SMS · AX-SBIINB",
+        "text": "Rs 2,450.00 debited from A/c XX4417 on 08-12 to Ravi Kumar. Not you? Call 1800 1234 (SBI).",
+        "why": "It only tells you about a payment you made and gives the official helpline. No link, no request."
+      },
+      "electricity": {
+        "from": "SMS · +91 98xxx x4410",
+        "text": "Dear consumer, your TNEB electricity will be disconnected tonight at 9:30 pm as last month bill was not updated. Call officer 98xxx x4410.",
+        "why": "Electricity boards never message from personal numbers or ask you to call an \"officer\". The 9:30 pm deadline is meant to scare you."
+      },
+      "parcel": {
+        "from": "WhatsApp · +91 63xxx x2207",
+        "text": "India Post: Your parcel is held due to incomplete address. Pay ₹25 to redeliver: indiapost-redeliver.co",
+        "why": "A small fee is the hook — the fake page steals your card details. India Post's website is indiapost.gov.in."
+      },
+      "salary": {
+        "from": "SMS · JD-HDFCBK",
+        "text": "Salary of Rs 42,850.00 credited to your A/c XX4417 on 01-12. Avl bal Rs 58,310.20.",
+        "why": "Money coming in, from the bank's own sender, with nothing asked of you."
+      }
+    },
+    "lessons": "Lessons",
+    "state": {
+      "done": "Done",
+      "progress": "3 of 5",
+      "new": "New"
+    },
+    "lesson": {
+      "digitalArrest": {
+        "title": "Digital arrest",
+        "sub": "Fake police on video calls",
+        "body": "Scammers dress as police or CBI on video calls and claim your Aadhaar was used in a crime. They keep you on the call for hours and ask for money to \"verify\". Real police never do this. Cut the call and call 1930."
+      },
+      "qrTricks": {
+        "title": "QR code tricks",
+        "sub": "Scanning to \"receive\" money",
+        "body": "Scanning a QR code is only ever for paying. Anyone who asks you to scan to receive money is trying to take it. Also watch for fake QR stickers pasted over a shop's real one."
+      },
+      "kyc": {
+        "title": "Fake KYC",
+        "sub": "\"Your account will be blocked\"",
+        "body": "Banks update KYC at the branch or in their own app — never through an SMS link. Check the website name letter by letter: sbi.co.in is real, sbi-kyc-verify.in is not."
+      },
+      "jobs": {
+        "title": "Job and task scams",
+        "sub": "\"Like videos and earn\"",
+        "body": "You are paid a little for easy tasks, then asked to deposit money to unlock more. The deposits never come back. Real employers never ask you to pay."
+      },
+      "voiceClone": {
+        "title": "AI voice clones",
+        "sub": "A family member's voice asking for help",
+        "body": "AI can copy a voice from a short clip. If \"family\" calls asking for urgent money, hang up and call them back on the number you know. Agree on a family code word."
+      },
+      "olx": {
+        "title": "OLX buyer scams",
+        "sub": "\"I'm in the army, I'll pay first\"",
+        "body": "Fake buyers send QR codes or money requests and say it will pay you. It does the opposite. Only accept money to your UPI ID and check your bank app before handing over anything."
+      }
+    }
+  },
+  "report2": {
+    "subtitle": "{{formatted}} people have reported scams this month. Your report warns everyone.",
+    "what": "What are you reporting?",
+    "target": {
+      "phone": "Phone",
+      "upi": "UPI ID",
+      "link": "Website",
+      "qr": "QR code",
+      "app": "App"
+    },
+    "label": {
+      "phone": "Phone number",
+      "upi": "UPI ID",
+      "link": "Website link",
+      "qr": "What the QR code showed",
+      "app": "App or group name"
+    },
+    "placeholder": {
+      "phone": "+91 70000 01180",
+      "upi": "name@bank",
+      "link": "example-site.in",
+      "qr": "Name or UPI ID shown after scanning",
+      "app": "e.g. a Telegram group name"
+    },
+    "kind": "What kind of scam?",
+    "kinds": {
+      "police": "Fake police or CBI",
+      "bank": "Fake bank or KYC",
+      "care": "Fake customer care",
+      "job": "Job or task scam",
+      "other": "Something else"
+    },
+    "story": "What happened? (optional)",
+    "screenshot": "Add a screenshot",
+    "send": "Send report",
+    "needValue": "Type what you are reporting.",
+    "needKind": "Choose the kind of scam.",
+    "private": "Your name and number are never shown to anyone.",
+    "sentTitle": "Thank you — report sent",
+    "sentBody": "We check every report. Once confirmed, everyone using Hunter's Shield is warned about it.",
+    "reference": "Reference {{ref}}",
+    "most": "Most reported this week",
+    "type": {
+      "upiArrest": "UPI ID · digital arrest",
+      "siteKyc": "Website · fake KYC",
+      "phoneCare": "Phone · fake customer care",
+      "appTask": "App · task scam"
+    }
+  },
+  "family": {
+    "subtitle": "Family members who get an alert when a risky payment is stopped.",
+    "invite": "Invite a family member",
+    "protectsMe": "People who protect me",
+    "iProtect": "People I protect",
+    "relation": {
+      "son": "Son",
+      "daughter": "Daughter",
+      "mother": "Mother",
+      "father": "Father"
+    },
+    "active": "Active",
+    "since": "protected since {{month}}",
+    "rule": {
+      "alertScam": "Alert him when a scam is stopped",
+      "approveHolds": "He can approve payments on hold",
+      "bigPayments": "Alert him for payments above {{amount}}",
+      "seeReport": "He can see my Safety Report"
+    },
+    "neverSee": "{{name}} only sees alerts and the Safety Report. He can never see your balance or move your money.",
+    "stat": {
+      "safe": "safe payments",
+      "warnings": "warnings",
+      "scams": "scams"
+    },
+    "waiting": "Payment waiting for your OK",
+    "waitingDetail": "{{amount}} to a new receiver · {{minutes}} min left",
+    "review": "Review",
+    "inviteTitle": "Invite someone",
+    "inviteBody": "Send a link to a parent or relative. Once they accept, you'll get their alerts and they'll get yours, if you both choose.",
+    "whatsapp": "Share on WhatsApp",
+    "copyLink": "Copy invite link",
+    "copied": "Link copied",
+    "inviteText": "Join me on Hunter's Shield so we can look out for each other's payments: {{link}}"
+  },
+  "alert": {
+    "signedInAs": "Signed in as {{name}} · Family alert",
+    "label": "Family alert · {{time}}",
+    "title": "Your mother {{name}} was targeted by a scam",
+    "body": "A fake CBI officer asked her to pay {{amount}}. Hunter Guardian cut the call and stopped the payment.",
+    "safe": "Her money is safe.",
+    "call": "Call {{name}} now",
+    "seeWhat": "See what happened",
+    "howTitle": "How you can help",
+    "how": {
+      "noBlame": "Call her and tell her she did nothing wrong",
+      "noMoney": "Remind her: real officers never ask for money on calls",
+      "complaint": "Help her send the complaint that is ready"
+    },
+    "helpSend": "Help send the complaint",
+    "waitingTitle": "Payment waiting for your OK",
+    "to": "to {{name}}",
+    "waitingDetail": "{{name}} · new receiver · held {{minutes}} min ago",
+    "approve": "Approve",
+    "stop": "Stop payment",
+    "approved": "Approved. {{name}}'s payment is going through.",
+    "stopped": "Stopped. {{name}}'s money stays in her account.",
+    "autoCancel": "If you do nothing, the payment is cancelled in {{time}}."
+  },
+  "recovery": {
+    "title": "Lost money to a scam? Act in the first hour.",
+    "body": "Money reported quickly has the best chance of being stopped before scammers move it. We'll do this with you, step by step.",
+    "since": "Time since payment",
+    "firstHour": "Within the first hour",
+    "stillAct": "Still worth acting now",
+    "steps": "Your recovery steps",
+    "done": "Done",
+    "step": {
+      "pause": {
+        "title": "Stop more payments",
+        "body": "All payments paused for 24 hours. Done."
+      },
+      "call": {
+        "title": "Call the 1930 cyber-crime helpline",
+        "body": "Tell them you lost {{amount}}. Your details are on this screen."
+      },
+      "complaint": {
+        "title": "File the complaint online",
+        "body": "cybercrime.gov.in · we wrote it for you"
+      },
+      "bank": {
+        "title": "Tell your bank",
+        "body": "A dispute letter for SBI is ready"
+      },
+      "evidence": {
+        "title": "Keep the evidence safe",
+        "body": "Screenshots, numbers and times saved in the Evidence Locker"
+      }
+    },
+    "call": "Call 1930",
+    "review": "Review",
+    "open": "Open",
+    "which": "Which payment was the scam?",
+    "when": {
+      "today": "Today, 10:02 am",
+      "dec8": "8 Dec, 9:30 am"
+    },
+    "notAlone": "You are not alone",
+    "notAloneBody": "Scammers trick careful people every day. Reporting fast is the best thing you can do now.",
+    "alert": "Alert {{name}}",
+    "told": "{{name}} has been told. He'll call you soon.",
+    "callNow": "Call 1930 now"
+  },
+  "complaint": {
+    "title": "Your complaint is ready",
+    "subtitle": "Read it, change anything you like, then send it yourself.",
+    "notSent": "Draft · not sent yet",
+    "sentBadge": "Ready on the portal",
+    "heading": "Complaint · National Cyber Crime Reporting Portal",
+    "edit": "Edit",
+    "doneEditing": "Done",
+    "field": {
+      "complainant": "Complainant",
+      "type": "Type of fraud",
+      "when": "Date and time",
+      "amount": "Amount asked",
+      "caller": "Caller number",
+      "upi": "Scammer UPI ID"
+    },
+    "typeValue": "Impersonation · \"digital arrest\" call",
+    "whenValue": "10 Dec 2026, 11:17 – 11:42 am",
+    "amountValue": "{{amount}} (stopped, not paid)",
+    "what": "What happened",
+    "story": "On 10 December at 11:17 am I received a video call from {{caller}}. The caller said he was a CBI officer and that my bank account was linked to a money-laundering case. He told me to transfer {{amount}} to {{upi}}, calling it a safe RBI account. My payment app stopped the payment and asked the caller for his official details, after which he disconnected. I request action against this number and UPI ID.",
+    "written": "Written by Hunter's Shield from your call and payment details. You can change any word.",
+    "evidence_one": "Evidence attached · {{count}} file",
+    "evidence_other": "Evidence attached · {{count}} files",
+    "sealed": "Each file is sealed with a digital fingerprint.",
+    "sendTo": "Send to",
+    "to": {
+      "portal": "cybercrime.gov.in",
+      "portalSub": "National Cyber Crime Reporting Portal",
+      "bank": "State Bank of India",
+      "bankSub": "To block the scammer's UPI ID",
+      "family": "Copy to {{name}}",
+      "familySub": "Your Family Guardian"
+    },
+    "send": "Send complaint",
+    "autoOff": "Nothing is ever sent on its own, so a mistake never becomes a complaint.",
+    "sentTitle": "Complaint copied",
+    "sentBody": "The portal is open in a new tab. Paste the complaint there and attach the files from your Evidence Locker.",
+    "openPortal": "Open cybercrime.gov.in",
+    "bankNote": "SBI gets a dispute letter to block the UPI ID",
+    "familyNote": "{{name}} gets a copy so he can help"
+  },
+  "evidence": {
+    "title": "Evidence Locker",
+    "subtitle": "Proof of every scam, sealed so no one can change it.",
+    "add": "Add evidence",
+    "justAdded": "Just added",
+    "localOnly": "Fingerprint made on this phone. It is saved to the blockchain once you're online.",
+    "kind": {
+      "digitalArrest": "Digital arrest call",
+      "kyc": "Fake KYC message",
+      "fakeQr": "Fake shop QR sticker"
+    },
+    "files_one": "{{count}} file",
+    "files_other": "{{count}} files",
+    "state": {
+      "complaintReady": "complaint ready",
+      "reported": "reported"
+    },
+    "filesOf": "{{name}} · files",
+    "sealedBadge": "Sealed ✓",
+    "share": "Share with police",
+    "shareText": "Evidence from Hunter's Shield. Each file's fingerprint:\n{{files}}",
+    "howTitle": "How the seal works",
+    "howBody": "Each file gets a digital fingerprint. The fingerprint is saved on a public blockchain (Polygon). If anyone changes even one pixel, the fingerprint will not match.",
+    "fingerprint": "Fingerprint",
+    "savedOn": "Saved on",
+    "status": "Status",
+    "unchanged": "Verified, unchanged",
+    "checkAgain": "Check the seal again",
+    "stillMatches": "Still matches. Nothing has been changed."
+  },
+  "notes": {
+    "readAll": "Mark all as read",
+    "filter": "Show",
+    "type": {
+      "all": "All",
+      "safety": "Safety",
+      "payments": "Payments",
+      "family": "Family"
+    },
+    "today": "Today",
+    "earlier": "Earlier",
+    "unread": "Not read yet",
+    "alertMe": "Alert me about",
+    "pref": {
+      "stopped": "Scams stopped",
+      "every": "Every payment",
+      "near": "New scams near me",
+      "monthly": "Monthly report"
+    },
+    "item": {
+      "scamStopped": {
+        "title": "Scam stopped · ₹48,000 saved",
+        "body": "Hunter Guardian cut a fake CBI call and cancelled the payment."
+      },
+      "complaintReady": {
+        "title": "Complaint is ready to send",
+        "body": "Review it and send it to cybercrime.gov.in."
+      },
+      "sentRavi": {
+        "title": "₹1,500 sent to Ravi Kumar",
+        "body": "Checked and safe."
+      },
+      "ammaHold": {
+        "title": "Amma's payment needs your OK",
+        "body": "₹6,000 to a new receiver is on hold."
+      },
+      "nearYou": {
+        "title": "New scam near Coimbatore",
+        "body": "Fake electricity bill messages are spreading. Don't call the number in them."
+      },
+      "report": {
+        "title": "Your November Safety Report is ready",
+        "body": "38 payments checked, 0 scams. Listen to the summary."
+      }
+    }
+  },
+  "profile": {
+    "protectedFor_one": "Protected for {{count}} day",
+    "protectedFor_other": "Protected for {{count}} days",
+    "level": "Scam School · Level 4",
+    "edit": "Edit profile",
+    "stat": {
+      "saved": "Money saved from scams",
+      "checked": "Payments checked",
+      "reported": "Scams you reported",
+      "family": "Family protected"
+    },
+    "people_one": "{{count}} person",
+    "people_other": "{{count}} people",
+    "account": "My account",
+    "app": "App",
+    "banks": "Bank accounts",
+    "banksValue": "SBI ••{{last4}} · primary",
+    "myQr": "My QR and UPI ID",
+    "familyValue": "Arjun, Amma",
+    "limitsValue": "Learned from your habits",
+    "evidenceValue_one": "{{count}} case sealed",
+    "evidenceValue_other": "{{count}} cases sealed",
+    "shop": "Shop mode",
+    "off": "Off",
+    "demo": "Demo Control Panel",
+    "demoBadge": "Demo",
+    "bankRoom": "Open the Bank Control Room"
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Choose how Hunter protects you. Safe defaults are already on.",
+    "guardian": "Hunter Guardian",
+    "stepIn": "Step in during risky payments",
+    "stepInSub": "Guardian talks to you before you enter your PIN.",
+    "holdCalls": "Hold and cut scam calls",
+    "holdCallsSub": "Works in the Android app as your phone app. Shown as a demo on the web.",
+    "autoComplaint": "Send complaints by itself",
+    "autoComplaintSub": "Off: Guardian drafts it and you send it with one tap.",
+    "askLevel": "How often should Hunter check with you?",
+    "level": {
+      "less": "Less",
+      "balanced": "Balanced",
+      "more": "More"
+    },
+    "levelSub": {
+      "less": "Asks only when a scam is very likely. Fewer pop-ups, a little more risk.",
+      "balanced": "Asks only when something is really unusual for you, so you don't get too many pop-ups.",
+      "more": "Asks about anything new or large. Good while you are learning."
+    },
+    "voice": "Voice and language",
+    "appLanguage": "App language",
+    "voiceName": "Guardian's voice",
+    "voiceValue": "Calm · female",
+    "bigText": "Big text and buttons",
+    "payments": "Payments",
+    "limitsSub": "Your normal amounts and times",
+    "cooling": "Cooling time for new receivers",
+    "coolingSub": "Wait 10 minutes before a big first payment.",
+    "security": "Security",
+    "fingerprint": "Open app with fingerprint",
+    "changePin": "Change app PIN",
+    "devices": "Logged-in devices",
+    "devicesValue": "This phone and 1 laptop",
+    "help": "Help",
+    "helpQ": "Help and questions",
+    "about": "About Hunter's Shield",
+    "version": "Version 1.0"
+  },
+  "limits": {
+    "title": "Smart limits",
+    "subtitle": "Hunter learned what is normal for you from 6 months of payments. Anything far outside this gets a second look.",
+    "patternLabel": "Your pattern",
+    "pattern": "Home and family payments",
+    "patternBody": "Mostly small daytime payments to people you know. A large night payment to a stranger is unusual for you.",
+    "checkAbove": "Check payments above",
+    "suggest": "Hunter suggests {{you}} for you. A shop owner might set {{shop}}.",
+    "daily": "Daily total",
+    "dailyOf": "{{spent}} of your usual {{usual}}",
+    "dailyWhy": "Going far over your daily total in one hour is a common scam sign.",
+    "when": "When you usually pay",
+    "whenDay": "You pay mostly between 9 am and 7 pm",
+    "whenNight": "You pay mostly in the evening and at night",
+    "busy": "Busy for you",
+    "unusual": "Unusual, checked more",
+    "nightShift": "I work night shifts",
+    "people": "People you pay often",
+    "peopleSub": "Payments to these people get fewer checks.",
+    "remove": "Remove {{name}}",
+    "addLabel": "Add a name or UPI ID",
+    "add": "Add",
+    "save": "Save",
+    "saved": "Saved. Hunter will use these from your next payment."
+  },
+  "privacy": {
+    "title": "Permissions and privacy",
+    "subtitle": "What Hunter can use, why it needs it, and what it never does.",
+    "permissions": "Permissions",
+    "perm": {
+      "microphone": "Microphone",
+      "camera": "Camera",
+      "notifications": "Notifications",
+      "geolocation": "Rough location",
+      "calls": "Calls and SMS"
+    },
+    "why": {
+      "microphone": "To talk with Guardian and Ask Hunter.",
+      "camera": "To scan QR codes.",
+      "notifications": "To warn you and your family fast.",
+      "geolocation": "City only, for scam alerts near you.",
+      "calls": "Android app only. Not possible in a web browser."
+    },
+    "allow": "Allow",
+    "state": {
+      "granted": "Allowed",
+      "denied": "Blocked",
+      "prompt": "Ask each time",
+      "unsupported": "Not on this device"
+    },
+    "androidApp": "Android app",
+    "deniedHelp": "To allow something you blocked, open your browser's site settings (the icon next to the web address).",
+    "promises": "Our promises",
+    "promise": {
+      "pin": "We never read your PIN or passwords.",
+      "sell": "We never sell your data or show ads.",
+      "chain": "Only a fingerprint (a code) goes on the blockchain, never your name or numbers.",
+      "calls": "Calls are checked on your phone and not recorded unless you say so."
+    },
+    "dpdp": "Follows India's Digital Personal Data Protection Act, 2023.",
+    "yourData": "Your data",
+    "share": "Help improve scam detection",
+    "shareSub": "Share scam patterns without your name.",
+    "download": "Download my data",
+    "delete": "Delete my account and data",
+    "deleteTitle": "Delete everything on this device?",
+    "deleteBody": "Your profile, settings and saved checks will be removed and you will be logged out. This cannot be undone.",
+    "deleteYes": "Yes, delete everything",
+    "keep": "Keep my account"
+  },
+  "demo": {
+    "badge": "Demo",
+    "title": "Demo Control Panel",
+    "subtitle": "Act out scam calls, messages and phone events to show what Hunter does. Only fake data is used.",
+    "step1": "1. Start a scene",
+    "step2": "2. Pick the person",
+    "step3": "3. Tune the scene",
+    "play": "Play {{name}}",
+    "scene": {
+      "arrest": {
+        "title": "Fake CBI \"digital arrest\" call",
+        "sub": "Caller says she must pay {{amount}} now"
+      },
+      "kyc": {
+        "title": "Fake KYC SMS with link",
+        "sub": "\"Your account will be blocked today\""
+      },
+      "screen": {
+        "title": "Screen sharing app opened",
+        "sub": "\"Support person\" asks to see the screen"
+      },
+      "sim": {
+        "title": "SIM changed 2 hours ago",
+        "sub": "Then a large payment is tried"
+      },
+      "qr": {
+        "title": "Swapped QR sticker at a shop",
+        "sub": "Name on QR doesn't match the shop"
+      }
+    },
+    "person": {
+      "meena": {
+        "name": "Meena, 58",
+        "sub": "Retired teacher · Tamil"
+      },
+      "ravi": {
+        "name": "Ravi, 34",
+        "sub": "Shop owner · Hindi"
+      },
+      "divya": {
+        "name": "Divya, 27",
+        "sub": "Night-shift nurse"
+      },
+      "aakash": {
+        "name": "Aakash, 19",
+        "sub": "New user · student"
+      }
+    },
+    "amount": "Amount (₹)",
+    "time": "Time of day",
+    "hardness": "How hard to spot (L1 easy → L5 very hard)",
+    "flag": {
+      "onCall": "Caller on call",
+      "newReceiver": "New receiver",
+      "familyOnline": "Family online"
+    },
+    "log": "Live log",
+    "reset": "Reset demo",
+    "empty": "Play a scene to see what Hunter does, step by step."
+  },
+  "bank": {
+    "title": "Bank Control Room",
+    "demoBank": "Demo bank:",
+    "sections": "Sections",
+    "nav": {
+      "live": "Live payments",
+      "map": "Scam account map",
+      "trends": "Trends",
+      "audit": "Audit check and SDK"
+    },
+    "stat": {
+      "checked": "Payments checked today",
+      "stopped": "Scams stopped",
+      "saved": "Money saved",
+      "falseAlarms": "Stops per 100 real payments"
+    },
+    "flagged": "Flagged right now",
+    "live": "Live",
+    "col": {
+      "time": "Time",
+      "payment": "Payment",
+      "score": "Score",
+      "action": "Action"
+    },
+    "why": {
+      "arrest": "On a call · digital arrest pattern",
+      "split": "Split payments · mule account",
+      "qr": "QR name mismatch",
+      "sim": "SIM swapped 2 hours ago",
+      "newId": "Receiver made 2 days ago",
+      "care": "Fake customer care pattern"
+    },
+    "action": {
+      "blocked": "Blocked",
+      "asked": "Asked user",
+      "family": "Family OK"
+    },
+    "mapTitle": "Scam account map",
+    "mapBody": "One collector account linked to 6 mule accounts and 41 victims.",
+    "legend": {
+      "collector": "Collector",
+      "mule": "Mule account",
+      "victim": "Victim"
+    },
+    "freeze": "Freeze all 7 accounts",
+    "frozen": "All 7 accounts frozen. Banks and NPCI have been told.",
+    "trends": "Scams this week",
+    "trendsLabel": "Scams stopped each day: {{list}}",
+    "day": {
+      "0": "Mon",
+      "1": "Tue",
+      "2": "Wed",
+      "3": "Thu",
+      "4": "Fri",
+      "5": "Sat",
+      "6": "Sun"
+    },
+    "share": {
+      "arrest": "Digital arrest",
+      "kyc": "Fake KYC",
+      "qr": "QR swap",
+      "other": "Other"
+    },
+    "audit": "Audit check and SDK",
+    "matches": "Today's records match the blockchain",
+    "copy": "Copy",
+    "sdk": "Banks add Hunter Engine with one API call."
   }
 }

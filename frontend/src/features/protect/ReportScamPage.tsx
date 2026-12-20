@@ -1,0 +1,124 @@
+import { CircleCheck, ImagePlus, ShieldCheck } from 'lucide-react'
+import { useRef, useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useSearchParams } from 'react-router'
+import { Button, ButtonLink, Card, ChipGroup, PageHeader, Segmented, TextField } from '../../components/ui'
+
+type Target = 'phone' | 'upi' | 'link' | 'qr' | 'app'
+const KINDS = ['police', 'bank', 'care', 'job', 'other'] as const
+type Kind = (typeof KINDS)[number]
+
+const MOST_REPORTED = [
+  { count: 142, what: 'rbi.safe.acc@ybl', type: 'upiArrest' },
+  { count: 98, what: 'sbi-kyc-verify.in', type: 'siteKyc' },
+  { count: 76, what: '+91 70xxx x1180', type: 'phoneCare' },
+  { count: 41, what: '"Earn ₹5,000 daily" Telegram group', type: 'appTask' },
+] as const
+
+/** Report a scammer so everyone else gets warned. The person's name is never shown. */
+export function ReportScamPage() {
+  const { t } = useTranslation()
+  const [params] = useSearchParams()
+  const initial: Target = params.get('upi') ? 'upi' : params.get('link') ? 'link' : 'phone'
+  const [target, setTarget] = useState<Target>(initial)
+  const [value, setValue] = useState(params.get('upi') ?? params.get('link') ?? params.get('phone') ?? '')
+  const [kind, setKind] = useState<Kind | null>(null)
+  const [story, setStory] = useState('')
+  const [file, setFile] = useState<string | null>(null)
+  const [sent, setSent] = useState<string | null>(null)
+  const [touched, setTouched] = useState(false)
+  const fileRef = useRef<HTMLInputElement>(null)
+
+  const onSubmit = (e: FormEvent) => {
+    e.preventDefault()
+    setTouched(true)
+    if (!value.trim() || !kind) return
+    // Part A: shown as sent. From step 19 reports go to the Shared Scam List, checked before they are added.
+    setSent(`HS-${Date.now().toString(36).toUpperCase().slice(-6)}`)
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader title={t('nav.reportScam')} subtitle={t('report2.subtitle', { count: 12480, formatted: (12480).toLocaleString('en-IN') })} backTo="/" />
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(300px,0.8fr)]">
+        {sent ? (
+          <Card padding="lg" className="flex flex-col items-center gap-3 text-center" role="status">
+            <CircleCheck size={48} aria-hidden className="text-safe-600" />
+            <h2 className="m-0 text-2xl font-extrabold">{t('report2.sentTitle')}</h2>
+            <p className="m-0 max-w-sm text-ink-muted">{t('report2.sentBody')}</p>
+            <span className="rounded-full bg-surface-soft px-3 py-1 text-sm font-bold">{t('report2.reference', { ref: sent })}</span>
+            <ButtonLink to="/" variant="secondary">
+              {t('stopped.home')}
+            </ButtonLink>
+          </Card>
+        ) : (
+          <Card padding="lg">
+            <form noValidate onSubmit={onSubmit} className="flex flex-col gap-5">
+              <div className="flex flex-col gap-2">
+                <span className="text-sm font-bold">{t('report2.what')}</span>
+                <Segmented
+                  label={t('report2.what')}
+                  value={target}
+                  onChange={(v) => {
+                    setTarget(v)
+                    setValue('')
+                  }}
+                  options={(['phone', 'upi', 'link', 'qr', 'app'] as const).map((v) => ({ value: v, label: t(`report2.target.${v}`) }))}
+                />
+              </div>
+              <TextField
+                label={t(`report2.label.${target}`)}
+                placeholder={t(`report2.placeholder.${target}`)}
+                value={value}
+                onChange={(e) => setValue(e.target.value)}
+                error={touched && !value.trim() ? t('report2.needValue') : undefined}
+              />
+              <div className="flex flex-col gap-1">
+                <ChipGroup label={t('report2.kind')} options={KINDS.map((k) => ({ value: k, label: t(`report2.kinds.${k}`) }))} value={kind} onChange={setKind} />
+                {touched && !kind ? (
+                  <span role="alert" className="text-[13px] font-semibold text-danger-600">
+                    {t('report2.needKind')}
+                  </span>
+                ) : null}
+              </div>
+              <label className="flex flex-col gap-2">
+                <span className="text-sm font-bold">{t('report2.story')}</span>
+                <textarea
+                  rows={3}
+                  value={story}
+                  onChange={(e) => setStory(e.target.value)}
+                  className="resize-y rounded-2xl border border-line bg-white p-4 text-[15px] outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
+                />
+              </label>
+              <Button variant="secondary" icon={<ImagePlus size={18} aria-hidden />} onClick={() => fileRef.current?.click()} className="self-start">
+                {file ?? t('report2.screenshot')}
+              </Button>
+              <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => setFile(e.target.files?.[0]?.name ?? null)} />
+              <Button type="submit" size="lg" block>
+                {t('report2.send')}
+              </Button>
+              <p className="m-0 flex items-center gap-2 text-xs text-ink-muted">
+                <ShieldCheck size={14} aria-hidden />
+                {t('report2.private')}
+              </p>
+            </form>
+          </Card>
+        )}
+        <Card className="flex flex-col gap-1">
+          <h2 className="m-0 mb-2 text-base font-extrabold">{t('report2.most')}</h2>
+          <ol className="m-0 list-none p-0">
+            {MOST_REPORTED.map((r) => (
+              <li key={r.what} className="flex items-center gap-3 border-b border-line py-3 last:border-0">
+                <span className="font-display w-12 shrink-0 text-xl font-extrabold text-danger-600">{r.count}</span>
+                <span className="flex min-w-0 flex-col">
+                  <span className="truncate text-sm font-bold">{r.what}</span>
+                  <span className="text-xs text-ink-muted">{t(`report2.type.${r.type}`)}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+        </Card>
+      </div>
+    </div>
+  )
+}

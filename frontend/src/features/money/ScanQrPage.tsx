@@ -186,7 +186,7 @@ export function ScanQrPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title={t('scan.laptopTitle')} crumbs={[{ label: t('nav.home'), to: '/' }]} />
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(300px,0.8fr)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(300px,0.8fr)]">
         <div className="grid gap-6 xl:grid-cols-2">
           <Card padding="lg" className="flex flex-col items-center gap-4">
             <h2 className="m-0 self-start text-base font-extrabold">{t('scan.laptopCamera')}</h2>

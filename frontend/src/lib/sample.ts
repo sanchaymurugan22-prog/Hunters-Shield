@@ -166,3 +166,60 @@ export const SAMPLE_MONTH = { month: '2026-12', safe: 42, warned: 4, stopped: 1,
 
 /** UPI IDs that people have reported as scams (the Shared Scam List, step 19). */
 export const REPORTED_UPI: Record<string, number> = { 'rbi.safe.acc@ybl': 2, 'kyc.update.help@axl': 7 }
+
+/**
+ * What the bank network says about a UPI ID: the verified account name, how old the ID is,
+ * and how many scam reports it has. Part A sample; from step 14 it comes from the backend.
+ */
+export interface UpiRecord {
+  name: string
+  ageDays: number
+  reports: number
+}
+
+export const UPI_REGISTRY: Record<string, UpiRecord> = {
+  'lakshmi.r@oksbi': { name: 'Lakshmi Raghavan', ageDays: 2190, reports: 0 },
+  'ravi.kumar@okhdfc': { name: 'Ravi Kumar', ageDays: 1100, reports: 0 },
+  'annastores@ybl': { name: 'Anna Stores', ageDays: 1460, reports: 0 },
+  'priya.n@okicici': { name: 'Priya N', ageDays: 1825, reports: 0 },
+  'ganeshsweets@paytm': { name: 'Ganesh Sweets', ageDays: 730, reports: 0 },
+  'arjun.r@oksbi': { name: 'Arjun Raghavan', ageDays: 2555, reports: 0 },
+  'rahul.traders@okaxis': { name: 'Rahul Traders', ageDays: 5, reports: 1 },
+  'rbi.safe.acc@ybl': { name: 'RBI Safe Account', ageDays: 3, reports: 2 },
+  'kyc.update.help@axl': { name: 'KYC Help Desk', ageDays: 9, reports: 7 },
+}
+
+/** The person's usual payment size, learned from their history (rupees). */
+export const USUAL_PAYMENT = 8000
+
+/** A fake QR sticker: it says "Anna Stores", but the money goes to someone else. */
+export const FAKE_SHOP_QR = 'upi://pay?pa=rahul.traders@okaxis&pn=Anna%20Stores&cu=INR'
+
+/** Safety Report figures for each period. */
+export const REPORT = {
+  week: { checked: 11, stopped: 1, saved: 48000, falseAlarms: 0, safe: 9, warned: 1 },
+  month: { checked: 47, stopped: 1, saved: 48000, falseAlarms: 0, safe: 42, warned: 4 },
+  half: { checked: 268, stopped: 2, saved: 61500, falseAlarms: 1, safe: 251, warned: 15 },
+} as const
+
+export const MONTHLY = [
+  { month: '2026-07', paid: 32000, blocked: 0, level: 72 },
+  { month: '2026-08', paid: 35500, blocked: 0, level: 78 },
+  { month: '2026-09', paid: 31200, blocked: 13500, level: 83 },
+  { month: '2026-10', paid: 38900, blocked: 0, level: 88 },
+  { month: '2026-11', paid: 36400, blocked: 0, level: 92 },
+  { month: '2026-12', paid: 38500, blocked: 48000, level: 96 },
+] as const
+
+export const SPENDING = [
+  { key: 'family', amount: 14500 },
+  { key: 'shops', amount: 11200 },
+  { key: 'bills', amount: 7800 },
+  { key: 'other', amount: 5000 },
+] as const
+
+/** How often the person pays at each time of day (0–1), learned from their history. */
+export const PAY_PATTERN = {
+  weekdays: [0.02, 0, 0.05, 0.55, 0.7, 0.45, 0.8, 0.35],
+  weekends: [0.04, 0, 0.02, 0.35, 0.9, 0.75, 0.6, 0.5],
+} as const

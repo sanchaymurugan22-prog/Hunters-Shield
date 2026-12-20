@@ -48,7 +48,7 @@ export function ReceivePage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title={t('receive.title')} subtitle={t('receive.subtitle')} backTo="/" />
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.9fr)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.9fr)]">
         <Card padding="lg" className="flex flex-col items-center gap-4 text-center">
           <span className="flex size-14 items-center justify-center rounded-full bg-[linear-gradient(145deg,#0a1a3f_0%,#1b2c78_100%)] text-lg font-bold text-white">
             {initials(name)}

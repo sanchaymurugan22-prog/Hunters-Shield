@@ -18,10 +18,10 @@ afterEach(async () => {
 })
 
 describe('app frame', () => {
-  it('shows a placeholder for a screen that is not built yet, with its build step', async () => {
-    renderAt('/safety-report')
-    expect(await screen.findByRole('heading', { level: 1, name: 'Safety Report' })).toBeInTheDocument()
-    expect(screen.getByText('Coming in step 7')).toBeInTheDocument()
+  it('opens a protection screen inside the app frame', async () => {
+    renderAt('/scanner')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Scam Scanner' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Scam Scanner', current: 'page' })).toBeInTheDocument()
   })
 
   it('marks the current page in the laptop menu and the phone menu', async () => {
@@ -35,8 +35,8 @@ describe('app frame', () => {
   })
 
   it('opens payment-flow screens without any menus', async () => {
-    renderAt('/pay/amount')
-    expect(await screen.findByRole('heading', { level: 1, name: 'Enter amount' })).toBeInTheDocument()
+    renderAt('/pay/guardian')
+    expect(await screen.findByRole('heading', { level: 1, name: "Let's check this payment together" })).toBeInTheDocument()
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Cancel and go home' })).toHaveAttribute('href', '/')
   })

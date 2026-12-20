@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { RouterProvider } from 'react-router/dom'
 import { router } from './app/router'
 import './i18n'
+import { applySavedSettings } from './features/settings/settings'
 import './styles/index.css'
 
 const queryClient = new QueryClient({
@@ -14,6 +15,8 @@ const queryClient = new QueryClient({
 
 const root = document.getElementById('root')
 if (!root) throw new Error('Root element #root is missing from index.html')
+
+applySavedSettings()
 
 createRoot(root).render(
   <StrictMode>

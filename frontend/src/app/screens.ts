@@ -55,13 +55,13 @@ export const SCREENS: readonly Screen[] = [
   { id: 'systemCheck', path: '/system', title: 'System check', layout: 'app', step: 2 },
 
   // Payment flow: full attention, no menus
-  { id: 'qrCheck', path: '/pay/qr-check', title: 'QR Check warning', layout: 'focus', step: 7, phone: 13, laptop: 12 },
-  { id: 'amount', path: '/pay/amount', title: 'Enter amount', layout: 'focus', step: 7, phone: 14, laptop: 13 },
-  { id: 'pinGreen', path: '/pay/pin', title: 'Green: enter PIN', layout: 'focus', step: 7, phone: 15, laptop: 14 },
-  { id: 'amberWarning', path: '/pay/warning', title: 'Amber warning', layout: 'focus', step: 7, phone: 16, laptop: 15 },
+  { id: 'qrCheck', path: '/pay/qr-check', title: 'QR Check warning', layout: 'app', step: 7, phone: 13, laptop: 12 },
+  { id: 'amount', path: '/pay/amount', title: 'Enter amount', layout: 'app', step: 7, phone: 14, laptop: 13 },
+  { id: 'pinGreen', path: '/pay/pin', title: 'Green: enter PIN', layout: 'app', step: 7, phone: 15, laptop: 14 },
+  { id: 'amberWarning', path: '/pay/warning', title: 'Amber warning', layout: 'app', step: 7, phone: 16, laptop: 15 },
   { id: 'guardian', path: '/pay/guardian', title: 'Red: Hunter Guardian', layout: 'focus', step: 7, phone: 17, laptop: 16 },
-  { id: 'scamStopped', path: '/pay/stopped', title: 'Scam stopped', layout: 'focus', step: 7, phone: 18, laptop: 17 },
-  { id: 'paySuccess', path: '/pay/done', title: 'Payment done', layout: 'focus', step: 7, phone: 19, laptop: 18 },
+  { id: 'scamStopped', path: '/pay/stopped', title: 'Scam stopped', layout: 'app', step: 7, phone: 18, laptop: 17 },
+  { id: 'paySuccess', path: '/pay/done', title: 'Payment done', layout: 'app', step: 7, phone: 19, laptop: 18 },
   { id: 'familyAlert', path: '/family/alert', title: 'Alert on family phone', layout: 'focus', step: 9, phone: 29, laptop: 28 },
 
   // Bank and demo consoles (laptop only)

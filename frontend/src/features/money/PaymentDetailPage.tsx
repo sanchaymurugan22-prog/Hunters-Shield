@@ -148,7 +148,7 @@ export function PaymentDetailPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title={t('payment.title')} backTo="/history" crumbs={[{ label: t('nav.history'), to: '/history' }]} />
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(300px,0.7fr)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(300px,0.7fr)]">
         <div className="flex flex-col gap-6">
           <Summary payment={payment} />
           <Reasons payment={payment} />

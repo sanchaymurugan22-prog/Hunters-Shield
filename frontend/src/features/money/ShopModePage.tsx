@@ -35,7 +35,7 @@ export function ShopModePage() {
         backTo="/profile"
         actions={<Badge tone={on ? 'safe' : 'neutral'} dot>{on ? t('shop.on') : t('shop.off')}</Badge>}
       />
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(300px,0.8fr)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(300px,0.8fr)]">
         <div className="flex flex-col gap-6">
           <HeroCard className="flex flex-col gap-3">
             <span className="text-xs font-extrabold tracking-[0.8px] text-[#7ee2b0]">{t('shop.justNow')}</span>

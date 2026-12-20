@@ -26,7 +26,7 @@ export function PageHeader({ title, subtitle, backTo, crumbs, actions }: PageHea
           <ChevronLeft size={22} aria-hidden />
         </Link>
       ) : null}
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+      <div className="flex min-w-[15rem] flex-1 flex-col gap-0.5">
         {crumbs?.length ? (
           <nav aria-label={t('common.breadcrumb')} className="hidden text-sm text-ink-muted lg:block">
             {crumbs.map((c) => (

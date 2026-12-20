@@ -166,7 +166,7 @@ export function PayToPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title={t('pay.title')} backTo="/" crumbs={[{ label: t('nav.home'), to: '/' }]} />
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(320px,0.85fr)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(320px,0.85fr)]">
         <div className="flex flex-col gap-6">
           <Card padding="lg" className="flex flex-col gap-5">
             <h2 className="m-0 hidden text-xl font-extrabold lg:block">{t('pay.who')}</h2>
