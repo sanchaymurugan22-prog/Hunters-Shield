@@ -1,4 +1,4 @@
-import { Clock, Mic, Phone, PhoneOff, ShieldAlert, Sparkles } from 'lucide-react'
+import { CircleCheck, Clock, Mic, Phone, PhoneOff, ShieldAlert, Sparkles, Volume2 } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
@@ -7,7 +7,14 @@ import { cn } from '../../lib/cn'
 import { rupees } from '../../lib/format'
 import { PAYMENTS } from '../../lib/sample'
 import { useIsLaptop } from '../../lib/useMediaQuery'
+import { alertFamily, useFamily } from '../account/community'
+import { recordPayment } from '../account/ledger'
+import { useAccount } from '../account/useAccount'
+import { guardianReply, type GuardianTurn } from '../../lib/agents'
+import { endCallNow } from '../../lib/native'
+import { canListen, listen, speak, stopSpeaking } from '../../lib/voice'
 import { readPayment, savePayment, type PaymentDraft } from './draft'
+import { guardianRules, type GuardianVerdict } from './guardianRules'
 
 const FAMILY_PHONE = 'tel:+919876500011'
 
@@ -19,12 +26,13 @@ const DEMO: PaymentDraft = {
   result: { score: 94, level: 'red', reasons: PAYMENTS[0].reasons ?? [], good: [] },
 }
 
-type Step = 'asking' | 'answered' | 'callerAsked' | 'hungUp'
+type Step = 'asking' | 'thinking' | 'answered' | 'callerAsked' | 'hungUp' | 'cleared'
 
 /**
  * Red: Hunter Guardian steps in before the PIN. It puts the call on hold, asks the person
  * who wants the money and why, then asks the caller for official details. Scammers hang up.
- * Part A plays the conversation from the design; the Gemini agent and voice arrive in steps 17–18.
+ * The conversation runs on the Gemini agent when the backend is reachable, and on the same rules in the
+ * app when it is not. Guardian speaks its questions aloud and can listen to the answer.
  */
 export function GuardianPage() {
   const { t, i18n } = useTranslation()
@@ -36,8 +44,13 @@ export function GuardianPage() {
   })
   const result = draft.result!
   const [answer, setAnswer] = useState('')
-  const [said, setSaid] = useState<string | null>(null)
+  const [turns, setTurns] = useState<GuardianTurn[]>(() => [{ role: 'guardian', text: t('guardian.question') }])
   const [step, setStep] = useState<Step>('asking')
+  const [listening, setListening] = useState(false)
+  const [voiceOn, setVoiceOn] = useState(false)
+  const lang = i18n.resolvedLanguage ?? 'en'
+  const family = useFamily()
+  const me = useAccount()
   const [waitUntil, setWaitUntil] = useState<number | null>(null)
   const [now, setNow] = useState(() => Date.now())
   const english = i18n.resolvedLanguage === 'en'
@@ -59,18 +72,69 @@ export function GuardianPage() {
     return () => clearInterval(timer)
   }, [waitUntil])
 
-  const send = (text: string) => {
-    if (!text.trim()) return
-    setSaid(text.trim())
+  const say = (text: string) => {
+    if (voiceOn) speak(text, lang)
+  }
+
+  useEffect(() => () => stopSpeaking(), [])
+
+  const send = async (text: string) => {
+    const clean = text.trim()
+    if (!clean || step !== 'asking') return
+    const conversation: GuardianTurn[] = [...turns, { role: 'person', text: clean }]
+    setTurns(conversation)
     setAnswer('')
-    setStep('answered')
+    setStep('thinking')
+    const answers = conversation.filter((x) => x.role === 'person').map((x) => x.text)
+    const ai = await guardianReply({
+      amount: draft.amount,
+      payee: draft.name,
+      score: result.score,
+      reasons: result.reasons.map((r) => r.key),
+      conversation,
+      language: lang,
+    })
+    const verdict: GuardianVerdict = ai?.verdict ?? guardianRules(answers, result.score)
+    const reply = ai?.reply ?? t(verdict === 'scam' ? 'guardian.reply' : verdict === 'safe' ? 'guardian.clearReply' : 'guardian.askMore')
+    setTurns([...conversation, { role: 'guardian', text: reply }])
+    say(reply)
+    setStep(verdict === 'scam' ? 'answered' : verdict === 'safe' ? 'cleared' : 'asking')
+  }
+
+  const voiceAnswer = async () => {
+    setVoiceOn(true)
+    setListening(true)
+    const heard = await listen(lang)
+    setListening(false)
+    if (heard) void send(heard)
+  }
+
+  const proceed = () => {
+    savePayment({ ...draft })
+    void navigate('/pay/pin', { replace: true })
   }
   const onSubmit = (e: FormEvent) => {
     e.preventDefault()
-    send(answer)
+    void send(answer)
   }
   const cancel = () => {
-    savePayment({ ...draft, at: new Date().toISOString() })
+    // In the Android app this ends the scammer's call; on the website the person hangs up.
+    void endCallNow()
+    const at = new Date().toISOString()
+    // The stopped payment goes in the history (no money moves); if it can't be saved, the person is still protected.
+    void recordPayment({
+      name: draft.name,
+      upi: draft.upi,
+      amount: draft.amount,
+      status: 'stopped',
+      score: result.score,
+      reasons: result.reasons,
+      label: 'guardianStopped',
+      at,
+    }).catch(() => {})
+    // Everyone who protects this person hears that a scam was stopped (no balance or account details).
+    void alertFamily('scamStopped', draft.amount, draft.name, family?.guardians.map((g) => g.to) ?? [], me.name).catch(() => {})
+    savePayment({ ...draft, at })
     void navigate('/pay/stopped', { replace: true })
   }
   const left = waitUntil ? Math.max(0, waitUntil - now) : 0
@@ -91,31 +155,28 @@ export function GuardianPage() {
     </div>
   )
 
-  const conversation = (
-    <div className="flex flex-col gap-3" aria-live="polite">
-      <div className="flex gap-2.5">
+  const bubble = (turn: GuardianTurn, i: number) =>
+    turn.role === 'guardian' ? (
+      <div key={i} className="flex gap-2.5">
         <span className="bg-brand flex size-9 shrink-0 items-center justify-center rounded-full text-white">
           <Sparkles size={18} aria-hidden />
         </span>
         <div className="flex flex-col gap-1 rounded-2xl rounded-tl-md bg-white/12 px-4 py-3">
-          <span className="text-[17px] font-semibold">{t('guardian.question')}</span>
-          {!english ? <span lang="en" className="text-[13px] opacity-75">Who asked you to send this money, and why?</span> : null}
+          <span className={cn(i === 0 ? 'text-[17px] font-semibold' : 'text-[15px]')}>{turn.text}</span>
+          {i === 0 && !english ? <span lang="en" className="text-[13px] opacity-75">Who asked you to send this money, and why?</span> : null}
         </div>
       </div>
-      {said ? (
-        <div className="ml-10 self-end rounded-2xl rounded-tr-md bg-white px-4 py-3 text-[15px] text-ink">
-          <span className="block text-[11px] font-extrabold tracking-wide text-ink-muted">{t('guardian.you')}</span>
-          {said}
-        </div>
-      ) : null}
-      {step !== 'asking' ? (
-        <div className="flex gap-2.5">
-          <span className="bg-brand flex size-9 shrink-0 items-center justify-center rounded-full text-white">
-            <Sparkles size={18} aria-hidden />
-          </span>
-          <p className="m-0 rounded-2xl rounded-tl-md bg-white/12 px-4 py-3 text-[15px]">{t('guardian.reply')}</p>
-        </div>
-      ) : null}
+    ) : (
+      <div key={i} className="ml-10 self-end rounded-2xl rounded-tr-md bg-white px-4 py-3 text-[15px] text-ink">
+        <span className="block text-[11px] font-extrabold tracking-wide text-ink-muted">{t('guardian.you')}</span>
+        {turn.text}
+      </div>
+    )
+
+  const conversation = (
+    <div className="flex flex-col gap-3" aria-live="polite">
+      {turns.map(bubble)}
+      {step === 'thinking' ? <span className="ml-11 text-sm text-[#c7d2fe]">{t('guardian.thinking')}</span> : null}
       {step === 'callerAsked' || step === 'hungUp' ? (
         <div className="rounded-2xl border border-white/15 bg-white/6 px-4 py-3">
           <span className="text-[11px] font-extrabold tracking-wide text-[#ffd29a]">{t('guardian.toCaller')}</span>
@@ -128,25 +189,59 @@ export function GuardianPage() {
           {t('guardian.hungUp')}
         </p>
       ) : null}
+      {step === 'cleared' ? (
+        <div role="status" className="flex flex-col gap-3 rounded-2xl bg-[#34d399]/15 p-4">
+          <span className="flex items-center gap-2 font-bold text-[#7ee2b0]">
+            <CircleCheck size={18} aria-hidden />
+            {t('guardian.cleared')}
+          </span>
+          <Button variant="safe" onClick={proceed}>
+            {t('guardian.continuePay')}
+          </Button>
+        </div>
+      ) : null}
       {step === 'asking' ? (
         <form onSubmit={onSubmit} className="flex flex-col gap-2">
-          <button
-            type="button"
-            onClick={() => send(t('guardian.sampleAnswer'))}
-            className="cursor-pointer self-start rounded-2xl border border-white/20 bg-white/8 px-3.5 py-2 text-left text-[13px] text-white hover:bg-white/14"
-          >
-            {t('guardian.sampleAnswer')}
-          </button>
+          {turns.length === 1 ? (
+            <button
+              type="button"
+              onClick={() => void send(t('guardian.sampleAnswer'))}
+              className="cursor-pointer self-start rounded-2xl border border-white/20 bg-white/8 px-3.5 py-2 text-left text-[13px] text-white hover:bg-white/14"
+            >
+              {t('guardian.sampleAnswer')}
+            </button>
+          ) : null}
           <div className="flex items-center gap-2 rounded-2xl border border-white/20 bg-white/8 p-1.5 pl-4">
             <input
               value={answer}
               onChange={(e) => setAnswer(e.target.value)}
               aria-label={t('guardian.answerLabel')}
-              placeholder={t('guardian.answerLabel')}
+              placeholder={listening ? t('guardian.listening') : t('guardian.answerLabel')}
               className="min-w-0 flex-1 border-0 bg-transparent text-[15px] text-white outline-none placeholder:text-white/55"
             />
-            <button type="button" aria-label={t('guardian.speak')} title={t('guardian.voiceSoon')} className="flex size-10 cursor-pointer items-center justify-center rounded-xl border-0 bg-white/15 text-white">
-              <Mic size={20} aria-hidden />
+            {canListen() ? (
+              <button
+                type="button"
+                aria-label={t('guardian.speak')}
+                aria-pressed={listening}
+                onClick={() => void voiceAnswer()}
+                className={cn('flex size-10 cursor-pointer items-center justify-center rounded-xl border-0 text-white', listening ? 'bg-danger' : 'bg-white/15')}
+              >
+                <Mic size={20} aria-hidden />
+              </button>
+            ) : null}
+            <button
+              type="button"
+              aria-label={t('guardian.readAloud')}
+              aria-pressed={voiceOn}
+              onClick={() => {
+                const last = [...turns].reverse().find((x) => x.role === 'guardian')
+                setVoiceOn(true)
+                if (last) speak(last.text, lang)
+              }}
+              className="flex size-10 cursor-pointer items-center justify-center rounded-xl border-0 bg-white/15 text-white"
+            >
+              <Volume2 size={20} aria-hidden />
             </button>
           </div>
         </form>

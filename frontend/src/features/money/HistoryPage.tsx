@@ -5,7 +5,8 @@ import { Link, useSearchParams } from 'react-router'
 import { Button, Card, PageHeader } from '../../components/ui'
 import { cn } from '../../lib/cn'
 import { dayLabel, localeFor, shortDateTime } from '../../lib/format'
-import { PAYMENTS, type Payment, type PaymentStatus } from '../../lib/sample'
+import { type Payment, type PaymentStatus } from '../../lib/sample'
+import { useAccount } from '../account/useAccount'
 import { useIsLaptop } from '../../lib/useMediaQuery'
 import { levelFromScore } from '../shield/score'
 import { PaymentAmount, PaymentAvatar, PaymentRow, StatusBadge } from './PaymentRow'
@@ -16,11 +17,11 @@ const FILTERS: Filter[] = ['all', 'safe', 'warned', 'stopped', 'received']
 
 const scoreColour = { green: 'text-safe-600', amber: 'text-caution-600', red: 'text-danger-600' }
 
-function useFiltered(filter: Filter, query: string) {
+function useFiltered(payments: Payment[], filter: Filter, query: string) {
   return useMemo(() => {
     const q = query.trim().toLowerCase()
-    return PAYMENTS.filter((p) => (filter === 'all' || p.status === filter) && (!q || `${p.name} ${p.upi}`.toLowerCase().includes(q)))
-  }, [filter, query])
+    return payments.filter((p) => (filter === 'all' || p.status === filter) && (!q || `${p.name} ${p.upi}`.toLowerCase().includes(q)))
+  }, [payments, filter, query])
 }
 
 function groupByDay(payments: Payment[], lang: string) {
@@ -39,8 +40,9 @@ export function HistoryPage() {
   const [params, setParams] = useSearchParams()
   const [filter, setFilter] = useState<Filter>('all')
   const query = params.get('q') ?? ''
-  const shown = useFiltered(filter, query)
-  const count = (f: Filter) => PAYMENTS.filter((p) => f === 'all' || p.status === f).length
+  const payments = useAccount().payments
+  const shown = useFiltered(payments, filter, query)
+  const count = (f: Filter) => payments.filter((p) => f === 'all' || p.status === f).length
 
   const chips = (
     <div role="tablist" aria-label={t('history.filter')} className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">

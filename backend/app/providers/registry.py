@@ -25,7 +25,7 @@ LIVE_REQUIREMENTS: dict[str, str] = {
     "language": "Bhashini API credentials (ULCA user ID and API key)",
     "notifications": "Firebase Cloud Messaging set up in the Firebase project",
     "ledger": "deployed evidence contract address and a funded relayer wallet",
-    "ai": "the Gemini live client (added in step 12)",
+    "ai": "HS_GEMINI_API_KEY (a Gemini API key) set on the server",
 }
 
 
@@ -47,6 +47,8 @@ def _live(name: str) -> ProviderNotConfiguredError:
 
 def build_providers(settings: Settings) -> Providers:
     for name, mode in settings.provider_modes.items():
+        if name in ("ai", "ledger"):
+            continue  # these two have live clients; checked below
         if mode == "live":
             # Live clients are added one by one as approvals arrive; until then, fail loudly at startup.
             raise _live(name)
@@ -57,6 +59,31 @@ def build_providers(settings: Settings) -> Providers:
         cybercrime=sandbox.SandboxCybercrimeReporting(),
         language=sandbox.SandboxLanguageServices(),
         notifications=sandbox.SandboxNotifier(),
-        ledger=sandbox.SandboxEvidenceLedger(),
-        ai=sandbox.SandboxAiModel(),
+        ledger=_ledger(settings),
+        ai=_ai(settings),
     )
+
+
+def _ai(settings: Settings) -> AiModel:
+    # A Gemini key on the server switches the AI on; without one the agents use their rules.
+    if settings.gemini_api_key:
+        from app.providers.live.gemini import GeminiAiModel
+
+        return GeminiAiModel(settings.gemini_api_key.get_secret_value(), settings.gemini_model)
+    if settings.ai_mode == "live":
+        raise _live("ai")
+    return sandbox.SandboxAiModel()
+
+
+def _ledger(settings: Settings) -> EvidenceLedger:
+    if settings.polygon_contract and settings.polygon_private_key:
+        from app.providers.live.polygon import PolygonEvidenceLedger
+
+        return PolygonEvidenceLedger(
+            settings.polygon_rpc_url,
+            settings.polygon_contract,
+            settings.polygon_private_key.get_secret_value(),
+        )
+    if settings.ledger_mode == "live":
+        raise _live("ledger")
+    return sandbox.SandboxEvidenceLedger()

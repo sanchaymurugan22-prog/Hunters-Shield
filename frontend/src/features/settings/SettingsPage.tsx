@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Card, PageHeader, Segmented, Toggle } from '../../components/ui'
 import { LANGUAGE_NAMES } from '../../i18n/languageNames'
 import type { LanguageCode } from '../../i18n'
+import { isAndroidApp, turnOnCallScreening } from '../../lib/native'
 import { LinkRow, SectionTitle } from './SettingsRow'
 import { updateSettings, useSettings, type Settings } from './settings'
 
@@ -22,7 +23,15 @@ export function SettingsPage() {
             <SectionTitle>{t('settings.guardian')}</SectionTitle>
             <Card className="flex flex-col divide-y divide-line py-1">
               <Toggle label={t('settings.stepIn')} description={t('settings.stepInSub')} checked={s.guardian} onChange={set('guardian')} />
-              <Toggle label={t('settings.holdCalls')} description={t('settings.holdCallsSub')} checked={s.holdCalls} onChange={set('holdCalls')} />
+              <Toggle
+                label={t('settings.holdCalls')}
+                description={t(isAndroidApp() ? 'settings.holdCallsApp' : 'settings.holdCallsSub')}
+                checked={s.holdCalls}
+                onChange={(v) => {
+                  updateSettings({ holdCalls: v })
+                  if (v) void turnOnCallScreening()
+                }}
+              />
               <Toggle label={t('settings.autoComplaint')} description={t('settings.autoComplaintSub')} checked={s.autoComplaint} onChange={set('autoComplaint')} />
               <div className="flex flex-col gap-2 py-4">
                 <span className="font-bold">{t('settings.askLevel')}</span>

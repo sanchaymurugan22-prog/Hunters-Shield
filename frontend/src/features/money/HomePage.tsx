@@ -24,9 +24,9 @@ import { Avatar, ButtonLink, Card, HeroCard } from '../../components/ui'
 import { cn } from '../../lib/cn'
 import { localeFor, partOfDay, rupees, shortDateTime } from '../../lib/format'
 import { initials } from '../../lib/initials'
-import { CONTACTS, PAYMENTS, SAMPLE_BALANCE, SAMPLE_MONTH, SAMPLE_USER } from '../../lib/sample'
+import { CONTACTS, SAMPLE_MONTH } from '../../lib/sample'
+import { useAccount } from '../account/useAccount'
 import { useIsLaptop } from '../../lib/useMediaQuery'
-import { useSession } from '../session/session'
 import { PaymentAmount, PaymentAvatar, PaymentRow, StatusBadge } from './PaymentRow'
 
 interface Action {
@@ -48,7 +48,7 @@ const ACTIONS: Action[] = [
 ]
 
 function useName() {
-  return useSession().name ?? SAMPLE_USER.name
+  return useAccount().name
 }
 
 function NotificationsButton() {
@@ -69,6 +69,7 @@ function NotificationsButton() {
 function BalanceHero({ withActions }: { withActions: boolean }) {
   const { t } = useTranslation()
   const [hidden, setHidden] = useState(false)
+  const account = useAccount()
   return (
     <HeroCard className="flex flex-col gap-4 p-5 lg:gap-5 lg:p-7">
       <div className="flex items-center justify-between gap-3">
@@ -77,15 +78,15 @@ function BalanceHero({ withActions }: { withActions: boolean }) {
           {t('shell.protectionOn')}
         </span>
         <span className="text-[13px] text-[#a9b3d6] lg:text-sm">
-          <span className="hidden lg:inline">State Bank of India </span>
-          <span className="lg:hidden">SBI </span>••{SAMPLE_USER.accountLast4}
+          <span className="hidden lg:inline">{account.bank.name} </span>
+          <span className="lg:hidden">{account.bank.label} </span>••{account.last4}
         </span>
       </div>
       <div className="flex flex-col gap-1">
         <span className="text-[13px] text-[#a9b3d6] lg:text-sm">{t('home.balance')}</span>
         <div className="flex items-center gap-2.5">
           <span className="font-money text-[36px] leading-none font-semibold tracking-tight lg:text-[46px]" aria-live="polite">
-            {hidden ? '₹ ••••••' : rupees(SAMPLE_BALANCE, { paise: true })}
+            {hidden ? '₹ ••••••' : account.ready ? rupees(account.balance, { paise: true }) : '₹ …'}
           </span>
           <button
             type="button"
@@ -309,6 +310,7 @@ function SafetyTools() {
 
 function RecentPhone() {
   const { t } = useTranslation()
+  const recent = useAccount().payments.slice(0, 3)
   return (
     <Card className="flex flex-col gap-2 px-3 pb-3">
       <div className="flex items-center justify-between px-2">
@@ -318,9 +320,10 @@ function RecentPhone() {
         </Link>
       </div>
       <ul className="m-0 list-none p-0">
-        {[PAYMENTS[0], PAYMENTS[2], PAYMENTS[5]].map((p) => (
+        {recent.map((p) => (
           <PaymentRow key={p.id} payment={p} />
         ))}
+        {recent.length === 0 ? <li className="px-2 py-4 text-sm text-ink-muted">{t('home.noPayments')}</li> : null}
       </ul>
     </Card>
   )
@@ -329,7 +332,7 @@ function RecentPhone() {
 function RecentTable() {
   const { t, i18n } = useTranslation()
   const lang = i18n.resolvedLanguage ?? 'en'
-  const rows = [PAYMENTS[0], PAYMENTS[2], PAYMENTS[3], PAYMENTS[5]]
+  const rows = useAccount().payments.slice(0, 4)
   return (
     <Card padding="none" className="overflow-hidden">
       <div className="flex items-center justify-between px-6 pt-5 pb-3">

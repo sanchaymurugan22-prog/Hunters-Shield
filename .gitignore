@@ -32,3 +32,6 @@ desktop.ini
 
 # Logs
 *.log
+
+# One-off helper scripts used to update this folder
+/*.cmd

@@ -1,11 +1,12 @@
-import { Fingerprint } from 'lucide-react'
+import { Play } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { BackLink, Button, PasswordField, TextField } from '../../components/ui'
 import { GoogleIcon } from './GoogleIcon'
-import { SAMPLE_USER } from '../../lib/sample'
-import { updateSession } from '../session/session'
+import { AuthError, getAuthClient, type AuthUser } from '../account/auth'
+import { signedIn, startDemo } from '../account/sync'
+import { getSession } from '../session/session'
 import { fieldErrors, isEmail, loginSchema } from './validation'
 
 export function LoginPage() {
@@ -14,19 +15,46 @@ export function LoginPage() {
   const location = useLocation()
   const [form, setForm] = useState({ id: '', password: '' })
   const [errors, setErrors] = useState<Record<string, string>>({})
+  const [failure, setFailure] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
 
-  // Part A: sample sign-in on this device. Real Firebase sign-in replaces this in step 13.
-  const signIn = (email: string = SAMPLE_USER.email) => {
-    updateSession({ languageChosen: true, signedIn: true, setupDone: true, name: SAMPLE_USER.name, email })
+  const done = (user: AuthUser) => {
+    signedIn(user)
     const from = (location.state as { from?: string } | null)?.from
+    const s = getSession()
+    if (!user.verified) return void navigate('/verify', { replace: true })
+    if (!s.setupDone) return void navigate('/setup/about-you', { replace: true })
     void navigate(from && from !== '/start' ? from : '/', { replace: true })
+  }
+
+  const attempt = async (fn: () => Promise<AuthUser>) => {
+    setBusy(true)
+    setFailure(null)
+    setNotice(null)
+    try {
+      done(await fn())
+    } catch (error) {
+      setFailure(`authError.${error instanceof AuthError ? error.code : 'unknown'}`)
+    } finally {
+      setBusy(false)
+    }
   }
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault()
     const result = loginSchema.safeParse(form)
     if (!result.success) return setErrors(fieldErrors(result.error))
-    signIn(isEmail(form.id) ? form.id.trim() : undefined)
+    if (!isEmail(form.id)) return setErrors({ id: 'form.error.email' })
+    void attempt(() => getAuthClient().logIn(form.id.trim(), form.password))
+  }
+
+  const forgot = async () => {
+    if (!isEmail(form.id)) return setErrors({ id: 'form.error.email' })
+    await getAuthClient()
+      .resetPassword(form.id.trim())
+      .catch(() => {})
+    setNotice(t('login.resetSent', { email: form.id.trim() }))
   }
 
   return (
@@ -39,7 +67,7 @@ export function LoginPage() {
         <p className="m-0 text-[15px] leading-[22px] text-ink-muted">{t('login.body')}</p>
       </div>
 
-      <Button variant="secondary" size="lg" block icon={<GoogleIcon />} onClick={() => signIn()}>
+      <Button variant="secondary" size="lg" block icon={<GoogleIcon />} onClick={() => void attempt(() => getAuthClient().logInWithGoogle())}>
         {t('login.google')}
       </Button>
       <div className="flex items-center gap-3 text-[13px] text-[#8a93a6]">
@@ -65,23 +93,35 @@ export function LoginPage() {
           onChange={(e) => setForm({ ...form, password: e.target.value })}
           error={errors.password ? t(errors.password) : undefined}
         />
-        <Link to="/verify" state={{ reason: 'reset' }} className="self-end text-sm font-semibold text-blue-600 no-underline">
+        <button type="button" onClick={() => void forgot()} className="cursor-pointer self-end border-0 bg-transparent p-0 text-sm font-semibold text-blue-600">
           {t('login.forgot')}
-        </Link>
+        </button>
       </div>
 
-      <Button type="submit" size="lg" block>
+      {failure ? (
+        <p role="alert" className="m-0 rounded-2xl bg-danger-100 px-4 py-3 text-sm font-semibold text-danger-700">
+          {t(failure)}
+        </p>
+      ) : null}
+      {notice ? (
+        <p role="status" className="m-0 rounded-2xl bg-safe-100 px-4 py-3 text-sm font-semibold text-safe-700">
+          {notice}
+        </p>
+      ) : null}
+      <Button type="submit" size="lg" block disabled={busy}>
         {t('login.submit')}
       </Button>
       <Button
         variant="secondary"
         size="lg"
         block
-        className="lg:hidden"
-        icon={<Fingerprint size={20} aria-hidden />}
-        onClick={() => signIn()}
+        icon={<Play size={18} aria-hidden />}
+        onClick={() => {
+          startDemo()
+          void navigate('/', { replace: true })
+        }}
       >
-        {t('login.fingerprint')}
+        {t('login.demo')}
       </Button>
 
       <p className="m-0 text-center text-[15px] text-ink-muted">

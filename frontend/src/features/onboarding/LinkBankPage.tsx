@@ -4,7 +4,10 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { BackLink, Button, StepProgress } from '../../components/ui'
 import { cn } from '../../lib/cn'
-import { BANKS, SAMPLE_USER, type Bank } from '../../lib/sample'
+import { BANKS, type Bank } from '../../lib/sample'
+import { openAccount } from '../account/ledger'
+import { practiceLast4, practiceUpi } from '../account/practice'
+import { getSession } from '../session/session'
 import { readDraft, saveDraft } from './draft'
 
 function BankTile({ bank, size = 'md' }: { bank: Bank; size?: 'md' | 'lg' }) {
@@ -32,6 +35,21 @@ export function LinkBankPage() {
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState<Bank | null>(() => BANKS.find((b) => b.code === readDraft().bankCode) ?? null)
   const [searching, setSearching] = useState(false)
+  const [linking, setLinking] = useState(false)
+  const session = getSession()
+  const last4 = practiceLast4(session.uid ?? 'demo')
+  const mobile = readDraft().mobile ?? ''
+
+  const link = async () => {
+    if (!selected) return
+    setLinking(true)
+    try {
+      await openAccount(selected.code, last4, practiceUpi(session.name ?? '', last4))
+      void navigate('/setup/pin')
+    } finally {
+      setLinking(false)
+    }
+  }
 
   // A short pause while the (practice) bank looks up accounts for this mobile number.
   useEffect(() => {
@@ -99,7 +117,7 @@ export function LinkBankPage() {
           {searching ? (
             <div className="card flex items-center gap-3 p-4 text-sm font-semibold text-ink-muted">
               <Loader2 size={20} aria-hidden className="animate-spin text-blue-600" />
-              {t('linkBank.searching', { mobile: SAMPLE_USER.mobile })}
+              {t('linkBank.searching', { mobile: mobile || '••••••••••' })}
             </div>
           ) : (
             <>
@@ -107,7 +125,7 @@ export function LinkBankPage() {
               <div className="card flex items-center gap-3 p-4">
                 <BankTile bank={selected} size="lg" />
                 <span className="flex flex-1 flex-col gap-0.5">
-                  <span className="text-[15px] font-bold">{t('linkBank.account', { last4: SAMPLE_USER.accountLast4 })}</span>
+                  <span className="text-[15px] font-bold">{t('linkBank.account', { last4: last4 })}</span>
                   <span className="text-[13px] text-ink-muted">{selected.name}</span>
                 </span>
                 <CheckCircle2 size={24} aria-hidden className="text-safe-600" />
@@ -122,8 +140,8 @@ export function LinkBankPage() {
         {t('linkBank.practice')}
       </p>
 
-      <Button size="lg" block disabled={!selected || searching} onClick={() => void navigate('/setup/pin')}>
-        {selected && !searching ? t('linkBank.linkNamed', { bank: selected.code, last4: SAMPLE_USER.accountLast4 }) : t('linkBank.link')}
+      <Button size="lg" block disabled={!selected || searching || linking} onClick={() => void link()}>
+        {selected && !searching ? t('linkBank.linkNamed', { bank: selected.code, last4: last4 }) : t('linkBank.link')}
       </Button>
     </div>
   )

@@ -1,10 +1,12 @@
-import { BookOpenCheck, LifeBuoy, SendHorizontal, Sparkles } from 'lucide-react'
+import { BookOpenCheck, LifeBuoy, Mic, SendHorizontal, Sparkles, Volume2 } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { ButtonLink, Card, PageHeader } from '../../components/ui'
 import { LanguageSwitcher } from '../../components/shell/LanguageSwitcher'
 import { cn } from '../../lib/cn'
+import { askHunterAi } from '../../lib/agents'
+import { canListen, listen, speak } from '../../lib/voice'
 import { findTopic, POPULAR, SUGGESTIONS, type GuideTopic } from './guide'
 
 interface Message {
@@ -12,11 +14,15 @@ interface Message {
   from: 'you' | 'hunter'
   text: string
   topic?: GuideTopic | null
+  /** An answer written by the AI agent, with its source. */
+  ai?: { answer: string; source: string }
 }
 
 /** Chat with Hunter about anything that feels wrong. Answers cite where the advice comes from. */
 export function AskHunterPage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const lang = i18n.resolvedLanguage ?? 'en'
+  const [listening, setListening] = useState(false)
   const [messages, setMessages] = useState<Message[]>(() => [
     { id: 1, from: 'you', text: t('ask.example') },
     { id: 2, from: 'hunter', text: '', topic: findTopic('olx buyer scan qr to receive') },
@@ -35,18 +41,46 @@ export function AskHunterPage() {
     setMessages((m) => [...m, { id: m.length + 1, from: 'you', text: q }])
     setDraft('')
     setThinking(true)
-    setTimeout(() => {
-      setMessages((m) => [...m, { id: m.length + 1, from: 'hunter', text: '', topic: findTopic(q) }])
+    // The AI agent answers when it can; otherwise the built-in safety guide does.
+    void Promise.all([askHunterAi(q, lang), new Promise((r) => setTimeout(r, 500))]).then(([ai]) => {
+      setMessages((m) => [
+        ...m,
+        ai?.by === 'ai' && ai.answer
+          ? { id: m.length + 1, from: 'hunter', text: '', topic: findTopic(q), ai: { answer: ai.answer, source: ai.source } }
+          : { id: m.length + 1, from: 'hunter', text: '', topic: findTopic(q) },
+      ])
       setThinking(false)
-    }, 700)
+    })
+  }
+
+  const voiceQuestion = async () => {
+    setListening(true)
+    const heard = await listen(lang)
+    setListening(false)
+    if (heard) ask(heard)
   }
   const onSubmit = (e: FormEvent) => {
     e.preventDefault()
     ask(draft)
   }
 
-  const answer = (topic: GuideTopic | null | undefined) =>
-    topic ? (
+  const answer = (topic: GuideTopic | null | undefined, ai?: Message['ai']) =>
+    ai ? (
+      <>
+        <p className="m-0 whitespace-pre-line">{ai.answer}</p>
+        {topic?.action ? (
+          <Link to={topic.action.to} className="font-bold text-blue-600 no-underline">
+            {t(`ask.open.${topic.action.label}`)}
+          </Link>
+        ) : null}
+        <span className="flex items-center gap-2 text-xs text-ink-muted">
+          {t('ask.source', { source: t(`ask.sources.${ai.source}`, { defaultValue: ai.source }) })}
+          <button type="button" aria-label={t('ask.listen')} onClick={() => speak(ai.answer, lang)} className="cursor-pointer border-0 bg-transparent p-0 text-blue-600">
+            <Volume2 size={15} aria-hidden />
+          </button>
+        </span>
+      </>
+    ) : topic ? (
       <>
         <p className="m-0 font-bold">{t(`ask.answer.${topic.id}.title`)}</p>
         <p className="m-0 whitespace-pre-line">{t(`ask.answer.${topic.id}.body`)}</p>
@@ -77,7 +111,7 @@ export function AskHunterPage() {
                   <span className="bg-hero flex size-9 shrink-0 items-center justify-center rounded-full text-white">
                     <Sparkles size={18} aria-hidden />
                   </span>
-                  <div className="flex flex-col gap-2 rounded-2xl rounded-tl-md bg-surface-soft px-4 py-3 text-[15px] leading-6">{answer(m.topic)}</div>
+                  <div className="flex flex-col gap-2 rounded-2xl rounded-tl-md bg-surface-soft px-4 py-3 text-[15px] leading-6">{answer(m.topic, m.ai)}</div>
                 </div>
               ),
             )}
@@ -109,6 +143,17 @@ export function AskHunterPage() {
                 placeholder={t('ask.placeholder')}
                 className="min-w-0 flex-1 border-0 bg-transparent text-[15px] outline-none"
               />
+              {canListen() ? (
+                <button
+                  type="button"
+                  aria-label={t('ask.voice')}
+                  aria-pressed={listening}
+                  onClick={() => void voiceQuestion()}
+                  className={cn('flex size-11 cursor-pointer items-center justify-center rounded-xl border-0', listening ? 'bg-danger text-white' : 'bg-surface-soft text-ink')}
+                >
+                  <Mic size={20} aria-hidden />
+                </button>
+              ) : null}
               <button
                 type="submit"
                 aria-label={t('ask.send')}

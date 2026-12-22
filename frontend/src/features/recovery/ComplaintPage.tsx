@@ -1,10 +1,11 @@
-import { CircleCheck, ExternalLink, FileText, Landmark, Lock, Pencil, ShieldCheck, Users } from 'lucide-react'
+import { CircleCheck, ExternalLink, FileText, Landmark, Lock, Pencil, ShieldCheck, Sparkles, Users } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 import { Badge, Button, Card, PageHeader, Toggle } from '../../components/ui'
 import { rupees } from '../../lib/format'
-import { SAMPLE_USER } from '../../lib/sample'
+import { writeComplaintAi } from '../../lib/agents'
+import { useAccount } from '../account/useAccount'
 import { CASE, EVIDENCE, GUARDIAN } from '../family/data'
 
 const PORTAL = 'https://cybercrime.gov.in/'
@@ -17,14 +18,36 @@ export function ComplaintPage() {
   const { t } = useTranslation()
   const [params] = useSearchParams()
   const forBank = params.get('to') === 'bank'
+  const account = useAccount()
   const [editing, setEditing] = useState(false)
   const [story, setStory] = useState(() => t('complaint.story', { amount: rupees(CASE.amount), caller: CASE.caller, upi: CASE.upi }))
   const [send, setSend] = useState({ portal: !forBank, bank: true, family: true })
   const [sent, setSent] = useState(false)
+  const [writing, setWriting] = useState(false)
+  const [aiNote, setAiNote] = useState<string | null>(null)
+  const { i18n } = useTranslation()
+
+  const rewrite = async () => {
+    setWriting(true)
+    setAiNote(null)
+    const out = await writeComplaintAi({
+      kind: t('complaint.typeValue'),
+      when: t('complaint.whenValue'),
+      amount: CASE.amount,
+      caller: CASE.caller,
+      upi: CASE.upi,
+      stopped: true,
+      notes: story,
+      language: i18n.resolvedLanguage ?? 'en',
+    })
+    if (out?.by === 'ai') setStory(out.text)
+    else setAiNote(t('complaint.aiOff'))
+    setWriting(false)
+  }
   const files = EVIDENCE[0].files
 
   const rows: [string, string][] = [
-    ['complainant', `${SAMPLE_USER.name}, ${CASE.city}`],
+    ['complainant', `${account.name}, ${CASE.city}`],
     ['type', t('complaint.typeValue')],
     ['when', t('complaint.whenValue')],
     ['amount', t('complaint.amountValue', { amount: rupees(CASE.amount) })],
@@ -78,6 +101,10 @@ export function ComplaintPage() {
               <p className="m-0 rounded-2xl bg-surface-soft p-4 text-[15px] leading-6">{story}</p>
             )}
             <span className="text-xs text-ink-muted">{t('complaint.written')}</span>
+            <Button variant="ghost" icon={<Sparkles size={16} aria-hidden />} disabled={writing} onClick={() => void rewrite()} className="self-start">
+              {writing ? t('complaint.aiWriting') : t('complaint.aiRewrite')}
+            </Button>
+            {aiNote ? <span className="text-xs font-semibold text-caution-700">{aiNote}</span> : null}
           </div>
           <div className="flex flex-col gap-2">
             <span className="flex items-center gap-2 text-sm font-bold">

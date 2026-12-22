@@ -5,6 +5,8 @@ import { Brand } from '../../components/shell/Brand'
 import { LanguageSwitcher } from '../../components/shell/LanguageSwitcher'
 import { cn } from '../../lib/cn'
 import { RequireSession } from '../../features/session/RequireSession'
+import { ScamNumberSync } from '../../features/account/ScamNumberSync'
+import { isAndroidApp } from '../../lib/native'
 import { SIDEBAR, TABS, type NavItem } from '../navigation'
 
 function Sidebar() {
@@ -123,6 +125,7 @@ export function AppShell() {
   const showTabs = TAB_PATHS.has(pathname)
   return (
     <RequireSession>
+      {isAndroidApp() ? <ScamNumberSync /> : null}
       <div className="min-h-dvh lg:flex">
         <Sidebar />
         <div className="min-w-0 flex-1">

@@ -4,8 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { ButtonLink, Card, StatusHero } from '../../components/ui'
 import { rupees } from '../../lib/format'
-import { SAMPLE_USER } from '../../lib/sample'
-import { useSession } from '../session/session'
+import { useAccount } from '../account/useAccount'
 import { readPayment } from './draft'
 
 const DONE = [
@@ -20,7 +19,7 @@ const DONE = [
 /** After a scam is stopped: relief first, then exactly what was done, then the one next step. */
 export function ScamStoppedPage() {
   const { t } = useTranslation()
-  const name = (useSession().name ?? SAMPLE_USER.name).split(' ')[0]
+  const name = useAccount().name.split(' ')[0]
   const [draft] = useState(readPayment)
   const amount = draft?.amount ?? 48000
   const upi = draft?.upi ?? 'rbi.safe.acc@ybl'

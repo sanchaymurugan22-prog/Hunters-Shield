@@ -1,11 +1,145 @@
 rules_version = '2';
 
-// Locked by default. Each collection gets its own rule in step 5 (sign-in and data),
-// written together with tests that run on the Firebase emulator.
+// Hunter's Shield security rules. Every collection is closed unless a rule below opens it.
+// Tested by firebase/tests/rules.test.ts on the Firebase emulator (npm run test:rules).
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /{document=**} {
-      allow read, write: if false;
+
+    function signedIn() { return request.auth != null; }
+    function isUser(uid) { return signedIn() && request.auth.uid == uid; }
+    // Money and reports need a confirmed email (or Google sign-in, which confirms it).
+    function verified() {
+      return signedIn() && (request.auth.token.email_verified == true
+        || request.auth.token.firebase.sign_in_provider == 'google.com');
+    }
+    function data() { return request.resource.data; }
+    function shortText(v, max) { return v is string && v.size() <= max; }
+
+    // ---------- profile ----------
+    match /users/{uid} {
+      allow read, delete: if isUser(uid);
+      allow create, update: if isUser(uid)
+        && data().keys().hasOnly(['name', 'email', 'mobile', 'bankCode', 'last4', 'upiId', 'usualAmount', 'setupDone', 'updatedAt'])
+        && shortText(data().name, 80)
+        && (!('usualAmount' in data()) || (data().usualAmount is number && data().usualAmount > 0));
+
+      // ---------- payments: written together with the balance ----------
+      match /payments/{pid} {
+        allow read, delete: if isUser(uid);
+        allow update: if false;
+        allow create: if isUser(uid) && verified() && validPayment()
+          && ((moves() && balanceTakenFor(uid, pid)) || (!moves() && balanceUnchanged(uid)));
+      }
+    }
+
+    function validPayment() {
+      return data().keys().hasOnly(['name', 'upi', 'amountPaise', 'at', 'status', 'score', 'label', 'reasons', 'note', 'ref'])
+        && data().keys().hasAll(['name', 'upi', 'amountPaise', 'at', 'status'])
+        && shortText(data().name, 80) && shortText(data().upi, 80) && shortText(data().at, 40)
+        && data().amountPaise is int && data().amountPaise > 0 && data().amountPaise <= 10000000
+        && data().status in ['safe', 'warned', 'stopped']
+        && (!('score' in data()) || (data().score is int && data().score >= 0 && data().score <= 100))
+        && (!('note' in data()) || shortText(data().note, 120));
+    }
+    function moves() { return data().status in ['safe', 'warned']; }
+    function balanceTakenFor(uid, pid) {
+      let before = get(/databases/$(database)/documents/accounts/$(uid)).data;
+      let after = getAfter(/databases/$(database)/documents/accounts/$(uid)).data;
+      return before.balancePaise >= data().amountPaise
+        && after.balancePaise == before.balancePaise - data().amountPaise
+        && after.lastPaymentId == pid;
+    }
+    function balanceUnchanged(uid) {
+      return getAfter(/databases/$(database)/documents/accounts/$(uid)).data.balancePaise
+        == get(/databases/$(database)/documents/accounts/$(uid)).data.balancePaise;
+    }
+
+    // ---------- practice bank account ----------
+    match /accounts/{uid} {
+      allow read: if isUser(uid);
+      allow delete: if false;
+      // Opened once, with the fixed practice balance (₹50,000).
+      allow create: if isUser(uid) && verified()
+        && data().keys().hasOnly(['balancePaise', 'bankCode', 'last4', 'upiId', 'createdAt'])
+        && data().balancePaise == 5000000
+        && shortText(data().bankCode, 12) && shortText(data().last4, 4) && shortText(data().upiId, 80);
+      // The balance only goes down, and only together with a new payment for exactly that amount.
+      allow update: if isUser(uid) && verified()
+        && data().diff(resource.data).affectedKeys().hasOnly(['balancePaise', 'lastPaymentId'])
+        && data().balancePaise < resource.data.balancePaise
+        && !exists(/databases/$(database)/documents/users/$(uid)/payments/$(data().lastPaymentId))
+        && existsAfter(/databases/$(database)/documents/users/$(uid)/payments/$(data().lastPaymentId))
+        && getAfter(/databases/$(database)/documents/users/$(uid)/payments/$(data().lastPaymentId)).data.amountPaise
+             == resource.data.balancePaise - data().balancePaise;
+    }
+
+    // ---------- family ----------
+    // An invite code made by the person to be protected. Anyone signed in with the code can read it once.
+    match /invites/{code} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if isUser(data().from) && data().keys().hasOnly(['from', 'name', 'createdAt'])
+        && shortText(data().name, 80) && code.size() >= 8;
+      allow delete: if signedIn() && resource.data.from == request.auth.uid;
+    }
+
+    // A family link: `from` is protected by `to`. Made by the guardian with a valid invite.
+    match /links/{linkId} {
+      allow read: if signedIn() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+      allow create: if signedIn() && data().to == request.auth.uid
+        && data().keys().hasOnly(['from', 'to', 'fromName', 'toName', 'invite', 'createdAt'])
+        && exists(/databases/$(database)/documents/invites/$(data().invite))
+        && get(/databases/$(database)/documents/invites/$(data().invite)).data.from == data().from
+        && linkId == data().from + '_' + data().to;
+      allow delete: if signedIn() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+      allow update: if false;
+    }
+
+    // Alerts sent to a guardian. Only someone linked can send one, and the guardian may only answer it.
+    match /alerts/{alertId} {
+      allow read: if signedIn() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+      allow create: if signedIn() && data().from == request.auth.uid
+        && exists(/databases/$(database)/documents/links/$(request.auth.uid + '_' + data().to))
+        && data().keys().hasOnly(['from', 'to', 'fromName', 'type', 'amountPaise', 'payee', 'at', 'status'])
+        && data().type in ['scamStopped', 'held', 'warned'] && data().status in ['open', 'held']
+        && data().amountPaise is int && shortText(data().payee, 80);
+      allow update: if signedIn() && resource.data.to == request.auth.uid
+        && data().diff(resource.data).affectedKeys().hasOnly(['status', 'answeredAt'])
+        && resource.data.status == 'held' && data().status in ['approved', 'stopped'];
+      allow delete: if false;
+    }
+
+    // ---------- Shared Scam List ----------
+    // One report per person per scammer (the id is uid_target), counted on the public list in the same write.
+    match /reports/{reportId} {
+      allow read: if false;
+      allow create: if verified() && reportId == request.auth.uid + '_' + data().key
+        && data().keys().hasOnly(['key', 'type', 'kind', 'at'])
+        && shortText(data().key, 120) && data().type in ['phone', 'upi', 'link', 'qr', 'app']
+        && data().kind in ['police', 'bank', 'care', 'job', 'other'];
+    }
+    match /scamList/{key} {
+      allow read: if signedIn();
+      allow create: if verified() && data().count == 1
+        && data().keys().hasOnly(['shown', 'type', 'kind', 'count', 'lastAt'])
+        && shortText(data().shown, 120)
+        && existsAfter(/databases/$(database)/documents/reports/$(request.auth.uid + '_' + key))
+        && !exists(/databases/$(database)/documents/reports/$(request.auth.uid + '_' + key));
+      allow update: if verified() && data().count == resource.data.count + 1
+        && data().diff(resource.data).affectedKeys().hasOnly(['count', 'lastAt'])
+        && existsAfter(/databases/$(database)/documents/reports/$(request.auth.uid + '_' + key))
+        && !exists(/databases/$(database)/documents/reports/$(request.auth.uid + '_' + key));
+      allow delete: if false;
+    }
+
+    // ---------- Evidence Locker: only fingerprints; the files stay on the person's phone ----------
+    match /evidence/{uid}/items/{itemId} {
+      allow read, delete: if isUser(uid);
+      allow create: if isUser(uid)
+        && data().keys().hasOnly(['name', 'hash', 'caseId', 'at', 'anchor'])
+        && data().hash is string && data().hash.matches('^0x[0-9a-f]{64}$') && shortText(data().name, 120);
+      // The blockchain receipt can be added later; nothing else changes.
+      allow update: if isUser(uid) && data().diff(resource.data).affectedKeys().hasOnly(['anchor']);
     }
   }
 }

@@ -1,6 +1,9 @@
 import { z } from 'zod'
 import { DEFAULT_FIREBASE_CONFIG } from './firebase.config'
 
+/** Where the backend runs in production (Render Blueprint in backend/render.yaml). */
+export const PRODUCTION_API = 'https://hunters-shield-api.onrender.com'
+
 type FirebaseDefaults = Record<keyof typeof DEFAULT_FIREBASE_CONFIG, string>
 
 /**
@@ -46,7 +49,8 @@ export function loadConfig(
 ): AppConfig {
   return schema.parse({
     appEnv: env.VITE_APP_ENV || undefined,
-    apiBaseUrl: env.VITE_API_BASE_URL || undefined,
+    // The live site talks to the backend on Render unless told otherwise.
+    apiBaseUrl: env.VITE_API_BASE_URL || (env.PROD ? PRODUCTION_API : undefined),
     firebase: readFirebase(env, firebaseDefaults),
     useEmulators: env.VITE_USE_FIREBASE_EMULATORS === 'true',
   })

@@ -1,6 +1,9 @@
 import { fireEvent, screen, within } from '@testing-library/react'
 import { renderApp } from '../../test/renderApp'
-import { resetSession } from '../session/session'
+import { getAuthClient } from '../account/auth'
+import { getLedger, openAccount, recordPayment, resetLedger, saveProfile } from '../account/ledger'
+import { signedIn } from '../account/sync'
+import { resetSession, updateSession } from '../session/session'
 
 beforeEach(() => resetSession({ languageChosen: true, signedIn: true, setupDone: true, name: 'Meena Raghavan' }))
 
@@ -66,16 +69,52 @@ describe('Receive', () => {
 })
 
 describe('whole flow', () => {
-  it('goes from logging in to Home, and back to the splash after logging out', async () => {
+  it('opens the demo account from the login screen, and goes back to the splash after logging out', async () => {
+    localStorage.clear()
+    resetLedger()
     resetSession({ languageChosen: true })
     const router = renderApp('/login')
-    fireEvent.change(await screen.findByLabelText('Email or mobile number'), { target: { value: 'meena.r@email.com' } })
-    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'secret-123' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Log in' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Try the demo, no account needed' }))
     expect(await screen.findByText('₹42,850.00')).toBeInTheDocument()
 
     await router.navigate('/profile')
     fireEvent.click(await screen.findByRole('button', { name: 'Log out' }))
     expect(await screen.findByRole('link', { name: /Tap to continue/ })).toBeInTheDocument()
+  })
+
+  it('logs a returning person in with their password and rejects a wrong one', async () => {
+    localStorage.clear()
+    resetLedger()
+    resetSession({ languageChosen: true })
+    await getAuthClient().signUp('Ravi Kumar', 'ravi@example.in', 'right-pass-1')
+    await getAuthClient().logOut()
+    renderApp('/login')
+    fireEvent.change(await screen.findByLabelText('Email'), { target: { value: 'ravi@example.in' } })
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'wrong-pass-1' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Log in' }))
+    expect(await screen.findByText("That email and password don't match. Check them and try again.")).toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'right-pass-1' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Log in' }))
+    expect(await screen.findByRole('heading', { name: 'Help us learn what is normal for you' })).toBeInTheDocument()
+  })
+
+  it('gives a new account its practice balance and takes a sent payment off it', async () => {
+    localStorage.clear()
+    resetLedger()
+    resetSession({ languageChosen: true })
+    signedIn(await getAuthClient().signUp('Ravi Kumar', 'ravi@example.in', 'right-pass-1'))
+    await getAuthClient().refreshVerified()
+    await openAccount('SBI', '1234', 'ravi.1234@hshield')
+    await saveProfile({ setupDone: true })
+    updateSession({ setupDone: true, verified: true })
+    expect(getLedger().balance).toBe(50000)
+
+    await recordPayment({ name: 'Anna Stores', upi: 'annastores@okaxis', amount: 640, status: 'safe', score: 6 })
+    await recordPayment({ name: 'Fake officer', upi: 'rbi.safe.acc@ybl', amount: 48000, status: 'stopped', score: 94 })
+    expect(getLedger().balance).toBe(49360)
+    await expect(recordPayment({ name: 'Big', upi: 'big@okaxis', amount: 60000, status: 'safe' })).rejects.toThrow('balance')
+
+    renderApp('/')
+    expect(await screen.findByText('₹49,360.00')).toBeInTheDocument()
   })
 })

@@ -2,6 +2,7 @@ import { CircleCheck, Copy, Snowflake } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Badge, Button, Card, type BadgeTone } from '../../components/ui'
+import { useScamList } from '../account/community'
 import { cn } from '../../lib/cn'
 
 const SECTIONS = ['live', 'map', 'trends', 'audit'] as const
@@ -35,6 +36,7 @@ export function BankControlPage() {
   const [checked, setChecked] = useState(124816)
   const [frozen, setFrozen] = useState(false)
   const [copied, setCopied] = useState(false)
+  const shared = useScamList(5)
 
   // A gentle stand-in for the Firestore stream (step 22): a new payment checked every second, a flag now and then.
   useEffect(() => {
@@ -136,6 +138,27 @@ export function BankControlPage() {
             <Button variant="danger" icon={<Snowflake size={18} aria-hidden />} onClick={() => setFrozen(true)}>
               {t('bank.freeze')}
             </Button>
+          )}
+        </Card>
+        <Card padding="lg" className="flex flex-col gap-3 xl:col-span-2">
+          <div className="flex items-center justify-between">
+            <h2 className="m-0 text-base font-extrabold">{t('bank.sharedTitle')}</h2>
+            <Badge tone="safe" dot>
+              {t('bank.live')}
+            </Badge>
+          </div>
+          {shared?.length ? (
+            <ol className="m-0 grid list-none gap-2 p-0 sm:grid-cols-2 lg:grid-cols-5">
+              {shared.map((r) => (
+                <li key={r.key} className="flex flex-col rounded-2xl bg-surface-soft p-3">
+                  <span className="font-money text-2xl font-semibold text-danger-600">{r.count}</span>
+                  <span className="truncate text-sm font-bold">{r.shown}</span>
+                  <span className="text-xs text-ink-muted">{t(`report2.target.${r.type}`)}</span>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p className="m-0 text-sm text-ink-muted">{t('bank.sharedEmpty')}</p>
           )}
         </Card>
         <Card id="trends" padding="lg" className="flex scroll-mt-6 flex-col gap-4">

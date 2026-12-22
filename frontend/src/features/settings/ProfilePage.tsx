@@ -5,15 +5,15 @@ import { Avatar, Badge, Button, ButtonLink, Card } from '../../components/ui'
 import { LANGUAGE_NAMES } from '../../i18n/languageNames'
 import type { LanguageCode } from '../../i18n'
 import { rupees } from '../../lib/format'
-import { SAMPLE_UPI_ID, SAMPLE_USER } from '../../lib/sample'
-import { signOut, useSession } from '../session/session'
+import { logOut as endSession } from '../account/sync'
+import { useAccount } from '../account/useAccount'
 import { LinkRow, SectionTitle } from './SettingsRow'
 
 export function ProfilePage() {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
-  const session = useSession()
-  const name = session.name ?? SAMPLE_USER.name
+  const account = useAccount()
+  const name = account.name
   const lang = LANGUAGE_NAMES[(i18n.resolvedLanguage ?? 'en') as LanguageCode] ?? 'English'
 
   const stats = [
@@ -23,8 +23,8 @@ export function ProfilePage() {
     { key: 'family', value: t('profile.people', { count: 2 }) },
   ]
 
-  const logOut = () => {
-    signOut()
+  const logOut = async () => {
+    await endSession()
     void navigate('/start', { replace: true })
   }
 
@@ -35,8 +35,8 @@ export function ProfilePage() {
         <div className="flex flex-1 flex-col gap-1">
           <h1 className="m-0 text-2xl font-extrabold">{name}</h1>
           <span className="text-sm text-ink-muted">
-            {SAMPLE_UPI_ID}
-            <span className="hidden lg:inline"> · +91 98•••• {SAMPLE_USER.accountLast4} · Coimbatore</span>
+            {account.upiId}
+            <span className="hidden lg:inline"> · +91 98•••• {account.last4} · Coimbatore</span>
           </span>
           <span className="mt-1 flex flex-wrap justify-center gap-2 lg:justify-start">
             <Badge tone="safe" dot>
@@ -61,8 +61,8 @@ export function ProfilePage() {
         <section className="flex flex-col gap-2">
           <SectionTitle>{t('profile.account')}</SectionTitle>
           <Card className="flex flex-col divide-y divide-line py-1">
-            <LinkRow to="/setup/link-bank" icon={Landmark} label={t('profile.banks')} value={t('profile.banksValue', { last4: SAMPLE_USER.accountLast4 })} />
-            <LinkRow to="/receive" icon={QrCode} label={t('profile.myQr')} value={SAMPLE_UPI_ID} />
+            <LinkRow to="/setup/link-bank" icon={Landmark} label={t('profile.banks')} value={t('profile.banksValue', { last4: account.last4 })} />
+            <LinkRow to="/receive" icon={QrCode} label={t('profile.myQr')} value={account.upiId} />
             <LinkRow to="/family" icon={Users} label={t('nav.familyGuardian')} value={t('profile.familyValue')} />
             <LinkRow to="/settings/limits" icon={Gauge} label={t('limits.title')} value={t('profile.limitsValue')} />
             <LinkRow to="/evidence" icon={FileLock2} label={t('evidence.title')} value={t('profile.evidenceValue', { count: 3 })} />
@@ -82,7 +82,7 @@ export function ProfilePage() {
           </ButtonLink>
         </section>
       </div>
-      <Button variant="secondary" size="lg" icon={<LogOut size={18} aria-hidden />} onClick={logOut} className="self-center text-danger-600 lg:self-start">
+      <Button variant="secondary" size="lg" icon={<LogOut size={18} aria-hidden />} onClick={() => void logOut()} className="self-center text-danger-600 lg:self-start">
         {t('shell.logOut')}
       </Button>
     </div>

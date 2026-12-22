@@ -3,17 +3,22 @@ import { useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 import { Button, ButtonLink, Card, ChipGroup, PageHeader, Segmented, TextField } from '../../components/ui'
+import { AlreadyReported, reportScam, useScamList } from '../account/community'
 
 type Target = 'phone' | 'upi' | 'link' | 'qr' | 'app'
 const KINDS = ['police', 'bank', 'care', 'job', 'other'] as const
 type Kind = (typeof KINDS)[number]
 
-const MOST_REPORTED = [
+/** Which label each kind of report shows on the list. */
+const TYPE_LABEL = { upi: 'upiArrest', link: 'siteKyc', phone: 'phoneCare', app: 'appTask', qr: 'qr' } as const
+
+/** Shown until the live Shared Scam List has reports. */
+const MOST_REPORTED: { count: number; what: string; type: string }[] = [
   { count: 142, what: 'rbi.safe.acc@ybl', type: 'upiArrest' },
   { count: 98, what: 'sbi-kyc-verify.in', type: 'siteKyc' },
   { count: 76, what: '+91 70xxx x1180', type: 'phoneCare' },
   { count: 41, what: '"Earn ₹5,000 daily" Telegram group', type: 'appTask' },
-] as const
+]
 
 /** Report a scammer so everyone else gets warned. The person's name is never shown. */
 export function ReportScamPage() {
@@ -27,14 +32,26 @@ export function ReportScamPage() {
   const [file, setFile] = useState<string | null>(null)
   const [sent, setSent] = useState<string | null>(null)
   const [touched, setTouched] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [failure, setFailure] = useState<string | null>(null)
+  const live = useScamList(6)
+  const shownList = live?.length ? live.map((r) => ({ count: r.count, what: r.shown, type: TYPE_LABEL[r.type] })) : MOST_REPORTED
   const fileRef = useRef<HTMLInputElement>(null)
 
-  const onSubmit = (e: FormEvent) => {
+  const onSubmit = async (e: FormEvent) => {
     e.preventDefault()
     setTouched(true)
+    setFailure(null)
     if (!value.trim() || !kind) return
-    // Part A: shown as sent. From step 19 reports go to the Shared Scam List, checked before they are added.
-    setSent(`HS-${Date.now().toString(36).toUpperCase().slice(-6)}`)
+    setBusy(true)
+    try {
+      await reportScam(target, value, kind)
+      setSent(`HS-${Date.now().toString(36).toUpperCase().slice(-6)}`)
+    } catch (error) {
+      setFailure(error instanceof AlreadyReported ? 'report2.already' : 'report2.failed')
+    } finally {
+      setBusy(false)
+    }
   }
 
   return (
@@ -53,7 +70,7 @@ export function ReportScamPage() {
           </Card>
         ) : (
           <Card padding="lg">
-            <form noValidate onSubmit={onSubmit} className="flex flex-col gap-5">
+            <form noValidate onSubmit={(e) => void onSubmit(e)} className="flex flex-col gap-5">
               <div className="flex flex-col gap-2">
                 <span className="text-sm font-bold">{t('report2.what')}</span>
                 <Segmented
@@ -94,7 +111,12 @@ export function ReportScamPage() {
                 {file ?? t('report2.screenshot')}
               </Button>
               <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => setFile(e.target.files?.[0]?.name ?? null)} />
-              <Button type="submit" size="lg" block>
+              {failure ? (
+                <p role="alert" className="m-0 rounded-2xl bg-caution-100 px-4 py-3 text-sm font-semibold text-caution-700">
+                  {t(failure)}
+                </p>
+              ) : null}
+              <Button type="submit" size="lg" block disabled={busy}>
                 {t('report2.send')}
               </Button>
               <p className="m-0 flex items-center gap-2 text-xs text-ink-muted">
@@ -107,7 +129,7 @@ export function ReportScamPage() {
         <Card className="flex flex-col gap-1">
           <h2 className="m-0 mb-2 text-base font-extrabold">{t('report2.most')}</h2>
           <ol className="m-0 list-none p-0">
-            {MOST_REPORTED.map((r) => (
+            {shownList.map((r) => (
               <li key={r.what} className="flex items-center gap-3 border-b border-line py-3 last:border-0">
                 <span className="font-display w-12 shrink-0 text-xl font-extrabold text-danger-600">{r.count}</span>
                 <span className="flex min-w-0 flex-col">

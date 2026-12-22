@@ -62,6 +62,7 @@ export const SCREENS: readonly Screen[] = [
   { id: 'guardian', path: '/pay/guardian', title: 'Red: Hunter Guardian', layout: 'focus', step: 7, phone: 17, laptop: 16 },
   { id: 'scamStopped', path: '/pay/stopped', title: 'Scam stopped', layout: 'app', step: 7, phone: 18, laptop: 17 },
   { id: 'paySuccess', path: '/pay/done', title: 'Payment done', layout: 'app', step: 7, phone: 19, laptop: 18 },
+  { id: 'joinFamily', path: '/join/:code', title: 'Join a family', layout: 'standalone', step: 19 },
   { id: 'familyAlert', path: '/family/alert', title: 'Alert on family phone', layout: 'focus', step: 9, phone: 29, laptop: 28 },
 
   // Bank and demo consoles (laptop only)

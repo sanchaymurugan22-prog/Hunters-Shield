@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, ButtonLink, Card, StatusHero } from '../../components/ui'
 import { rupees } from '../../lib/format'
-import { SAMPLE_USER } from '../../lib/sample'
+import { useAccount } from '../account/useAccount'
 import { CASE, GUARDIAN, HELD_PAYMENT, PROTECTED } from './data'
 
 /**
@@ -12,7 +12,7 @@ import { CASE, GUARDIAN, HELD_PAYMENT, PROTECTED } from './data'
  */
 export function FamilyAlertPage() {
   const { t } = useTranslation()
-  const mother = SAMPLE_USER.name.split(' ')[0]
+  const mother = useAccount().name.split(' ')[0]
   const [answer, setAnswer] = useState<'approved' | 'stopped' | null>(null)
   const [left, setLeft] = useState((HELD_PAYMENT.holdMinutes - HELD_PAYMENT.heldMinutesAgo) * 60)
 

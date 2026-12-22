@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Hunter\'s Shield</string>
+    <string name="title_activity_main">Hunter\'s Shield</string>
+    <string name="package_name">app.huntersshield.android</string>
+    <string name="custom_url_scheme">app.huntersshield.android</string>
+</resources>

@@ -49,7 +49,14 @@ class Settings(BaseSettings):
     ai_mode: ProviderMode = "sandbox"  # Gemini
 
     gemini_api_key: SecretStr | None = None
-    gemini_model: str = "gemini-2.5-flash"
+    # A Gemini model name; the "latest" alias follows Google's current Flash model.
+    gemini_model: str = "gemini-flash-latest"
+    # Bank Control Room / Hunter Engine API keys for partner banks, comma-separated.
+    bank_api_keys: Annotated[list[str], NoDecode] = Field(default_factory=list)
+    # Polygon evidence anchoring (step 20): RPC address, contract and a relayer key.
+    polygon_rpc_url: str = "https://rpc-amoy.polygon.technology"
+    polygon_contract: str | None = None
+    polygon_private_key: SecretStr | None = None
 
     @model_validator(mode="before")
     @classmethod
@@ -58,6 +65,9 @@ class Settings(BaseSettings):
             raw = data.get("cors_origins")
             if isinstance(raw, str):
                 data["cors_origins"] = [o.strip() for o in raw.split(",") if o.strip()]
+            keys = data.get("bank_api_keys")
+            if isinstance(keys, str):
+                data["bank_api_keys"] = [k.strip() for k in keys.split(",") if k.strip()]
         return data
 
     @model_validator(mode="after")

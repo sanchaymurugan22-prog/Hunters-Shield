@@ -3,7 +3,9 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { BackLink, Button, PinPad, Toggle } from '../../components/ui'
-import { updateSession } from '../session/session'
+import { saveProfile } from '../account/ledger'
+import { savePinHash } from '../account/practice'
+import { getSession, updateSession } from '../session/session'
 
 const APP_PIN_LENGTH = 6
 
@@ -76,7 +78,9 @@ export function SetPinPage() {
         size="lg"
         block
         disabled={!done}
-        onClick={() => {
+        onClick={async () => {
+          await savePinHash(getSession().uid ?? 'demo', pin)
+          await saveProfile({ setupDone: true }).catch(() => {})
           updateSession({ setupDone: true })
           void navigate('/', { replace: true })
         }}

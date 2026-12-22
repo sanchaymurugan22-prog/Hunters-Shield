@@ -2,6 +2,11 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import { BackLink, Button, ChipGroup, StepProgress, Toggle } from '../../components/ui'
+import { saveProfile } from '../account/ledger'
+import { updateSettings } from '../settings/settings'
+
+/** What "usual" means for each answer, used by the Shield Score until it learns from real payments. */
+const USUAL = { small: 2000, medium: 8000, large: 25000 } as const
 
 const WHO = ['salaried', 'business', 'student', 'retired', 'homemaker'] as const
 const SIZE = ['small', 'medium', 'large'] as const
@@ -44,7 +49,15 @@ export function AboutYouPage() {
         <Toggle label={t('aboutYou.family.label')} description={t('aboutYou.family.body')} checked={family} onChange={setFamily} />
       </div>
 
-      <Button size="lg" block onClick={() => void navigate('/setup/link-bank')}>
+      <Button
+        size="lg"
+        block
+        onClick={() => {
+          if (size) void saveProfile({ usualAmount: USUAL[size] }).catch(() => {})
+          if (night === 'yes') updateSettings({ nightShift: true })
+          void navigate('/setup/link-bank')
+        }}
+      >
         {t('common.continue')}
       </Button>
     </div>

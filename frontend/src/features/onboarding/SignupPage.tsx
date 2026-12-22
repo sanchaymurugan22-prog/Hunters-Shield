@@ -2,6 +2,9 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import { BackLink, Button, PasswordField, StepProgress, TextField } from '../../components/ui'
+import { AuthError, getAuthClient } from '../account/auth'
+import { saveProfile } from '../account/ledger'
+import { signedIn } from '../account/sync'
 import { saveDraft } from './draft'
 import { GoogleIcon } from './GoogleIcon'
 import { fieldErrors, normaliseMobile, signupSchema } from './validation'
@@ -11,19 +14,47 @@ export function SignupPage() {
   const navigate = useNavigate()
   const [form, setForm] = useState({ name: '', mobile: '', email: '', password: '', agree: false })
   const [errors, setErrors] = useState<Record<string, string>>({})
+  const [busy, setBusy] = useState(false)
+  const [failure, setFailure] = useState<string | null>(null)
   const set = (field: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [field]: e.target.value })
   const err = (field: string) => (errors[field] ? t(errors[field]) : undefined)
 
-  const onSubmit = (e: FormEvent) => {
+  const onSubmit = async (e: FormEvent) => {
     e.preventDefault()
     const result = signupSchema.safeParse(form)
     if (!result.success) return setErrors(fieldErrors(result.error))
-    saveDraft({ name: form.name.trim(), email: form.email.trim(), mobile: normaliseMobile(form.mobile) })
-    void navigate('/verify')
+    const name = form.name.trim()
+    const email = form.email.trim()
+    const mobile = normaliseMobile(form.mobile)
+    saveDraft({ name, email, mobile })
+    setBusy(true)
+    setFailure(null)
+    try {
+      const user = await getAuthClient().signUp(name, email, form.password)
+      signedIn(user)
+      await saveProfile({ name, email, mobile, setupDone: false })
+      void navigate('/verify')
+    } catch (error) {
+      setFailure(`authError.${error instanceof AuthError ? error.code : 'unknown'}`)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const google = async () => {
+    setFailure(null)
+    try {
+      const user = await getAuthClient().logInWithGoogle()
+      signedIn(user)
+      await saveProfile({ name: user.name, email: user.email })
+      void navigate('/setup/about-you')
+    } catch (error) {
+      setFailure(`authError.${error instanceof AuthError ? error.code : 'unknown'}`)
+    }
   }
 
   return (
-    <form noValidate onSubmit={onSubmit} className="flex flex-col gap-6">
+    <form noValidate onSubmit={(e) => void onSubmit(e)} className="flex flex-col gap-6">
       <div className="flex items-center gap-4">
         <BackLink to="/welcome" />
         <StepProgress step={1} total={4} />
@@ -33,7 +64,7 @@ export function SignupPage() {
         <p className="m-0 text-[15px] leading-[22px] text-ink-muted">{t('signup.body')}</p>
       </div>
 
-      <Button variant="secondary" size="lg" block icon={<GoogleIcon />} onClick={() => void navigate('/verify')}>
+      <Button variant="secondary" size="lg" block icon={<GoogleIcon />} onClick={() => void google()}>
         {t('login.google')}
       </Button>
 
@@ -78,7 +109,12 @@ export function SignupPage() {
         </div>
       </div>
 
-      <Button type="submit" size="lg" block>
+      {failure ? (
+        <p role="alert" className="m-0 rounded-2xl bg-danger-100 px-4 py-3 text-sm font-semibold text-danger-700">
+          {t(failure)}
+        </p>
+      ) : null}
+      <Button type="submit" size="lg" block disabled={busy}>
         {t('signup.submit')}
       </Button>
       <p className="m-0 text-center text-[15px] text-ink-muted">

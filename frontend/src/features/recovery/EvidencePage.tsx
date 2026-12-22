@@ -1,32 +1,60 @@
-import { ChevronRight, CircleCheck, FileText, Fingerprint, Plus, Share2 } from 'lucide-react'
+import { ChevronRight, CircleCheck, CircleX, ExternalLink, FileSearch, FileText, Fingerprint, Link2, Plus, Share2 } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Badge, Button, Card, PageHeader } from '../../components/ui'
 import { cn } from '../../lib/cn'
 import { localeFor } from '../../lib/format'
+import { anchorEvidence } from '../../lib/agents'
+import { saveAnchor, saveEvidence, useEvidence } from '../account/community'
 import { EVIDENCE } from '../family/data'
 import { fingerprint, shortHash } from './seal'
-
-interface Added {
-  name: string
-  hash: string
-}
 
 /** Proof of every scam, each file fingerprinted so anyone can tell if it was changed. */
 export function EvidencePage() {
   const { t, i18n } = useTranslation()
   const lang = localeFor(i18n.resolvedLanguage ?? 'en')
   const [openId, setOpenId] = useState<string>(EVIDENCE[0].id)
-  const [added, setAdded] = useState<Added[]>([])
+  const mine = useEvidence()
   const [checked, setChecked] = useState(false)
+  const [sealing, setSealing] = useState(false)
+  const [sealFailed, setSealFailed] = useState(false)
+  const [verdict, setVerdict] = useState<{ name: string; match: string | null } | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
+  const checkRef = useRef<HTMLInputElement>(null)
+  const unsealed = mine.filter((i) => !i.anchor)
   const open = EVIDENCE.find((e) => e.id === openId) ?? EVIDENCE[0]
   const day = (d: string) => new Date(d).toLocaleDateString(lang, { day: 'numeric', month: 'short' })
 
   const onAdd = async (list: FileList | null) => {
     if (!list?.length) return
-    const next = await Promise.all(Array.from(list).map(async (f) => ({ name: f.name, hash: await fingerprint(await f.arrayBuffer()) })))
-    setAdded((a) => [...next, ...a])
+    const at = new Date().toISOString()
+    const next = await Promise.all(
+      Array.from(list).map(async (f) => ({ name: f.name.slice(0, 120), hash: await fingerprint(await f.arrayBuffer()), caseId: 'mine', at })),
+    )
+    await saveEvidence(next).catch(() => {})
+  }
+
+  /** Seal every unsealed fingerprint in one blockchain transaction (a Merkle root of them all). */
+  const seal = async () => {
+    if (!unsealed.length) return
+    setSealing(true)
+    setSealFailed(false)
+    const receipt = await anchorEvidence(unsealed.map((i) => i.hash))
+    if (receipt) {
+      await saveAnchor(
+        unsealed.map((i) => i.id),
+        { tx: receipt.transaction_hash, network: receipt.network, root: receipt.merkle_root, url: receipt.explorer_url },
+      ).catch(() => {})
+    } else setSealFailed(true)
+    setSealing(false)
+  }
+
+  /** Pick a file again: if its fingerprint matches a saved one, it has not been changed by even one byte. */
+  const onCheck = async (file: File | undefined) => {
+    if (!file) return
+    const hash = await fingerprint(await file.arrayBuffer())
+    const found = mine.find((i) => i.hash === hash) ?? EVIDENCE.flatMap((c) => c.files as readonly { name: string; hash: string }[]).find((f) => f.hash === hash)
+    setVerdict({ name: file.name, match: found ? found.name : null })
   }
 
   const share = async () => {
@@ -50,17 +78,31 @@ export function EvidencePage() {
       <input ref={fileRef} type="file" multiple hidden data-testid="evidence-file" onChange={(e) => void onAdd(e.target.files)} />
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(280px,0.8fr)_minmax(0,1.2fr)_minmax(260px,0.7fr)]">
         <Card padding="none" className="flex flex-col self-start overflow-hidden">
-          {added.length ? (
+          {mine.length ? (
             <div className="flex flex-col gap-2 border-b border-line bg-safe-100/50 p-4">
-              <span className="text-sm font-extrabold">{t('evidence.justAdded')}</span>
-              {added.map((a) => (
-                <span key={a.hash} className="flex items-center gap-2 text-sm">
-                  <CircleCheck size={16} aria-hidden className="shrink-0 text-safe-600" />
+              <span className="text-sm font-extrabold">{t('evidence.yours')}</span>
+              {mine.slice(0, 8).map((a) => (
+                <span key={a.id} className="flex items-center gap-2 text-sm">
+                  {a.anchor ? <Link2 size={16} aria-label={t('evidence.onChain')} className="shrink-0 text-blue-600" /> : <CircleCheck size={16} aria-hidden className="shrink-0 text-safe-600" />}
                   <span className="min-w-0 flex-1 truncate font-semibold">{a.name}</span>
-                  <code className="text-xs text-ink-muted">{shortHash(a.hash)}</code>
+                  {a.anchor?.url ? (
+                    <a href={a.anchor.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 no-underline">
+                      {t('evidence.viewChain')}
+                      <ExternalLink size={12} aria-hidden />
+                    </a>
+                  ) : (
+                    <code className="text-xs text-ink-muted">{shortHash(a.hash)}</code>
+                  )}
                 </span>
               ))}
-              <span className="text-xs text-ink-muted">{t('evidence.localOnly')}</span>
+              {unsealed.length ? (
+                <Button size="md" onClick={() => void seal()} disabled={sealing} className="mt-1 self-start">
+                  {sealing ? t('evidence.sealing') : t('evidence.sealNow', { count: unsealed.length })}
+                </Button>
+              ) : (
+                <span className="text-xs text-ink-muted">{t('evidence.allSealed')}</span>
+              )}
+              {sealFailed ? <span role="alert" className="text-xs font-semibold text-caution-700">{t('evidence.sealFailed')}</span> : null}
             </div>
           ) : null}
           {EVIDENCE.map((c) => (
@@ -125,6 +167,16 @@ export function EvidencePage() {
           <Button variant="secondary" onClick={() => setChecked(true)}>
             {t('evidence.checkAgain')}
           </Button>
+          <Button variant="secondary" icon={<FileSearch size={18} aria-hidden />} onClick={() => checkRef.current?.click()}>
+            {t('evidence.checkFile')}
+          </Button>
+          <input ref={checkRef} type="file" hidden data-testid="evidence-check" onChange={(e) => void onCheck(e.target.files?.[0])} />
+          {verdict ? (
+            <p role="status" className={cn('m-0 flex items-start gap-2 text-sm font-bold', verdict.match ? 'text-safe-600' : 'text-danger-600')}>
+              {verdict.match ? <CircleCheck size={16} aria-hidden className="mt-0.5 shrink-0" /> : <CircleX size={16} aria-hidden className="mt-0.5 shrink-0" />}
+              {verdict.match ? t('evidence.fileMatches', { name: verdict.match }) : t('evidence.fileChanged', { name: verdict.name })}
+            </p>
+          ) : null}
           {checked ? (
             <p role="status" className="m-0 flex items-center gap-2 text-sm font-bold text-safe-600">
               <CircleCheck size={16} aria-hidden />

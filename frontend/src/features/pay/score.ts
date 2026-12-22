@@ -1,3 +1,4 @@
+import { modelIfReady, predict } from '../shield/ml'
 import { levelFromScore, type ShieldLevel } from '../shield/score'
 import { findContact, UPI_REGISTRY, USUAL_PAYMENT, type ScoreReason } from '../../lib/sample'
 
@@ -11,15 +12,119 @@ export interface PaymentContext {
   onUnknownCall?: boolean
   /** A screen-sharing or remote-control app is open. */
   screenSharing?: boolean
+  /** The person's own past payments, newest first: what "normal" means for them. */
+  history?: readonly { upi: string; amount: number; at: string; status: string }[]
+  /** What they told us at sign-up about their usual payment size. */
+  usualAmount?: number
+  /** They work nights, so late payments are normal for them. */
+  nightShift?: boolean
+  /** Names or UPI IDs they marked as people they pay often (Smart limits). */
+  trusted?: readonly string[]
+  /** Name shown for the receiver, to match against the trusted list. */
+  name?: string
+  /** Reports from the Shared Scam List (step 19), added to the built-in list. */
+  sharedReports?: number
+  /** Money left in the account before this payment. */
+  balance?: number
+  /** Approving someone else's money request instead of sending. */
+  collectRequest?: boolean
+  /** The name inside the scanned QR code is not the bank's name for that UPI ID. */
+  qrMismatch?: boolean
+  /** SIM card changed in the last 3 days (Android app). */
+  simRecent?: boolean
+  /** Signed in on this device for less than a day. */
+  newDevice?: boolean
+  /** Scam Scanner found a scam message on this phone in the last 30 minutes. */
+  recentScamMessage?: boolean
+}
+
+/** The middle of a list of numbers. */
+function median(values: number[]) {
+  const sorted = [...values].sort((a, b) => a - b)
+  const mid = Math.floor(sorted.length / 2)
+  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2
+}
+
+/**
+ * Learns what is normal from the person's own sent payments: who they pay and how much.
+ * Fewer than 5 payments is too little to learn from, so the sign-up answer (or a general default) is used.
+ */
+export function personalBaseline(ctx: Pick<PaymentContext, 'history' | 'usualAmount' | 'upi'>) {
+  const sent = (ctx.history ?? []).filter((p) => p.status === 'safe' || p.status === 'warned')
+  const upi = ctx.upi.trim().toLowerCase()
+  const timesPaid = sent.filter((p) => p.upi.toLowerCase() === upi).length
+  const usual = sent.length >= 5 ? median(sent.slice(0, 30).map((p) => p.amount)) : (ctx.usualAmount ?? USUAL_PAYMENT)
+  return { timesPaid, usual: Math.max(usual, 100) }
 }
 
 export interface ShieldResult {
   score: number
+  /** The ML model's own score, when it was loaded. */
+  ml?: number
   level: ShieldLevel
   /** Signs that raised the score, biggest first. */
   reasons: ScoreReason[]
   /** Signs that kept it low (shown in green). */
   good: string[]
+}
+
+/** Words scammers put in their account names to look official. */
+const OFFICIAL = /\b(rbi|safe|police|cbi|customs|court|kyc|refund|care|officer|govt|tax|lottery)\b|\.(safe|kyc|refund)/i
+
+/** The 19 signals for the ML model, in the model's order (see ML System/hunter_ml/features.py). */
+export function featuresFor(ctx: PaymentContext): number[] {
+  const { timesPaid, usual } = personalBaseline(ctx)
+  const now = ctx.at.getTime()
+  const sent = (ctx.history ?? []).filter((p) => p.status === 'safe' || p.status === 'warned')
+  const lastHour = sent.filter((p) => now - new Date(p.at).getTime() < 3_600_000 && now >= new Date(p.at).getTime())
+  const upi = ctx.upi.trim().toLowerCase()
+  const today = sent.filter((p) => new Date(p.at).toDateString() === ctx.at.toDateString()).reduce((s, p) => s + p.amount, 0)
+  const known = UPI_REGISTRY[upi]
+  const reports = (known?.reports ?? 0) + (ctx.sharedReports ?? 0)
+  const hour = hourInIndia(ctx.at)
+  const night = hour >= 23 || hour < 6
+  const amount = Math.max(ctx.amount, 1)
+  return [
+    amount / usual,
+    Math.log10(amount),
+    ctx.nightShift ? Number(hour >= 11 && hour < 16) : Number(night),
+    Math.min(timesPaid || (findContact(upi)?.timesPaid ?? 0), 20),
+    Math.log1p(known?.ageDays ?? (timesPaid ? 900 : 365)),
+    reports,
+    Number(!!ctx.onUnknownCall),
+    Number(!!ctx.screenSharing),
+    Number(!!ctx.simRecent),
+    lastHour.length,
+    ctx.balance ? Math.min(amount / ctx.balance, 1) : 0.05,
+    Number(amount >= 1000 && amount % 1000 === 0),
+    Number(!!ctx.collectRequest),
+    Number(!!ctx.qrMismatch),
+    Number(!!ctx.newDevice),
+    Number(OFFICIAL.test(`${upi} ${ctx.name ?? ''}`)),
+    lastHour.filter((p) => p.upi.toLowerCase() === upi).length,
+    (today + amount) / (usual * 3),
+    Number(!!ctx.recentScamMessage),
+  ]
+}
+
+/** Which reason to show for a signal the ML model weighed heavily. */
+const ML_REASON: Record<string, string> = {
+  unusual_hour: 'lateNight',
+  upi_age_log: 'newUpiId',
+  reports: 'reportedUpi',
+  on_call: 'reportedCall',
+  screen_share: 'screenSharing',
+  sim_recent: 'simChanged',
+  payments_last_hour: 'manyPayments',
+  balance_fraction: 'bigShareOfBalance',
+  round_amount: 'roundAmount',
+  collect_request: 'collectRequest',
+  qr_mismatch: 'qrMismatch',
+  new_device: 'newDevice',
+  payee_keyword: 'officialName',
+  same_payee_hour: 'splitPayments',
+  day_spent_ratio: 'bigDay',
+  recent_scam_message: 'scamMessage',
 }
 
 const hourInIndia = (d: Date) => Number(d.toLocaleString('en-GB', { hour: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' }))
@@ -31,8 +136,18 @@ const hourInIndia = (d: Date) => Number(d.toLocaleString('en-GB', { hour: '2-dig
  */
 export function scorePayment(ctx: PaymentContext): ShieldResult {
   const upi = ctx.upi.trim().toLowerCase()
-  const contact = findContact(upi)
-  const record = UPI_REGISTRY[upi]
+  const listed = findContact(upi)
+  const { timesPaid, usual } = personalBaseline(ctx)
+  const markedTrusted = (ctx.trusted ?? []).some((t) => {
+    const k = t.trim().toLowerCase()
+    return k === upi || (ctx.name ? k === ctx.name.trim().toLowerCase() || k.startsWith(`${ctx.name.trim().toLowerCase()} (`) : false)
+  })
+  // Own history wins over the sample contact list: 3+ payments make someone trusted.
+  const trust = markedTrusted || timesPaid >= 3 ? 'trusted' : timesPaid > 0 ? 'paidOnce' : (listed?.trust ?? 'new')
+  const contact = { trust }
+  const known = UPI_REGISTRY[upi]
+  const reports = (known?.reports ?? 0) + (ctx.sharedReports ?? 0)
+  const record = known || reports ? { ageDays: known?.ageDays ?? 365, reports } : undefined
   const reasons: ScoreReason[] = []
   const good: string[] = []
   let base = 2
@@ -46,14 +161,14 @@ export function scorePayment(ctx: PaymentContext): ShieldResult {
   if (record && record.ageDays < 30) reasons.push({ key: 'newUpiId', points: 12 })
 
   if (ctx.amount > 0) {
-    const ratio = ctx.amount / USUAL_PAYMENT
+    const ratio = ctx.amount / usual
     if (ratio >= 5) reasons.push({ key: 'unusualAmount', points: 21 })
     else if (ratio >= 2) reasons.push({ key: 'amountAboveUsual', points: 12 })
     else good.push('normalAmount')
   }
 
   const hour = hourInIndia(ctx.at)
-  if (hour >= 23 || hour < 5) reasons.push({ key: 'lateNight', points: 20 })
+  if (!ctx.nightShift && (hour >= 23 || hour < 5)) reasons.push({ key: 'lateNight', points: 20 })
 
   if (ctx.onUnknownCall) reasons.push({ key: 'reportedCall', points: 32 })
   else good.push('noCall')
@@ -61,7 +176,29 @@ export function scorePayment(ctx: PaymentContext): ShieldResult {
   else good.push('noScreenShare')
 
   if (contact?.trust === 'trusted') base = 0
+  // Clear signals the rules don't weigh on their own.
+  if (ctx.collectRequest) reasons.push({ key: 'collectRequest', points: 22 })
+  if (ctx.qrMismatch) reasons.push({ key: 'qrMismatch', points: 26 })
+  if (ctx.simRecent) reasons.push({ key: 'simChanged', points: 24 })
+  if (ctx.recentScamMessage) reasons.push({ key: 'scamMessage', points: 16 })
+
+  const rules = Math.min(99, Math.max(1, base + reasons.reduce((s, r) => s + r.points, 0) + (contact?.trust === 'trusted' ? 6 : 0)))
+
+  // The ML model, once loaded, gives its own judgement; the two are averaged so neither alone decides,
+  // and a very sure "scam" from either side always reaches red.
+  const model = modelIfReady()
+  if (!model || ctx.amount <= 0) {
+    reasons.sort((a, b) => b.points - a.points)
+    return { score: rules, level: levelFromScore(rules), reasons, good }
+  }
+  const ml = predict(model, featuresFor(ctx))
+  let score = Math.round((rules + ml.score) / 2)
+  if (Math.max(rules, ml.score) >= 90) score = Math.max(score, 70)
+  score = Math.min(99, Math.max(1, score))
+  for (const [feature, weight] of Object.entries(ml.contributions)) {
+    const key = ML_REASON[feature]
+    if (key && weight > 0.4 && !reasons.some((r) => r.key === key)) reasons.push({ key, points: Math.round(weight * 6) })
+  }
   reasons.sort((a, b) => b.points - a.points)
-  const score = Math.min(99, Math.max(1, base + reasons.reduce((s, r) => s + r.points, 0) + (contact?.trust === 'trusted' ? 6 : 0)))
-  return { score, level: levelFromScore(score), reasons, good }
+  return { score, ml: ml.score, level: levelFromScore(score), reasons, good }
 }

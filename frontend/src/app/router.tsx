@@ -9,6 +9,7 @@ import { SCREENS, type ScreenLayout } from './screens'
 
 /** Screens that are already built. Everything else shows a placeholder until its step. */
 const BUILT: Record<string, RouteObject['lazy']> = {
+  joinFamily: async () => ({ Component: (await import('../features/family/JoinFamilyPage')).JoinFamilyPage }),
   profile: async () => ({ Component: (await import('../features/settings/ProfilePage')).ProfilePage }),
   settings: async () => ({ Component: (await import('../features/settings/SettingsPage')).SettingsPage }),
   smartLimits: async () => ({ Component: (await import('../features/settings/SmartLimitsPage')).SmartLimitsPage }),

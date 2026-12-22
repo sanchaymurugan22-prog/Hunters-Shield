@@ -1,8 +1,17 @@
 import { act, fireEvent, screen } from '@testing-library/react'
 import i18n from '../../i18n'
 import { renderApp } from '../../test/renderApp'
+import { getAuthClient } from '../account/auth'
+import { resetLedger } from '../account/ledger'
+import { signedIn } from '../account/sync'
+import { resetSession } from '../session/session'
 
-beforeEach(() => sessionStorage.clear())
+beforeEach(() => {
+  sessionStorage.clear()
+  localStorage.clear()
+  resetSession()
+  resetLedger()
+})
 afterEach(async () => {
   await act(() => i18n.changeLanguage('en'))
 })
@@ -26,9 +35,9 @@ describe('getting started', () => {
     expect(i18n.resolvedLanguage).toBe('ta')
   })
 
-  it('explains what is wrong on the sign-up form, then sends the code to the right email', async () => {
+  it('explains what is wrong on the sign-up form, then creates the account and asks to confirm the email', async () => {
     const router = renderApp('/signup')
-    fireEvent.click(await screen.findByRole('button', { name: 'Send verification code' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Create account' }))
     expect(screen.getByText('Enter your full name.')).toBeInTheDocument()
     expect(screen.getByText('Enter a 10-digit Indian mobile number.')).toBeInTheDocument()
     expect(screen.getByText('Please agree to continue.')).toBeInTheDocument()
@@ -38,18 +47,30 @@ describe('getting started', () => {
     fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'meena@example.in' } })
     fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'safe-pass-123' } })
     fireEvent.click(screen.getByRole('checkbox'))
-    fireEvent.click(screen.getByRole('button', { name: 'Send verification code' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Create account' }))
 
     expect(await screen.findByText('meena@example.in')).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/verify')
   })
 
-  it('only lets people verify once all 6 digits are in, and accepts a pasted code', async () => {
-    renderApp('/verify')
-    const verify = await screen.findByRole('button', { name: 'Verify' })
-    expect(verify).toBeDisabled()
-    fireEvent.paste(screen.getByLabelText('Verification code digit 1'), { clipboardData: { getData: () => '482 913' } })
-    expect(verify).toBeEnabled()
+  it('will not let the same email sign up twice', async () => {
+    await getAuthClient().signUp('Meena', 'meena@example.in', 'safe-pass-123')
+    renderApp('/signup')
+    fireEvent.change(await screen.findByLabelText('Full name'), { target: { value: 'Meena Raghavan' } })
+    fireEvent.change(screen.getByLabelText('Mobile number'), { target: { value: '98765 44417' } })
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'meena@example.in' } })
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'safe-pass-123' } })
+    fireEvent.click(screen.getByRole('checkbox'))
+    fireEvent.click(screen.getByRole('button', { name: 'Create account' }))
+    expect(await screen.findByText('An account with this email already exists. Log in instead.')).toBeInTheDocument()
+  })
+
+  it('confirms the email, then moves on to setup', async () => {
+    signedIn(await getAuthClient().signUp('Meena', 'meena@example.in', 'safe-pass-123'))
+    const router = renderApp('/verify')
+    fireEvent.click(await screen.findByRole('button', { name: 'Confirm my email' }))
+    await screen.findByRole('heading', { name: 'Help us learn what is normal for you' })
+    expect(router.state.location.pathname).toBe('/setup/about-you')
   })
 
   it('asks for the app PIN twice and starts again if they do not match', async () => {
@@ -74,14 +95,14 @@ describe('getting started', () => {
     fireEvent.change(screen.getByPlaceholderText('Search your bank'), { target: { value: 'canara' } })
     fireEvent.click(screen.getByRole('radio', { name: 'Canara Bank' }))
     expect(await screen.findByText('Account found', {}, { timeout: 2000 })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Link CANARA ••4417' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: /^Link CANARA ••\d{4}$/ })).toBeEnabled()
   })
 
   it('checks the login form', async () => {
     renderApp('/login')
-    fireEvent.change(await screen.findByLabelText('Email or mobile number'), { target: { value: 'meena' } })
+    fireEvent.change(await screen.findByLabelText('Email'), { target: { value: 'meena' } })
     fireEvent.click(screen.getByRole('button', { name: 'Log in' }))
-    expect(screen.getByText('Enter your email or 10-digit mobile number.')).toBeInTheDocument()
+    expect(screen.getByText('Enter a valid email address.')).toBeInTheDocument()
     expect(screen.getByText('Enter your password.')).toBeInTheDocument()
   })
 })

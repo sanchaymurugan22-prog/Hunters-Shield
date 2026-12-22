@@ -232,14 +232,16 @@
     "title": "Welcome back",
     "body": "Log in to keep your payments protected.",
     "google": "Continue with Google",
-    "id": "Email or mobile number",
+    "id": "Email",
     "password": "Password",
     "passwordPlaceholder": "Your password",
     "forgot": "Forgot password?",
     "submit": "Log in",
     "fingerprint": "Log in with fingerprint",
     "new": "New here?",
-    "create": "Create account"
+    "create": "Create account",
+    "demo": "Try the demo, no account needed",
+    "resetSent": "We sent a password reset link to {{email}}."
   },
   "signup": {
     "title": "Create your account",
@@ -251,19 +253,24 @@
     "password": "Password",
     "passwordPlaceholder": "At least 8 characters",
     "agree": "I agree to the Terms and Privacy Policy. My data stays private and is never sold.",
-    "submit": "Send verification code",
+    "submit": "Create account",
     "have": "Have an account?"
   },
   "verify": {
-    "title": "Enter the 6-digit code",
+    "title": "Check your email",
     "sentTo": "We sent it to",
     "change": "Change",
     "codeLabel": "Verification code digit",
-    "resendIn": "Resend code in",
-    "resend": "Resend",
-    "resent": "A new code is on its way.",
-    "warning": "Never share this code with anyone, even if they say they are from the bank or Hunter's Shield.",
-    "submit": "Verify"
+    "resendIn": "Send again in",
+    "resend": "Send the link again",
+    "resent": "A new link is on its way.",
+    "warning": "Never share a code or link with anyone, even if they say they are from the bank or Hunter's Shield.",
+    "submit": "Confirm my email",
+    "linkSent": "We sent a link to",
+    "deviceBody": "This demo account lives only on this device. Tap below to confirm",
+    "spam": "Open the link in the email, then come back here. Can't find it? Look in Spam.",
+    "notYet": "The link hasn't been opened yet. Open it from your email, then try again.",
+    "opened": "I've opened the link"
   },
   "aboutYou": {
     "title": "Help us learn what is normal for you",
@@ -579,7 +586,18 @@
     "amountAboveUsual": "More than you usually pay",
     "lateNight": "You rarely pay this late at night",
     "reportedCall": "You are on a call with an unknown number",
-    "screenSharing": "A screen-sharing app is open"
+    "screenSharing": "A screen-sharing app is open",
+    "simChanged": "Your SIM card was changed in the last few days",
+    "manyPayments": "Many payments in the last hour",
+    "bigShareOfBalance": "Uses a big part of your balance",
+    "roundAmount": "A round amount, common in scams",
+    "collectRequest": "This is a money request: approving it sends your money",
+    "qrMismatch": "The name on the QR code is not the bank's name",
+    "newDevice": "You signed in on this phone very recently",
+    "officialName": "The receiver's name pretends to be official",
+    "splitPayments": "Several payments to the same person in an hour",
+    "bigDay": "Far more than you usually spend in a day",
+    "scamMessage": "A scam message reached this phone a few minutes ago"
   },
   "shieldGood": {
     "paidBefore": "You have paid them many times before",
@@ -623,7 +641,8 @@
       "green": "goes straight to your PIN",
       "amber": "a short warning, then you decide",
       "red": "Hunter Guardian steps in before the PIN"
-    }
+    },
+    "mlChecked": "Checked by Hunter's rules and its AI model ({{ml}})"
   },
   "qr": {
     "title": "QR check",
@@ -649,7 +668,8 @@
     "paying": "Paying {{name}} from SBI ••{{last4}}",
     "enter": "Enter your {{count}}-digit UPI PIN",
     "sending": "Sending securely…",
-    "secure": "Practice keypad: your PIN is never stored. Real payments use the bank's own secure screen."
+    "secure": "Practice keypad: your PIN is never stored. Real payments use the bank's own secure screen.",
+    "failed": "The payment did not go through: not enough balance, or no connection. No money left your account."
   },
   "amber": {
     "tag": "AMBER · CHECK BEFORE YOU PAY",
@@ -678,8 +698,7 @@
     "callerLine": "This call is being checked by Hunter's Shield. Please tell your full name, office and official phone number.",
     "hungUp": "Caller hung up after 4 seconds.",
     "answerLabel": "Type your answer",
-    "speak": "Hold to speak",
-    "voiceSoon": "Voice arrives in step 18",
+    "speak": "Answer by voice",
     "speaking": "Speaking in your language · English shown below",
     "redTag": "RED · VERY LIKELY A SCAM",
     "pattern": "This matches the \"digital arrest\" scam",
@@ -687,7 +706,14 @@
     "cut": "Cut the call and cancel payment",
     "callFamily": "Call my son {{name}}",
     "wait": "I am sure, wait 30 minutes",
-    "waiting": "Payment held. You can decide again in {{time}}."
+    "waiting": "Payment held. You can decide again in {{time}}.",
+    "thinking": "Guardian is thinking…",
+    "askMore": "Thank you. Did anyone call or message you asking you to pay this? Tell me who.",
+    "clearReply": "Thank you. That sounds like an everyday payment and no one is pressuring you. You can go ahead.",
+    "cleared": "Guardian checked this with you. You can continue.",
+    "continuePay": "Continue to UPI PIN",
+    "listening": "Listening…",
+    "readAloud": "Read Guardian's words aloud"
   },
   "stopped": {
     "title": "Your money is safe, {{name}}",
@@ -898,7 +924,9 @@
     "report": "Report and block sender",
     "warnFamily": "Warn my family",
     "checkAnother": "Check something else",
-    "familyText": "Careful! A scam is going around: {{summary}}. Don't open links or share OTPs. — sent from Hunter's Shield"
+    "familyText": "Careful! A scam is going around: {{summary}}. Don't open links or share OTPs. — sent from Hunter's Shield",
+    "aiTitle": "Hunter's AI explains",
+    "aiLoading": "Asking Hunter's AI for a simple explanation…"
   },
   "ask": {
     "status": "Your safety helper. Ask anything about payments and scams.",
@@ -982,7 +1010,9 @@
     "whereBody": "Hunter answers from official safety advice by RBI, NPCI, CERT-In and the National Cyber Crime portal. Each answer shows its source.",
     "popular": "Popular questions",
     "lostTitle": "Already lost money?",
-    "lostBody": "Call 1930 right away. Recovery Helper tells you what to do next."
+    "lostBody": "Call 1930 right away. Recovery Helper tells you what to do next.",
+    "listen": "Listen to this answer",
+    "voice": "Ask by voice"
   },
   "school": {
     "subtitle": "Two minutes a day to spot scams before they spot you.",
@@ -1114,8 +1144,11 @@
       "upiArrest": "UPI ID · digital arrest",
       "siteKyc": "Website · fake KYC",
       "phoneCare": "Phone · fake customer care",
-      "appTask": "App · task scam"
-    }
+      "appTask": "App · task scam",
+      "qr": "QR code"
+    },
+    "already": "You have already reported this one. Thank you!",
+    "failed": "The report could not be sent. Check your connection and try again."
   },
   "family": {
     "subtitle": "Family members who get an alert when a risky payment is stopped.",
@@ -1150,7 +1183,24 @@
     "whatsapp": "Share on WhatsApp",
     "copyLink": "Copy invite link",
     "copied": "Link copied",
-    "inviteText": "Join me on Hunter's Shield so we can look out for each other's payments: {{link}}"
+    "inviteText": "Join me on Hunter's Shield so we can look out for each other's payments: {{link}}",
+    "alertsTitle": "Alerts from your family",
+    "remove": "Remove",
+    "alertType": {
+      "scamStopped": "{{name}}: a scam was stopped ({{amount}} to {{payee}})",
+      "held": "{{name}} wants to pay {{amount}} to {{payee}}",
+      "warned": "{{name}} was warned about a payment of {{amount}}"
+    },
+    "alertStatus": {
+      "open": "Seen",
+      "held": "Waiting",
+      "approved": "Approved",
+      "stopped": "Stopped"
+    },
+    "noGuardians": "No one yet. Invite a family member so they hear about scams stopped on your phone.",
+    "noProtecting": "You are not protecting anyone yet. Ask them to send you their invite link.",
+    "makeLink": "Make my invite link",
+    "demoNote": "This is the demo account. Create a free account to link real family members."
   },
   "alert": {
     "signedInAs": "Signed in as {{name}} · Family alert",
@@ -1260,13 +1310,15 @@
     "sentBody": "The portal is open in a new tab. Paste the complaint there and attach the files from your Evidence Locker.",
     "openPortal": "Open cybercrime.gov.in",
     "bankNote": "SBI gets a dispute letter to block the UPI ID",
-    "familyNote": "{{name}} gets a copy so he can help"
+    "familyNote": "{{name}} gets a copy so he can help",
+    "aiRewrite": "Write it again with AI",
+    "aiWriting": "Writing…",
+    "aiOff": "The AI writer isn't switched on yet. The draft above is ready to use."
   },
   "evidence": {
     "title": "Evidence Locker",
     "subtitle": "Proof of every scam, sealed so no one can change it.",
     "add": "Add evidence",
-    "justAdded": "Just added",
     "localOnly": "Fingerprint made on this phone. It is saved to the blockchain once you're online.",
     "kind": {
       "digitalArrest": "Digital arrest call",
@@ -1290,7 +1342,18 @@
     "status": "Status",
     "unchanged": "Verified, unchanged",
     "checkAgain": "Check the seal again",
-    "stillMatches": "Still matches. Nothing has been changed."
+    "stillMatches": "Still matches. Nothing has been changed.",
+    "yours": "Your evidence",
+    "onChain": "Sealed on the blockchain",
+    "viewChain": "View on Polygon",
+    "sealNow_one": "Seal {{count}} file on the blockchain",
+    "sealNow_other": "Seal {{count}} files on the blockchain",
+    "sealing": "Sealing…",
+    "allSealed": "All your files are sealed.",
+    "sealFailed": "Could not reach the sealing service. Your fingerprints are saved; try again later.",
+    "checkFile": "Check a file",
+    "fileMatches": "This file matches \"{{name}}\". It has not been changed.",
+    "fileChanged": "\"{{name}}\" does not match any sealed file. It is new, or it was changed."
   },
   "notes": {
     "readAll": "Mark all as read",
@@ -1372,8 +1435,8 @@
     "guardian": "Hunter Guardian",
     "stepIn": "Step in during risky payments",
     "stepInSub": "Guardian talks to you before you enter your PIN.",
-    "holdCalls": "Hold and cut scam calls",
-    "holdCallsSub": "Works in the Android app as your phone app. Shown as a demo on the web.",
+    "holdCalls": "Block and cut scam calls",
+    "holdCallsSub": "Works in the Android app: it rejects calls from reported numbers and ends a scam call. A website can't do this.",
     "autoComplaint": "Send complaints by itself",
     "autoComplaintSub": "Off: Guardian drafts it and you send it with one tap.",
     "askLevel": "How often should Hunter check with you?",
@@ -1404,7 +1467,8 @@
     "help": "Help",
     "helpQ": "Help and questions",
     "about": "About Hunter's Shield",
-    "version": "Version 1.0"
+    "version": "Version 1.0",
+    "holdCallsApp": "Rejects calls from reported scam numbers before they ring, and ends a scam call when Guardian stops the payment."
   },
   "limits": {
     "title": "Smart limits",
@@ -1602,6 +1666,32 @@
     "audit": "Audit check and SDK",
     "matches": "Today's records match the blockchain",
     "copy": "Copy",
-    "sdk": "Banks add Hunter Engine with one API call."
+    "sdk": "Banks add Hunter Engine with one API call.",
+    "sharedTitle": "Shared Scam List, reported by Hunter's Shield users",
+    "sharedEmpty": "No reports yet. Reports from the app appear here the moment they are sent."
+  },
+  "authError": {
+    "wrong": "That email and password don't match. Check them and try again.",
+    "taken": "An account with this email already exists. Log in instead.",
+    "weak": "Choose a longer password: at least 8 characters.",
+    "notAllowed": "This way of signing in isn't switched on yet. Use email and password, or try the demo.",
+    "network": "No internet connection. Check your connection and try again.",
+    "tooMany": "Too many tries. Wait a few minutes, then try again.",
+    "popup": "The Google window was closed before signing in. Try again.",
+    "unknown": "Something went wrong. Please try again."
+  },
+  "join": {
+    "title": "Become a Family Guardian",
+    "body": "Someone in your family wants you to hear about it when Hunter's Shield stops a scam on their phone, and to approve big payments with them. You never see their balance and can't move their money.",
+    "accept": "Yes, protect them",
+    "done": "You are now their Family Guardian.",
+    "openFamily": "Open Family Guardian",
+    "create": "Create a free account",
+    "needAccount": "Family links need a real account. Log out of the demo, then create an account.",
+    "error": {
+      "notFound": "This invite link is not valid any more. Ask for a new one.",
+      "self": "This is your own invite link. Send it to a family member instead.",
+      "needAccount": "Family links need a real account."
+    }
   }
 }

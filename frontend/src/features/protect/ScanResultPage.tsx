@@ -1,15 +1,31 @@
-import { BellRing, CircleCheck, Flag, Globe, ShieldAlert, ShieldCheck, Trash2, Volume2, XCircle } from 'lucide-react'
-import { useState } from 'react'
+import { BellRing, CircleCheck, Flag, Globe, ShieldAlert, ShieldCheck, Sparkles, Trash2, Volume2, XCircle } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, ButtonLink, Card, PageHeader, StatusHero } from '../../components/ui'
+import { scanExplain } from '../../lib/agents'
 import { analyze, highlight, type ScanResult } from './analyze'
 import { readScan, SAMPLE_MESSAGE, speak } from './scanStore'
 
 const TONE = { scam: 'danger', suspicious: 'caution', safe: 'safe' } as const
 
 export function ScanResultPage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const [result] = useState<ScanResult>(() => readScan() ?? analyze('message', SAMPLE_MESSAGE))
+  const [ai, setAi] = useState<{ explanation: string; steps: string[] } | null>(null)
+  const [aiLoading, setAiLoading] = useState(true)
+
+  // The AI agent adds a plain-language explanation; the verdict above is the app's own and shows at once.
+  useEffect(() => {
+    let live = true
+    void scanExplain({ kind: result.kind, text: result.input, local_verdict: result.verdict, language: i18n.resolvedLanguage ?? 'en' }).then((r) => {
+      if (!live) return
+      if (r?.by === 'ai' && r.explanation) setAi({ explanation: r.explanation, steps: r.what_to_do })
+      setAiLoading(false)
+    })
+    return () => {
+      live = false
+    }
+  }, [result, i18n.resolvedLanguage])
   const { verdict } = result
   const title = t(`result.title.${verdict}`)
   const summary = result.pattern ? t(`result.pattern.${result.pattern}`) : t(`result.summary.${verdict}`)
@@ -73,6 +89,28 @@ export function ScanResultPage() {
               <p className="m-0 text-[15px]">{t('result.noTricks')}</p>
             </Card>
           )}
+          {ai || aiLoading ? (
+            <Card className="flex flex-col gap-2" aria-live="polite">
+              <h2 className="m-0 flex items-center gap-2 text-base font-extrabold">
+                <Sparkles size={18} aria-hidden className="text-blue-600" />
+                {t('result.aiTitle')}
+              </h2>
+              {ai ? (
+                <>
+                  <p className="m-0 text-[15px] leading-6">{ai.explanation}</p>
+                  {ai.steps.length ? (
+                    <ul className="m-0 flex flex-col gap-1 pl-5 text-[15px]">
+                      {ai.steps.map((x) => (
+                        <li key={x}>{x}</li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </>
+              ) : (
+                <p className="m-0 text-sm text-ink-muted">{t('result.aiLoading')}</p>
+              )}
+            </Card>
+          ) : null}
           {verdict !== 'safe' ? (
             <Card className="flex flex-col gap-3">
               <h2 className="m-0 text-base font-extrabold">{t('result.todo')}</h2>

@@ -1,24 +1,30 @@
 import { MailCheck, ShieldAlert } from 'lucide-react'
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
-import { BackLink, Button, CodeInput, IconTile, StepProgress } from '../../components/ui'
-import { SAMPLE_USER } from '../../lib/sample'
-import { updateSession } from '../session/session'
+import { BackLink, Button, IconTile, StepProgress } from '../../components/ui'
+import { getAuthClient } from '../account/auth'
+import { updateSession, useSession } from '../session/session'
 import { readDraft } from './draft'
 
 const RESEND_AFTER = 42
 
 const mmss = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`
 
+/**
+ * Proves the email belongs to them. Firebase sends a link; once it is opened,
+ * "I've opened the link" moves on. On the device demo there is no email: one tap verifies.
+ */
 export function VerifyPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const draft = readDraft()
-  const email = draft.email ?? SAMPLE_USER.email
-  const [code, setCode] = useState('')
+  const session = useSession()
+  const email = session.email ?? readDraft().email ?? ''
+  const client = getAuthClient()
   const [wait, setWait] = useState(RESEND_AFTER)
   const [resent, setResent] = useState(false)
+  const [notYet, setNotYet] = useState(false)
+  const [checking, setChecking] = useState(false)
 
   useEffect(() => {
     if (wait <= 0) return
@@ -26,15 +32,18 @@ export function VerifyPage() {
     return () => clearTimeout(timer)
   }, [wait])
 
-  const onSubmit = (e: FormEvent) => {
-    e.preventDefault()
-    if (code.length !== 6) return
-    updateSession({ languageChosen: true, signedIn: true, setupDone: false, name: draft.name ?? SAMPLE_USER.name, email })
-    void navigate('/setup/about-you')
+  const check = async () => {
+    setChecking(true)
+    setNotYet(false)
+    const ok = await client.refreshVerified().catch(() => false)
+    setChecking(false)
+    if (!ok) return setNotYet(true)
+    updateSession({ verified: true })
+    void navigate('/setup/about-you', { replace: true })
   }
 
   return (
-    <form noValidate onSubmit={onSubmit} className="flex flex-col gap-7">
+    <div className="flex flex-col gap-7">
       <div className="flex items-center gap-4">
         <BackLink to="/signup" />
         <StepProgress step={2} total={4} />
@@ -45,45 +54,53 @@ export function VerifyPage() {
       <div className="flex flex-col gap-2">
         <h1 className="m-0 text-[28px] font-extrabold">{t('verify.title')}</h1>
         <p className="m-0 text-[15px] leading-[22px] text-ink-muted">
-          {t('verify.sentTo')} <strong className="text-ink">{email}</strong>.{' '}
+          {client.mode === 'cloud' ? t('verify.linkSent') : t('verify.deviceBody')} <strong className="text-ink">{email}</strong>.{' '}
           <Link to="/signup" className="font-semibold text-blue-600 no-underline">
             {t('verify.change')}
           </Link>
         </p>
+        {client.mode === 'cloud' ? <p className="m-0 text-sm text-ink-muted">{t('verify.spam')}</p> : null}
       </div>
 
-      <CodeInput value={code} onChange={setCode} label={t('verify.codeLabel')} />
+      {client.mode === 'cloud' ? (
+        <div className="flex items-center justify-between">
+          <span className="text-sm text-ink-muted" aria-live="polite">
+            {wait > 0 ? (
+              <>
+                {t('verify.resendIn')} <strong className="text-ink">{mmss(wait)}</strong>
+              </>
+            ) : resent ? (
+              t('verify.resent')
+            ) : null}
+          </span>
+          <Button
+            variant="ghost"
+            disabled={wait > 0}
+            onClick={() => {
+              void client.sendVerification().catch(() => {})
+              setResent(true)
+              setWait(RESEND_AFTER)
+            }}
+          >
+            {t('verify.resend')}
+          </Button>
+        </div>
+      ) : null}
 
-      <div className="flex items-center justify-between">
-        <span className="text-sm text-ink-muted" aria-live="polite">
-          {wait > 0 ? (
-            <>
-              {t('verify.resendIn')} <strong className="text-ink">{mmss(wait)}</strong>
-            </>
-          ) : resent ? (
-            t('verify.resent')
-          ) : null}
-        </span>
-        <Button
-          variant="ghost"
-          disabled={wait > 0}
-          onClick={() => {
-            setResent(true)
-            setWait(RESEND_AFTER)
-          }}
-        >
-          {t('verify.resend')}
-        </Button>
-      </div>
+      {notYet ? (
+        <p role="alert" className="m-0 rounded-2xl bg-caution-100 px-4 py-3 text-sm font-semibold text-caution-700">
+          {t('verify.notYet')}
+        </p>
+      ) : null}
 
       <div className="flex gap-3 rounded-2xl bg-surface-soft px-4 py-3.5">
         <ShieldAlert size={20} aria-hidden className="mt-0.5 shrink-0 text-caution-600" />
         <p className="m-0 text-[13px] leading-[19px] text-[#3b4458]">{t('verify.warning')}</p>
       </div>
 
-      <Button type="submit" size="lg" block disabled={code.length < 6}>
-        {t('verify.submit')}
+      <Button size="lg" block disabled={checking} onClick={() => void check()}>
+        {client.mode === 'cloud' ? t('verify.opened') : t('verify.submit')}
       </Button>
-    </form>
+    </div>
   )
 }

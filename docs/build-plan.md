@@ -31,16 +31,16 @@ Then the real systems are connected behind those screens (Part B).
 
 | # | Step | Status |
 |---|---|---|
-| 13 | Sign-in and data: Firebase Auth, Firestore model, tested security rules | ⬜ |
-| 14 | Backend: practice UPI, payments, balance and history | ⬜ |
-| 15 | Shield Score rules in the payment flow | ⬜ |
-| 16 | ML System: synthetic dataset (~8 lakh records, 35 scam types), models, evaluation, SHAP reasons | ⬜ |
-| 17 | AI agents: Guardian, Scam Scanner, Ask Hunter, Recovery (Gemini). Gemini key added here | ⬜ |
-| 18 | Voice in 8 languages: browser speech, then Bhashini | ⬜ |
-| 19 | Family alerts, Evidence Locker storage, Recovery, Shared Scam List. Firebase Blaze plan decision here | ⬜ |
-| 20 | Blockchain evidence contract on Polygon Amoy | ⬜ |
-| 21 | Bank Control Room API (Hunter Engine for banks) and Demo Panel wiring | ⬜ |
-| 22 | Testing, security review, speed, accessibility | ⬜ |
-| 23 | Go live: Firebase Hosting, Render, automatic deploys | ⬜ |
-| 24 | Android app (Capacitor): call hold and cut, UPI SDK slot | ⬜ |
-| 25 | Launch kit: README, architecture diagram, demo script, video plan | ⬜ |
+| 13 | Sign-in and data: Firebase Auth, Firestore model, tested security rules | ✅ |
+| 14 | Backend: practice UPI, payments, balance and history | ✅ |
+| 15 | Shield Score rules in the payment flow | ✅ |
+| 16 | ML System: synthetic dataset (~8 lakh records, 35 scam types), models, evaluation, SHAP reasons | ✅ |
+| 17 | AI agents: Guardian, Scam Scanner, Ask Hunter, Recovery (Gemini). Gemini key added here | ✅ |
+| 18 | Voice in 8 languages: browser speech, then Bhashini | ✅ |
+| 19 | Family alerts, Evidence Locker storage, Recovery, Shared Scam List. Firebase Blaze plan decision here | ✅ |
+| 20 | Blockchain evidence contract on Polygon Amoy | ✅ |
+| 21 | Bank Control Room API (Hunter Engine for banks) and Demo Panel wiring | ✅ |
+| 22 | Testing, security review, speed, accessibility | ✅ |
+| 23 | Go live: Firebase Hosting, Render, automatic deploys | ✅ |
+| 24 | Android app (Capacitor): call hold and cut, UPI SDK slot | ✅ |
+| 25 | Launch kit: README, architecture diagram, demo script, video plan | ✅ |

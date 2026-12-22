@@ -5,6 +5,7 @@ import { ButtonLink, Card, PageHeader, ShieldScoreGauge } from '../../components
 import { cn } from '../../lib/cn'
 import { rupees, shortDateTime, signedRupees } from '../../lib/format'
 import { findPayment, type Payment } from '../../lib/sample'
+import { useAccount } from '../account/useAccount'
 import { levelFromScore } from '../shield/score'
 
 const headerTone = {
@@ -122,7 +123,8 @@ function Proof({ payment }: { payment: Payment }) {
 export function PaymentDetailPage() {
   const { t } = useTranslation()
   const { paymentId = '' } = useParams()
-  const payment = findPayment(paymentId)
+  const mine = useAccount().payments
+  const payment = mine.find((p) => p.id === paymentId) ?? findPayment(paymentId)
 
   if (!payment) {
     return (

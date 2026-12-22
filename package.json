@@ -8,7 +8,9 @@
     "dev:frontend": "npm --prefix frontend run dev",
     "test": "npm --prefix frontend test && cd backend && .venv\\Scripts\\python.exe -m pytest -q",
     "check": "npm --prefix frontend run lint && npm --prefix frontend run typecheck && npm run test",
-    "deploy:web": "npm --prefix frontend run build && firebase deploy --only hosting"
+    "deploy:web": "npm --prefix frontend run build && firebase deploy --only hosting",
+    "test:rules": "npm --prefix firebase/tests install --no-fund --no-audit && npm --prefix firebase/tests test",
+    "deploy:rules": "firebase deploy --only firestore:rules,firestore:indexes"
   },
   "devDependencies": {
     "concurrently": "^9.2.0"

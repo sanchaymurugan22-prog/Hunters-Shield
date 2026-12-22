@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { Navigate, useNavigate } from 'react-router'
 import { Avatar, Card, PinPad } from '../../components/ui'
 import { rupees } from '../../lib/format'
-import { SAMPLE_USER } from '../../lib/sample'
+import { recordPayment } from '../account/ledger'
+import { useAccount } from '../account/useAccount'
 import { makeReference, readPayment, savePayment } from './draft'
 
 const UPI_PIN_LENGTH = 6
@@ -19,12 +20,33 @@ export function UpiPinPage() {
   const navigate = useNavigate()
   const [draft] = useState(readPayment)
   const [pin, setPin] = useState('')
+  const [failed, setFailed] = useState(false)
+  const account = useAccount()
   const sending = pin.length === UPI_PIN_LENGTH
 
   useEffect(() => {
     if (!sending || !draft) return
-    const timer = setTimeout(() => {
-      savePayment({ ...draft, reference: makeReference(), at: new Date().toISOString() })
+    const timer = setTimeout(async () => {
+      const reference = makeReference()
+      const at = new Date().toISOString()
+      try {
+        await recordPayment({
+          name: draft.name,
+          upi: draft.upi,
+          amount: draft.amount,
+          status: draft.result?.level === 'amber' ? 'warned' : 'safe',
+          score: draft.result?.score,
+          reasons: draft.result?.reasons,
+          note: draft.note,
+          ref: reference,
+          at,
+        })
+      } catch {
+        setFailed(true)
+        setPin('')
+        return
+      }
+      savePayment({ ...draft, reference, at })
       void navigate('/pay/done', { replace: true })
     }, 1400)
     return () => clearTimeout(timer)
@@ -40,11 +62,16 @@ export function UpiPinPage() {
       </span>
       <Card className="flex flex-col items-center gap-2 text-center">
         <Avatar name={draft.name} />
-        <span className="text-sm text-ink-muted">{t('upiPin.paying', { name: draft.name, last4: SAMPLE_USER.accountLast4 })}</span>
+        <span className="text-sm text-ink-muted">{t('upiPin.paying', { name: draft.name, last4: account.last4 })}</span>
         <span className="font-money text-[44px] leading-none font-semibold">{rupees(draft.amount)}</span>
       </Card>
       <h1 className="m-0 text-center text-xl font-extrabold">{t('upiPin.enter', { count: UPI_PIN_LENGTH })}</h1>
-      {sending ? (
+      {failed ? (
+        <p role="alert" className="m-0 rounded-2xl bg-danger-100 px-4 py-3 text-center text-sm font-semibold text-danger-700">
+          {t('upiPin.failed')}
+        </p>
+      ) : null}
+      {sending && !failed ? (
         <p role="status" className="m-0 flex items-center justify-center gap-2 py-10 text-base font-bold text-blue-600">
           <Loader2 size={22} aria-hidden className="animate-spin" />
           {t('upiPin.sending')}

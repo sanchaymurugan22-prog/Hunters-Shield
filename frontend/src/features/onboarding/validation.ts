@@ -15,7 +15,7 @@ export const signupSchema = z.object({
 })
 
 export const loginSchema = z.object({
-  id: z.string().refine((v) => isEmail(v) || isMobile(v), 'form.error.emailOrMobile'),
+  id: z.string().refine(isEmail, 'form.error.email'),
   password: z.string().min(1, 'form.error.passwordRequired'),
 })
 

@@ -5,7 +5,11 @@ import { Navigate, useNavigate, useSearchParams } from 'react-router'
 import { Avatar, Badge, Button, Card, PageHeader } from '../../components/ui'
 import { cn } from '../../lib/cn'
 import { rupees } from '../../lib/format'
-import { findContact, SAMPLE_BALANCE, SAMPLE_USER } from '../../lib/sample'
+import { findContact } from '../../lib/sample'
+import { useAccount } from '../account/useAccount'
+import { useSettings } from '../settings/settings'
+import { reportsFor } from '../account/community'
+import { onCallNow } from '../../lib/native'
 import { useIsLaptop } from '../../lib/useMediaQuery'
 import { displayName, savePayment } from './draft'
 import { scorePayment, type ShieldResult } from './score'
@@ -58,6 +62,7 @@ function LiveCheck({ result, amount, compact }: { result: ShieldResult; amount: 
       <div>
         <h2 className="m-0 text-base font-extrabold">{t('amount.liveTitle')}</h2>
         <p className="m-0 text-[13px] text-ink-muted">{t('amount.liveBody')}</p>
+        {amount && result.ml !== undefined ? <p className="m-0 mt-1 text-xs font-semibold text-blue-600">{t('amount.mlChecked', { ml: result.ml })}</p> : null}
       </div>
       <div className="flex items-center gap-4">
         <span className={cn('flex size-20 shrink-0 flex-col items-center justify-center rounded-full border-[6px]', style.ring)}>
@@ -108,12 +113,45 @@ export function AmountPage() {
   const upi = (params.get('to') ?? (mobile ? `${mobile}@upi` : '')).toLowerCase()
   const name = mobile && !params.get('to') ? `+91 ${mobile.slice(0, 5)} ${mobile.slice(5)}` : displayName(upi)
   const contact = findContact(upi)
+  const acct = useAccount()
   const [text, setText] = useState(() => params.get('am') ?? '')
   const [note, setNote] = useState('')
   const amount = Number(text) || 0
   const [now] = useState(() => new Date())
-  const result = useMemo(() => scorePayment({ upi, amount, at: now }), [upi, amount, now])
-  const tooMuch = amount > SAMPLE_BALANCE
+  const settings = useSettings()
+  // Reports from other people on the Shared Scam List raise the score too.
+  const [shared, setShared] = useState(0)
+  // In the Android app, being on a call right now is one of the strongest scam signals.
+  const [onCall, setOnCall] = useState(false)
+  useEffect(() => {
+    void onCallNow().then(setOnCall)
+  }, [])
+  useEffect(() => {
+    let live = true
+    if (upi) void reportsFor('upi', upi).then((n) => live && setShared(n))
+    return () => {
+      live = false
+    }
+  }, [upi])
+  const result = useMemo(
+    () =>
+      scorePayment({
+        upi,
+        amount,
+        at: now,
+        name,
+        history: acct.payments,
+        usualAmount: acct.usualAmount,
+        nightShift: settings.nightShift,
+        trusted: settings.trusted,
+        sharedReports: shared,
+        onUnknownCall: onCall,
+        balance: acct.balance,
+      }),
+    [upi, amount, now, name, acct.payments, acct.usualAmount, acct.balance, settings.nightShift, settings.trusted, shared, onCall],
+  )
+  // A red payment still goes to Hunter Guardian first: no money moves before it, and it must get its chance to talk.
+  const tooMuch = amount > acct.balance && result.level !== 'red'
 
   // Typing on a laptop keyboard works on the phone-style pad too.
   useEffect(() => {
@@ -154,9 +192,9 @@ export function AmountPage() {
     <div className="flex items-center gap-3 rounded-2xl bg-surface-soft px-4 py-3">
       <span className="flex size-10 items-center justify-center rounded-xl bg-[linear-gradient(135deg,#1d6fd8,#0b3f8f)] text-xs font-extrabold text-white">SBI</span>
       <span className="flex flex-1 flex-col">
-        <span className="text-sm font-bold">{t('amount.from', { last4: SAMPLE_USER.accountLast4 })}</span>
+        <span className="text-sm font-bold">{t('amount.from', { last4: acct.last4 })}</span>
         <span className={cn('text-[13px]', tooMuch ? 'font-semibold text-danger-600' : 'text-ink-muted')}>
-          {tooMuch ? t('amount.tooMuch') : t('amount.balance', { amount: rupees(SAMPLE_BALANCE, { paise: true }) })}
+          {tooMuch ? t('amount.tooMuch') : t('amount.balance', { amount: rupees(acct.balance, { paise: true }) })}
         </span>
       </span>
     </div>

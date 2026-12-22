@@ -19,8 +19,13 @@ services:
       - key: HS_APP_ENV
         value: staging
       - key: HS_CORS_ORIGINS
-        sync: false
+        value: https://hunters-shield.web.app,https://hunters-shield.firebaseapp.com
       - key: HS_FIREBASE_PROJECT_ID
-        sync: false
+        value: hunters-shield
+      # Secrets: Render asks for these when the Blueprint is created. Leave any you don't have empty.
       - key: HS_GEMINI_API_KEY
+        sync: false
+      - key: HS_BANK_API_KEYS
+        sync: false
+      - key: HS_POLYGON_PRIVATE_KEY
         sync: false

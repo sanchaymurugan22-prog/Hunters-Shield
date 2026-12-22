@@ -4,13 +4,14 @@ import { useTranslation } from 'react-i18next'
 import { Navigate } from 'react-router'
 import { Button, ButtonLink, Card, StatusHero } from '../../components/ui'
 import { localeFor, rupees } from '../../lib/format'
-import { SAMPLE_USER } from '../../lib/sample'
+import { useAccount } from '../account/useAccount'
 import { readPayment } from './draft'
 
 /** The receipt. Shows exactly what a bank receipt shows, plus the safety check that was made. */
 export function PaySuccessPage() {
   const { t, i18n } = useTranslation()
   const [draft] = useState(readPayment)
+  const account = useAccount()
   if (!draft?.reference || !draft.at) return <Navigate to="/" replace />
   const when = new Date(draft.at).toLocaleString(localeFor(i18n.resolvedLanguage ?? 'en'), {
     day: 'numeric',
@@ -22,7 +23,7 @@ export function PaySuccessPage() {
   })
   const rows = [
     ['to', draft.upi],
-    ['from', `SBI ••${SAMPLE_USER.accountLast4}`],
+    ['from', `${account.bank.label} ••${account.last4}`],
     ['when', when],
     ['reference', draft.reference],
     ...(draft.note ? [['note', draft.note]] : []),

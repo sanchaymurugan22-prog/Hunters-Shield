@@ -13,6 +13,11 @@ export interface Session {
   setupDone: boolean
   name?: string
   email?: string
+  /** Firebase user id (cloud) or a device id (demo). */
+  uid?: string
+  mode?: 'cloud' | 'device'
+  /** Email link opened. Device accounts are verified with a tap. */
+  verified?: boolean
 }
 
 const KEY = 'hs.session'
@@ -46,7 +51,7 @@ export function updateSession(change: Partial<Session>) {
 
 /** Log out: forget the person, keep their language. */
 export function signOut() {
-  updateSession({ signedIn: false, setupDone: false, name: undefined, email: undefined })
+  updateSession({ signedIn: false, setupDone: false, name: undefined, email: undefined, uid: undefined, mode: undefined, verified: undefined })
 }
 
 /** For tests: start from a clean device. */
@@ -75,6 +80,7 @@ export function useSession(): Session {
 /** Where someone should land when they open the app. */
 export function homeFor(session: Session): string {
   if (!session.signedIn) return session.languageChosen ? '/welcome' : '/language'
+  if (session.verified === false) return '/verify'
   if (!session.setupDone) return '/setup/about-you'
   return '/'
 }
