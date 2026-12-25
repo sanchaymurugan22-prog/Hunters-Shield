@@ -1,12 +1,14 @@
-import { BookOpenCheck, LifeBuoy, Mic, SendHorizontal, Sparkles, Volume2 } from 'lucide-react'
+import { BookOpenCheck, ExternalLink, LifeBuoy, Mic, SendHorizontal, Sparkles, Volume2 } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { ButtonLink, Card, PageHeader } from '../../components/ui'
 import { LanguageSwitcher } from '../../components/shell/LanguageSwitcher'
 import { cn } from '../../lib/cn'
-import { askHunterAi } from '../../lib/agents'
+import { askHunterAi, type Source } from '../../lib/agents'
+import { checkInput, hideSecrets, type Notice } from '../../lib/guardrails'
 import { canListen, listen, speak } from '../../lib/voice'
+import { findAdvice, useSources } from './knowledge'
 import { findTopic, POPULAR, SUGGESTIONS, type GuideTopic } from './guide'
 
 interface Message {
@@ -14,8 +16,10 @@ interface Message {
   from: 'you' | 'hunter'
   text: string
   topic?: GuideTopic | null
-  /** An answer written by the AI agent, with its source. */
-  ai?: { answer: string; source: string }
+  /** An answer found in official pages (RAG), with links to them. */
+  found?: { answer: string; sources: Pick<Source, 'publisher' | 'title' | 'url'>[] }
+  /** A guardrail spoke instead of the AI. */
+  notice?: Notice
 }
 
 /** Chat with Hunter about anything that feels wrong. Answers cite where the advice comes from. */
@@ -29,6 +33,7 @@ export function AskHunterPage() {
   ])
   const [draft, setDraft] = useState('')
   const [thinking, setThinking] = useState(false)
+  const sources = useSources()
   const endRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -38,19 +43,27 @@ export function AskHunterPage() {
   const ask = (question: string) => {
     const q = question.trim()
     if (!q || thinking) return
-    setMessages((m) => [...m, { id: m.length + 1, from: 'you', text: q }])
+    setMessages((m) => [...m, { id: m.length + 1, from: 'you', text: hideSecrets(q) }])
     setDraft('')
     setThinking(true)
-    // The AI agent answers when it can; otherwise the built-in safety guide does.
-    void Promise.all([askHunterAi(q, lang), new Promise((r) => setTimeout(r, 500))]).then(([ai]) => {
-      setMessages((m) => [
-        ...m,
-        ai?.by === 'ai' && ai.answer
-          ? { id: m.length + 1, from: 'hunter', text: '', topic: findTopic(q), ai: { answer: ai.answer, source: ai.source } }
-          : { id: m.length + 1, from: 'hunter', text: '', topic: findTopic(q) },
-      ])
+    void Promise.all([reply(q), new Promise((r) => setTimeout(r, 500))]).then(([message]) => {
+      setMessages((m) => [...m, { id: m.length + 1, from: 'hunter', text: '', ...message }])
       setThinking(false)
     })
+  }
+
+  /** Guardrails first, then the server's RAG answer, then the same search on this phone, then the built-in guide. */
+  const reply = async (q: string): Promise<Pick<Message, 'topic' | 'found' | 'notice'>> => {
+    const topic = findTopic(q)
+    const local = checkInput(q)
+    if (local === 'distress' || local === 'injection') return { notice: local }
+    const ai = await askHunterAi(q, lang)
+    const notice = ai?.notice && ai.notice !== 'not_found' ? ai.notice : (local ?? undefined)
+    if (ai?.answer && (ai.by === 'ai' || !topic || lang === 'en')) return { topic, notice, found: { answer: ai.answer, sources: ai.sources } }
+    if (notice && !ai?.answer) return { notice }
+    if (topic) return { topic, notice }
+    const advice = await findAdvice(q)
+    return advice ? { notice, found: { answer: advice.text, sources: [advice] } } : { notice: notice ?? 'not_found' }
   }
 
   const voiceQuestion = async () => {
@@ -64,36 +77,45 @@ export function AskHunterPage() {
     ask(draft)
   }
 
-  const answer = (topic: GuideTopic | null | undefined, ai?: Message['ai']) =>
-    ai ? (
-      <>
-        <p className="m-0 whitespace-pre-line">{ai.answer}</p>
-        {topic?.action ? (
-          <Link to={topic.action.to} className="font-bold text-blue-600 no-underline">
-            {t(`ask.open.${topic.action.label}`)}
-          </Link>
-        ) : null}
-        <span className="flex items-center gap-2 text-xs text-ink-muted">
-          {t('ask.source', { source: t(`ask.sources.${ai.source}`, { defaultValue: ai.source }) })}
-          <button type="button" aria-label={t('ask.listen')} onClick={() => speak(ai.answer, lang)} className="cursor-pointer border-0 bg-transparent p-0 text-blue-600">
-            <Volume2 size={15} aria-hidden />
-          </button>
-        </span>
-      </>
-    ) : topic ? (
-      <>
-        <p className="m-0 font-bold">{t(`ask.answer.${topic.id}.title`)}</p>
-        <p className="m-0 whitespace-pre-line">{t(`ask.answer.${topic.id}.body`)}</p>
-        {topic.action ? (
-          <Link to={topic.action.to} className="font-bold text-blue-600 no-underline">
-            {t(`ask.open.${topic.action.label}`)}
-          </Link>
-        ) : null}
-        <span className="text-xs text-ink-muted">{t('ask.source', { source: t(`ask.sources.${topic.source}`) })}</span>
-      </>
-    ) : (
-      <p className="m-0 whitespace-pre-line">{t('ask.fallback')}</p>
-    )
+  const answer = ({ topic, found, notice }: Message) => (
+    <>
+      {notice ? <p className={cn('m-0', found || topic ? 'font-bold text-caution-700' : '')}>{t(`notice.${notice}`)}</p> : null}
+      {found ? (
+        <>
+          <p className="m-0 whitespace-pre-line">{found.answer}</p>
+          <ul aria-label={t('ask.official')} className="m-0 flex list-none flex-col gap-1.5 p-0 text-[13px] leading-5">
+            {found.sources.map((s, i) => (
+              <li key={s.title + s.url}>
+                <a href={s.url} target="_blank" rel="noreferrer" className="inline-flex items-start gap-1.5 font-semibold text-blue-600">
+                  <span>
+                    [{i + 1}] {s.publisher}: {s.title}
+                  </span>
+                  <ExternalLink size={13} aria-hidden className="mt-1 shrink-0" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : topic ? (
+        <>
+          <p className="m-0 font-bold">{t(`ask.answer.${topic.id}.title`)}</p>
+          <p className="m-0 whitespace-pre-line">{t(`ask.answer.${topic.id}.body`)}</p>
+          <span className="text-xs text-ink-muted">{t('ask.source', { source: t(`ask.sources.${topic.source}`) })}</span>
+        </>
+      ) : null}
+      {topic?.action ? (
+        <Link to={topic.action.to} className="font-bold text-blue-600 no-underline">
+          {t(`ask.open.${topic.action.label}`)}
+        </Link>
+      ) : null}
+      {found ? (
+        <button type="button" onClick={() => speak(found.answer.replace(/\[\d\]/g, ''), lang)} className="inline-flex cursor-pointer items-center gap-1.5 self-start border-0 bg-transparent p-0 text-[13px] font-semibold text-blue-600">
+          <Volume2 size={15} aria-hidden />
+          {t('ask.listen')}
+        </button>
+      ) : null}
+    </>
+  )
 
   return (
     <div className="flex flex-col gap-6">
@@ -111,7 +133,7 @@ export function AskHunterPage() {
                   <span className="bg-hero flex size-9 shrink-0 items-center justify-center rounded-full text-white">
                     <Sparkles size={18} aria-hidden />
                   </span>
-                  <div className="flex flex-col gap-2 rounded-2xl rounded-tl-md bg-surface-soft px-4 py-3 text-[15px] leading-6">{answer(m.topic, m.ai)}</div>
+                  <div className="flex flex-col gap-2 rounded-2xl rounded-tl-md bg-surface-soft px-4 py-3 text-[15px] leading-6">{answer(m)}</div>
                 </div>
               ),
             )}
@@ -172,6 +194,11 @@ export function AskHunterPage() {
               {t('ask.whereTitle')}
             </h2>
             <p className="m-0 text-sm leading-[21px] text-ink-muted">{t('ask.whereBody')}</p>
+            {sources.length ? (
+              <p className="m-0 text-sm font-semibold">
+                {t('ask.library', { count: sources.length, list: [...new Set(sources.map((s) => s.publisher))].join(', ') })}
+              </p>
+            ) : null}
           </Card>
           <Card className="flex flex-col gap-1">
             <h2 className="m-0 mb-1 text-base font-extrabold">{t('ask.popular')}</h2>

@@ -19,6 +19,8 @@ export interface ScanResult {
   pattern?: 'kyc' | 'electricity' | 'digitalArrest' | 'job' | 'prize' | 'refund' | 'customerCare'
   tricks: Trick[]
   /** For links: what we know about the website. */
+  /** What the scam-message model said, 0–100, and the words that sounded most like a scam. */
+  model?: { percent: number; words: string[] }
   site?: { domain: string; official: boolean; looksLike?: string; ageDays?: number; listed: boolean }
 }
 
@@ -123,6 +125,20 @@ export function analyze(kind: ScanKind, raw: string): ScanResult {
   const verdict: Verdict = points >= 60 ? 'scam' : points >= 30 ? 'suspicious' : 'safe'
   const confidence = verdict === 'scam' ? Math.min(99, 60 + Math.round(points / 3)) : verdict === 'suspicious' ? 55 + Math.round(points / 4) : 80
   return { kind, input, verdict, confidence, pattern: verdict === 'safe' ? undefined : pattern, tricks, site }
+}
+
+/**
+ * Joins the clear rules with the scam-message model. The model alone can only make a message "suspicious":
+ * calling it a scam also needs a trick the person can see for themselves.
+ */
+export function withModel(result: ScanResult, m: { probability: number; words: string[] }): ScanResult {
+  const percent = Math.round(m.probability * 100)
+  let { verdict, confidence } = result
+  if (percent >= 95 && result.tricks.length) verdict = 'scam'
+  else if (percent >= 80 && verdict === 'suspicious') verdict = 'scam'
+  else if (percent >= 70 && verdict === 'safe' && !result.site?.official) verdict = 'suspicious'
+  if (verdict !== result.verdict) confidence = verdict === 'scam' ? Math.min(99, percent) : Math.min(80, percent)
+  return { ...result, verdict, confidence, model: { percent, words: percent >= 50 ? m.words : [] } }
 }
 
 /** Splits text into plain parts and the words a trick points at, for highlighting. */

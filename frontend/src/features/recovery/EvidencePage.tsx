@@ -7,6 +7,7 @@ import { localeFor } from '../../lib/format'
 import { anchorEvidence } from '../../lib/agents'
 import { saveAnchor, saveEvidence, useEvidence } from '../account/community'
 import { EVIDENCE } from '../family/data'
+import { checkLink } from '../verify/certificate'
 import { fingerprint, shortHash } from './seal'
 
 /** Proof of every scam, each file fingerprinted so anyone can tell if it was changed. */
@@ -19,6 +20,7 @@ export function EvidencePage() {
   const [sealing, setSealing] = useState(false)
   const [sealFailed, setSealFailed] = useState(false)
   const [verdict, setVerdict] = useState<{ name: string; match: string | null } | null>(null)
+  const [copied, setCopied] = useState<string | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
   const checkRef = useRef<HTMLInputElement>(null)
   const unsealed = mine.filter((i) => !i.anchor)
@@ -43,7 +45,7 @@ export function EvidencePage() {
     if (receipt) {
       await saveAnchor(
         unsealed.map((i) => i.id),
-        { tx: receipt.transaction_hash, network: receipt.network, root: receipt.merkle_root, url: receipt.explorer_url },
+        { tx: receipt.transaction_hash, network: receipt.network, root: receipt.merkle_root, url: receipt.explorer_url, leaves: unsealed.map((i) => i.hash) },
       ).catch(() => {})
     } else setSealFailed(true)
     setSealing(false)
@@ -55,6 +57,14 @@ export function EvidencePage() {
     const hash = await fingerprint(await file.arrayBuffer())
     const found = mine.find((i) => i.hash === hash) ?? EVIDENCE.flatMap((c) => c.files as readonly { name: string; hash: string }[]).find((f) => f.hash === hash)
     setVerdict({ name: file.name, match: found ? found.name : null })
+  }
+
+  /** A link anyone can open to check the file against the blockchain, without an account. */
+  const copyCheckLink = async (item: (typeof mine)[number]) => {
+    if (!item.anchor?.leaves) return
+    const link = checkLink({ hash: item.hash, sealed_with: item.anchor.leaves, transaction_hash: item.anchor.tx })
+    await navigator.clipboard?.writeText(link).catch(() => {})
+    setCopied(item.id)
   }
 
   const share = async () => {
@@ -85,6 +95,11 @@ export function EvidencePage() {
                 <span key={a.id} className="flex items-center gap-2 text-sm">
                   {a.anchor ? <Link2 size={16} aria-label={t('evidence.onChain')} className="shrink-0 text-blue-600" /> : <CircleCheck size={16} aria-hidden className="shrink-0 text-safe-600" />}
                   <span className="min-w-0 flex-1 truncate font-semibold">{a.name}</span>
+                  {a.anchor?.leaves ? (
+                    <button type="button" onClick={() => void copyCheckLink(a)} className="min-h-8 cursor-pointer border-0 bg-transparent p-0 text-xs font-bold text-blue-600 underline">
+                      {t(copied === a.id ? 'family.copied' : 'evidence.checkLink')}
+                    </button>
+                  ) : null}
                   {a.anchor?.url ? (
                     <a href={a.anchor.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 no-underline">
                       {t('evidence.viewChain')}

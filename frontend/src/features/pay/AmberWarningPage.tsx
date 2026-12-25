@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { Button, ButtonLink, Card, StatusHero, Toggle } from '../../components/ui'
 import { rupees, timeOf } from '../../lib/format'
+import { WhyScore } from '../shield/WhyScore'
 import { readPayment, savePayment } from './draft'
 
 /** Amber: a short, plain warning, then the person decides. Nothing is blocked. */
@@ -49,6 +50,7 @@ export function AmberWarningPage() {
           <Toggle label={t('amber.saveTrusted', { name: draft.name })} checked={trust} onChange={setTrust} />
         </div>
       </Card>
+      <WhyScore result={result} />
       <div className="flex flex-col gap-3">
         <Button
           size="lg"

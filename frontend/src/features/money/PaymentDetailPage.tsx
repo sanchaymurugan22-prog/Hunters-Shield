@@ -68,7 +68,7 @@ function Reasons({ payment }: { payment: Payment }) {
             </span>
             {flagged ? (
               <span aria-hidden className="h-1.5 overflow-hidden rounded-full bg-surface-soft">
-                <span className={cn('block h-full rounded-full', payment.status === 'stopped' ? 'bg-danger' : 'bg-caution')} style={{ width: `${(r.points / max) * 100}%` }} />
+                <span className={cn('grow-x block h-full rounded-full', payment.status === 'stopped' ? 'bg-danger' : 'bg-caution')} style={{ width: `${(r.points / max) * 100}%` }} />
               </span>
             ) : null}
           </li>

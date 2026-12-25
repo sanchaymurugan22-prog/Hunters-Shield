@@ -24,7 +24,7 @@ its built-in rules, so people stay protected, just without AI-written answers.
 2. Connect GitHub and pick **sanchaymurugan22-prog/Hunters-Shield**.
 3. Blueprint file path: `backend/render.yaml`. Click **Apply**.
 4. Render asks for three secret values:
-   - `HS_GEMINI_API_KEY`: your Gemini API key from <https://aistudio.google.com/apikey>.
+   - `HS_GEMINI_API_KEY` (or `GEMINI_API_KEY`): your Gemini API key from <https://aistudio.google.com/apikey>.
      Type it only into Render, never into chat, email or the code.
    - `HS_BANK_API_KEYS`: leave empty for now (the demo key `hs_test_demo` works until you add one).
    - `HS_POLYGON_PRIVATE_KEY`: leave empty unless you do step 3.

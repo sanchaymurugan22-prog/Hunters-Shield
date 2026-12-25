@@ -27,6 +27,7 @@ import { initials } from '../../lib/initials'
 import { CONTACTS, SAMPLE_MONTH } from '../../lib/sample'
 import { useAccount } from '../account/useAccount'
 import { useIsLaptop } from '../../lib/useMediaQuery'
+import { VoiceBar } from '../voice/VoiceBar'
 import { PaymentAmount, PaymentAvatar, PaymentRow, StatusBadge } from './PaymentRow'
 
 interface Action {
@@ -65,6 +66,22 @@ function NotificationsButton() {
   )
 }
 
+/** The balance rolls into place, digit by digit. Screen readers get it as one number. */
+function RollingAmount({ text }: { text: string }) {
+  return (
+    <>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden className="inline-flex overflow-hidden py-1">
+        {[...text].map((ch, i) => (
+          <span key={`${i}${ch}`} className="roll" style={{ animationDelay: `${i * 45}ms` }}>
+            {ch}
+          </span>
+        ))}
+      </span>
+    </>
+  )
+}
+
 /** The dark balance card. On laptop it also holds the four main payment actions. */
 function BalanceHero({ withActions }: { withActions: boolean }) {
   const { t } = useTranslation()
@@ -85,8 +102,8 @@ function BalanceHero({ withActions }: { withActions: boolean }) {
       <div className="flex flex-col gap-1">
         <span className="text-[13px] text-[#a9b3d6] lg:text-sm">{t('home.balance')}</span>
         <div className="flex items-center gap-2.5">
-          <span className="font-money text-[36px] leading-none font-semibold tracking-tight lg:text-[46px]" aria-live="polite">
-            {hidden ? '₹ ••••••' : account.ready ? rupees(account.balance, { paise: true }) : '₹ …'}
+          <span className="font-money text-[38px] leading-none font-semibold tracking-tight lg:text-[50px]" aria-live="polite">
+            {hidden ? '₹ ••••••' : account.ready ? <RollingAmount text={rupees(account.balance, { paise: true })} /> : '₹ …'}
           </span>
           <button
             type="button"
@@ -99,7 +116,7 @@ function BalanceHero({ withActions }: { withActions: boolean }) {
           </button>
         </div>
         <span className="flex items-center gap-2 text-[13px] text-[#c7d2fe] lg:text-sm">
-          <span aria-hidden className="size-2 rounded-full bg-[#34d399]" />
+          <span aria-hidden className="live-dot" />
           {t('home.watching')}
         </span>
       </div>
@@ -109,7 +126,7 @@ function BalanceHero({ withActions }: { withActions: boolean }) {
             <Link
               key={key}
               to={to}
-              className="flex flex-col items-center gap-2 rounded-2xl border border-white/14 bg-[linear-gradient(180deg,rgb(255_255_255/0.14)_0%,rgb(255_255_255/0.05)_100%)] px-2 py-3.5 text-center text-[13px] font-semibold text-white no-underline backdrop-blur-md transition hover:bg-white/16"
+              className="flex flex-col items-center gap-2 rounded-2xl border border-white/14 bg-[linear-gradient(180deg,rgb(255_255_255/0.14)_0%,rgb(255_255_255/0.05)_100%)] px-2 py-3.5 text-center text-[13px] font-semibold text-white no-underline shadow-[inset_0_1px_0_rgb(255_255_255/0.16)] press hover:bg-white/16"
             >
               <Icon size={22} aria-hidden />
               {t(`home.action.${key}`)}
@@ -124,14 +141,14 @@ function BalanceHero({ withActions }: { withActions: boolean }) {
 function QuickActions() {
   const { t } = useTranslation()
   return (
-    <Card as="section" padding="none" aria-label={t('home.quickActions')} className="grid grid-cols-4 gap-x-1 gap-y-4 px-3 py-4.5">
+    <Card as="section" padding="none" aria-label={t('home.quickActions')} className="grid grid-cols-4 gap-x-1 gap-y-5 px-2.5 py-5">
       {ACTIONS.map(({ key, to, icon: Icon, tone }) => (
-        <Link key={key} to={to} className="flex flex-col items-center gap-2 text-ink no-underline">
-          <span className={cn('relative flex size-13 items-center justify-center overflow-hidden rounded-[18px] bg-gradient-to-br text-white ring-1 ring-white/25 ring-inset', tone)}>
+        <Link key={key} to={to} className="press flex flex-col items-center gap-2 text-ink no-underline">
+          <span className={cn('relative flex size-14 items-center justify-center overflow-hidden rounded-[18px] bg-gradient-to-br text-white ring-1 ring-white/25 ring-inset', tone)}>
             <span aria-hidden className="absolute inset-x-0 top-0 h-1/2 bg-[linear-gradient(180deg,rgb(255_255_255/0.28)_0%,rgb(255_255_255/0)_100%)]" />
             <Icon size={24} aria-hidden />
           </span>
-          <span className="text-center text-xs leading-4 font-semibold">{t(`home.action.${key}`)}</span>
+          <span className="text-center text-[13px] leading-4 font-semibold">{t(`home.action.${key}`)}</span>
         </Link>
       ))}
     </Card>
@@ -163,7 +180,7 @@ function SafetySnapshot({ ring }: { ring: boolean }) {
         </span>
       </span>
       {ring ? (
-        <span className="flex flex-wrap items-center gap-7">
+        <span className="flex flex-1 flex-wrap items-center gap-7">
           <span className="relative size-35 shrink-0">
             <svg width="140" height="140" viewBox="0 0 140 140" role="img" aria-label={t('home.snapshotLabel', { safe, warned, stopped })}>
               <circle cx="70" cy="70" r={r} fill="none" stroke="#EEF1F6" strokeWidth="18" />
@@ -180,6 +197,7 @@ function SafetySnapshot({ ring }: { ring: boolean }) {
                     strokeWidth="18"
                     strokeDasharray={`${Math.max(len - 2, 1)} ${c}`}
                     strokeDashoffset={-offset}
+                    className="draw"
                     transform="rotate(-90 70 70)"
                   />
                 )
@@ -219,7 +237,7 @@ function SafetySnapshot({ ring }: { ring: boolean }) {
               <span className="text-xs text-ink-muted">{t('home.stat.saved')}</span>
             </span>
           </span>
-          <span aria-hidden className="flex h-2 gap-1 overflow-hidden rounded-full">
+          <span aria-hidden className="grow-x flex h-2 gap-1 overflow-hidden rounded-full">
             {parts.map((p) => (
               <span key={p.key} className={p.bg} style={{ flexGrow: p.value }} />
             ))}
@@ -241,16 +259,16 @@ function TrustedPeople() {
           {t('home.seeAll')}
         </Link>
       </div>
-      <ul className="m-0 grid list-none grid-cols-5 gap-2 p-0 lg:grid-cols-4">
+      <ul className="m-0 grid list-none grid-cols-5 gap-2 p-0">
         {people.map((p) => (
           <li key={p.upi}>
-            <Link to={`/pay/amount?to=${encodeURIComponent(p.upi)}`} className="flex flex-col items-center gap-1.5 text-ink no-underline">
+            <Link to={`/pay/amount?to=${encodeURIComponent(p.upi)}`} className="press flex flex-col items-center gap-1.5 text-ink no-underline">
               <Avatar name={p.name} />
               <span className="w-full truncate text-center text-[13px] font-semibold">{p.name.split(' ')[0]}</span>
             </Link>
           </li>
         ))}
-        <li className="lg:hidden">
+        <li>
           <Link to="/pay" className="flex flex-col items-center gap-1.5 text-ink no-underline">
             <span className="flex size-12 items-center justify-center rounded-full border-[1.5px] border-dashed border-[#c5ccda] text-ink-muted">
               <Plus size={20} aria-hidden />
@@ -259,6 +277,16 @@ function TrustedPeople() {
           </Link>
         </li>
       </ul>
+      <p className="m-0 mt-auto hidden gap-2.5 rounded-2xl bg-caution-100 p-3.5 text-sm leading-[21px] lg:flex">
+        <MessageCircle size={18} aria-hidden className="mt-0.5 shrink-0 text-caution-600" />
+        <span>
+          {t('pay.callTip')}{' '}
+          <Link to="/ask" className="font-bold text-blue-600 no-underline">
+            {t('nav.askHunter')}
+          </Link>{' '}
+          {t('pay.callTipEnd')}
+        </span>
+      </p>
     </Card>
   )
 }
@@ -266,7 +294,7 @@ function TrustedPeople() {
 function GuardianChecks() {
   const { t } = useTranslation()
   return (
-    <Card className="flex flex-col gap-3.5">
+    <Card className="flex flex-col justify-between gap-3.5">
       <h2 className="m-0 text-base font-extrabold">{t('home.guardianChecking')}</h2>
       {(['payments', 'calls', 'links', 'screenShare'] as const).map((k) => (
         <span key={k} className="flex items-center gap-2.5 text-sm">
@@ -395,6 +423,7 @@ function PhoneHome() {
       </header>
       <BalanceHero withActions={false} />
       <QuickActions />
+      <VoiceBar />
       <SafetySnapshot ring={false} />
       <TrustedPeople />
       <RecentPhone />

@@ -4,8 +4,10 @@ import { useTranslation } from 'react-i18next'
 import { Badge, Button, Card, type BadgeTone } from '../../components/ui'
 import { useScamList } from '../account/community'
 import { cn } from '../../lib/cn'
+import { GuardrailPanel } from './GuardrailPanel'
+import { ScamNetwork } from './ScamNetwork'
 
-const SECTIONS = ['live', 'map', 'trends', 'audit'] as const
+const SECTIONS = ['live', 'map', 'network', 'guardrails', 'trends', 'audit'] as const
 
 const FLAGGED = [
   { time: '11:40', what: '₹48,000 → new receiver', why: 'arrest', score: 94, action: 'blocked' },
@@ -140,6 +142,8 @@ export function BankControlPage() {
             </Button>
           )}
         </Card>
+        <ScamNetwork />
+        <GuardrailPanel />
         <Card padding="lg" className="flex flex-col gap-3 xl:col-span-2">
           <div className="flex items-center justify-between">
             <h2 className="m-0 text-base font-extrabold">{t('bank.sharedTitle')}</h2>
@@ -167,7 +171,7 @@ export function BankControlPage() {
             {WEEK.map((v, i) => (
               <span key={i} className="flex flex-1 flex-col items-center gap-1.5">
                 <span className="text-xs font-bold text-ink-muted">{v}</span>
-                <span className="bg-brand w-full rounded-t-lg" style={{ height: `${(v / 40) * 100}px` }} />
+                <span className="grow-y bg-brand w-full rounded-t-lg" style={{ height: `${(v / 40) * 100}px` }} />
                 <span className="text-xs text-ink-muted">{t(`bank.day.${i}`)}</span>
               </span>
             ))}

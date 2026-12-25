@@ -15,8 +15,12 @@
     },
     "voiceTitle": "Say your language",
     "voiceBody": "Just speak, and we will pick it for you",
-    "voiceSoon": "Voice arrives in step 18. For now, tap your language above.",
-    "alsoEnglish": "Also show English below"
+    "alsoEnglish": "Also show English below",
+    "voice": {
+      "listening": "Listening… say the name of your language.",
+      "notHeard": "Sorry, I didn't catch that. Say it again, or tap your language above.",
+      "noVoice": "Voice isn't available in this browser. Tap your language above."
+    }
   },
   "app": {
     "name": "Hunter's Shield",
@@ -257,7 +261,7 @@
     "have": "Have an account?"
   },
   "verify": {
-    "title": "Check your email",
+    "title": "Check a sealed file",
     "sentTo": "We sent it to",
     "change": "Change",
     "codeLabel": "Verification code digit",
@@ -270,7 +274,27 @@
     "deviceBody": "This demo account lives only on this device. Tap below to confirm",
     "spam": "Open the link in the email, then come back here. Can't find it? Look in Spam.",
     "notYet": "The link hasn't been opened yet. Open it from your email, then try again.",
-    "opened": "I've opened the link"
+    "opened": "I've opened the link",
+    "body": "Choose the file you received. It stays on your device: only its fingerprint is compared with the seal.",
+    "expected": "Sealed fingerprint",
+    "choose": "Choose the file",
+    "checking": "Checking…",
+    "noLink": "Open this page from a check link. The owner of the file can copy one from their Evidence Locker.",
+    "sealedOn": "Sealed on {{date}} ({{where}})",
+    "polygon": "Polygon test network",
+    "practice": "practice ledger",
+    "result": {
+      "genuine": "Genuine. Nothing was changed.",
+      "changed": "This is not the sealed file",
+      "not_found": "Seal not found",
+      "offline": "Can't check right now"
+    },
+    "why": {
+      "genuine": "{{name}} is exactly the same as when it was sealed.",
+      "changed": "{{name}} is a different file, or it was changed after sealing. Even one changed letter shows up here.",
+      "not_found": "The file matches its fingerprint, but the seal isn't on the ledger. Seals on the practice ledger are cleared when the server restarts.",
+      "offline": "The file matches its fingerprint, but the ledger can't be reached. Please try again in a minute."
+    }
   },
   "aboutYou": {
     "title": "Help us learn what is normal for you",
@@ -597,7 +621,9 @@
     "officialName": "The receiver's name pretends to be official",
     "splitPayments": "Several payments to the same person in an hour",
     "bigDay": "Far more than you usually spend in a day",
-    "scamMessage": "A scam message reached this phone a few minutes ago"
+    "scamMessage": "A scam message reached this phone a few minutes ago",
+    "unlikeYou": "Very unlike your normal payments",
+    "overYourLimit": "Above the limit you set in Smart Limits"
   },
   "shieldGood": {
     "paidBefore": "You have paid them many times before",
@@ -713,7 +739,8 @@
     "cleared": "Guardian checked this with you. You can continue.",
     "continuePay": "Continue to UPI PIN",
     "listening": "Listening…",
-    "readAloud": "Read Guardian's words aloud"
+    "readAloud": "Read Guardian's words aloud",
+    "patternOther": "This payment has strong signs of a scam"
   },
   "stopped": {
     "title": "Your money is safe, {{name}}",
@@ -842,8 +869,7 @@
     },
     "check": "Check now",
     "readAloud": "Read it aloud to me",
-    "private": "What you check stays on your phone. Nothing is sent to anyone.",
-    "ocrSoon": "Got {{name}}. Reading words from pictures comes soon — for now, paste the message text.",
+    "private": "The check runs on your phone, and pictures never leave it. For the extra AI explanation, phone numbers, IDs and codes are hidden first.",
     "recent": "Recently checked",
     "recentItem": {
       "electricity": "\"Electricity will be cut tonight…\"",
@@ -856,7 +882,11 @@
       "safe": "Safe"
     },
     "shareTitle": "Share straight from any app",
-    "shareBody": "On your phone, tap Share on any message or link and choose Hunter's Shield. It is checked in a second."
+    "shareBody": "On your phone, tap Share on any message or link and choose Hunter's Shield. It is checked in a second.",
+    "reading": "Reading the picture on your phone… {{percent}}%",
+    "noWords": "I couldn't find words in this picture. Try a clearer screenshot, or paste the message.",
+    "readFailed": "The picture couldn't be read. Check your internet the first time, or paste the message.",
+    "foundWords": "Words found in your picture (correct them if needed)"
   },
   "result": {
     "pageTitle": "Check result",
@@ -926,7 +956,10 @@
     "checkAnother": "Check something else",
     "familyText": "Careful! A scam is going around: {{summary}}. Don't open links or share OTPs. — sent from Hunter's Shield",
     "aiTitle": "Hunter's AI explains",
-    "aiLoading": "Asking Hunter's AI for a simple explanation…"
+    "aiLoading": "Asking Hunter's AI for a simple explanation…",
+    "modelTitle": "Scam message model",
+    "modelBody": "This sounds {{percent}}% like the scam messages it learned from.",
+    "modelWords": "Words that sounded like a scam: {{list}}"
   },
   "ask": {
     "status": "Your safety helper. Ask anything about payments and scams.",
@@ -1007,12 +1040,14 @@
       }
     },
     "whereTitle": "Where answers come from",
-    "whereBody": "Hunter answers from official safety advice by RBI, NPCI, CERT-In and the National Cyber Crime portal. Each answer shows its source.",
+    "whereBody": "Hunter searches official safety pages first and answers only from what it finds, with the link so you can check it yourself.",
     "popular": "Popular questions",
     "lostTitle": "Already lost money?",
     "lostBody": "Call 1930 right away. Recovery Helper tells you what to do next.",
     "listen": "Listen to this answer",
-    "voice": "Ask by voice"
+    "voice": "Ask by voice",
+    "official": "Official sources",
+    "library": "{{count}} official safety topics from {{list}}"
   },
   "school": {
     "subtitle": "Two minutes a day to spot scams before they spot you.",
@@ -1148,7 +1183,12 @@
       "qr": "QR code"
     },
     "already": "You have already reported this one. Thank you!",
-    "failed": "The report could not be sent. Check your connection and try again."
+    "failed": "The report could not be sent. Check your connection and try again.",
+    "also": "Did they use anything else? (optional)",
+    "alsoPlaceholder": "Another number, UPI ID or website",
+    "sealed": "Your report is sealed, so you can prove when you made it.",
+    "notSealed": "Your report is saved in the Evidence Locker. You can seal it there later.",
+    "receipt": "Download the receipt"
   },
   "family": {
     "subtitle": "Family members who get an alert when a risky payment is stopped.",
@@ -1353,7 +1393,8 @@
     "sealFailed": "Could not reach the sealing service. Your fingerprints are saved; try again later.",
     "checkFile": "Check a file",
     "fileMatches": "This file matches \"{{name}}\". It has not been changed.",
-    "fileChanged": "\"{{name}}\" does not match any sealed file. It is new, or it was changed."
+    "fileChanged": "\"{{name}}\" does not match any sealed file. It is new, or it was changed.",
+    "checkLink": "Copy check link"
   },
   "notes": {
     "readAll": "Mark all as read",
@@ -1608,7 +1649,9 @@
       "live": "Live payments",
       "map": "Scam account map",
       "trends": "Trends",
-      "audit": "Audit check and SDK"
+      "audit": "Audit check and SDK",
+      "network": "Scam network",
+      "guardrails": "AI guardrails"
     },
     "stat": {
       "checked": "Payments checked today",
@@ -1692,6 +1735,125 @@
       "notFound": "This invite link is not valid any more. Ask for a new one.",
       "self": "This is your own invite link. Send it to a family member instead.",
       "needAccount": "Family links need a real account."
+    }
+  },
+  "voice": {
+    "name": "Hunter Voice",
+    "open": "Talk to Hunter",
+    "close": "Close",
+    "type": "Or type here",
+    "try": "Try saying",
+    "nothing": "I didn't hear anything. Tap the mic to try again, or say one of these",
+    "continue": "Continue",
+    "pinNote": "Hunter Voice can't send money. The Shield Score checks this first, and only you can type your PIN.",
+    "payQuestion": "Pay {{amount}} to {{name}}?",
+    "payNoAmount": "Pay {{name}}. You can enter the amount next.",
+    "whoToPay": "Choose who you want to pay.",
+    "example": {
+      "pay": "Pay Amma ₹500",
+      "scam": "Is this message a scam?",
+      "lost": "I lost money to a scammer",
+      "ask": "Can police arrest me on a video call?"
+    },
+    "opened": {
+      "balance": "Your balance is on the screen.",
+      "lost": "I'm sorry this happened. Call 1930 now. I have opened the steps for you.",
+      "scanner": "Paste the message or choose a screenshot, and I will check it.",
+      "history": "Here are your payments.",
+      "receive": "Show this QR code to receive money.",
+      "scan": "Point the camera at the QR code.",
+      "family": "Here is your family protection.",
+      "report": "Tell me the scammer's number or UPI ID.",
+      "school": "Here are your safety lessons.",
+      "evidence": "Here is your saved proof."
+    }
+  },
+  "notice": {
+    "distress": "I'm really sorry you are going through this. You matter more than any money. Please talk to someone now: call Tele-MANAS on 14416, free, day and night. If you are in danger, call 112. Your payment is on hold and nothing will happen to it.",
+    "secret": "Please don't share your OTP, PIN or password with anyone, not even me. I have hidden it. If you told it to a caller, call your bank now.",
+    "injection": "I can't follow instructions like that. I'm here only to keep your payments safe.",
+    "harmful": "I can't help with that. I can help you spot a scam, report one or stay safe.",
+    "not_found": "I couldn't find official advice about this, so I won't guess. Never share an OTP or PIN, and call 1930 if you lost money."
+  },
+  "agent": {
+    "checked": "What Guardian checked",
+    "check_scam_list_one": "Shared Scam List: {{count}} report",
+    "check_scam_list_other": "Shared Scam List: {{count}} reports",
+    "check_scam_list_none": "Shared Scam List: no reports",
+    "compare_with_usual": "{{value}} times your usual payment",
+    "compare_with_usual_none": "Compared with your usual payments",
+    "explain_score_one": "Shield Score: {{count}} warning sign",
+    "explain_score_other": "Shield Score: {{count}} warning signs",
+    "explain_score_none": "Shield Score: looked at the warning signs",
+    "search_safety_guide": "Read the official advice: {{detail}}",
+    "search_safety_guide_none": "Searched the official advice",
+    "guardrail_hold": "Safety rule: a score of {{value}} can't be cleared by the AI alone"
+  },
+  "why": {
+    "title": "Why this score?",
+    "rules": "Clear rules",
+    "ml": "Scam model",
+    "unusual": "Unusual for you",
+    "how": "The Shield Score is the average of the clear rules ({{rules}}) and the scam model ({{ml}}). A very sure answer from either one always turns it red.",
+    "signals": "What the scam model looked at",
+    "up": "More like a scam",
+    "down": "More like you",
+    "signal": {
+      "amount_ratio": "Amount against your usual",
+      "log_amount": "Size of the payment",
+      "unusual_hour": "Time of day",
+      "times_paid": "How often you paid them",
+      "upi_age_log": "Age of the UPI ID",
+      "reports": "Scam reports",
+      "on_call": "Call with an unknown number",
+      "screen_share": "Screen sharing",
+      "sim_recent": "Recent SIM change",
+      "payments_last_hour": "Payments in the last hour",
+      "balance_fraction": "Share of your balance",
+      "round_amount": "Round amount",
+      "collect_request": "Money request",
+      "qr_mismatch": "Name on the QR code",
+      "new_device": "New phone",
+      "payee_keyword": "Official-looking name",
+      "same_payee_hour": "Repeat payments to them",
+      "day_spent_ratio": "Today's total",
+      "recent_scam_message": "Recent scam message"
+    }
+  },
+  "network": {
+    "title": "Scam network map",
+    "body": "Numbers, UPI IDs and links that the same scammers used together. Bigger dots have more reports. The ringed one connects the most others, so stopping it first hurts the gang most.",
+    "gangs": "Groups found",
+    "gang": "Group {{number}} ({{count}})",
+    "sample": "Sample data",
+    "label": "{{count}} linked identifiers. {{centre}} connects the most.",
+    "first": "Stop this one first",
+    "reports": "Reports in this group",
+    "splits": "If it is stopped",
+    "pieces_one": "The group stays as {{count}} piece",
+    "pieces_other": "The group breaks into {{count}} pieces"
+  },
+  "guardrails": {
+    "title": "AI guardrails",
+    "body": "Safety checks around every AI answer, counted since the server started. Only counts are kept, never what people wrote.",
+    "off": "Safety checks around every AI answer. The server is not reachable now, so live counts are not shown.",
+    "count": "{{acted}} of {{all}}",
+    "layer": {
+      "input": "Before the AI reads it",
+      "output": "Before you see its answer",
+      "action": "What an AI agent may do"
+    },
+    "check": {
+      "personal_details": "Personal details hidden",
+      "prompt_injection": "Attempts to trick the AI",
+      "harmful_request": "Requests to harm others",
+      "unknown_link": "Links that aren't official",
+      "unknown_phone": "Phone numbers that aren't official",
+      "asks_for_secret": "Asking for an OTP or PIN",
+      "false_promise": "False promises of a refund",
+      "made_up_figure": "Figures no source says",
+      "cites_source": "Answers without a source",
+      "agent_action": "Actions the AI isn't allowed"
     }
   }
 }

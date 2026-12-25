@@ -43,14 +43,23 @@ function readFirebase(env: ImportMetaEnv, defaults: FirebaseDefaults | null) {
   return Object.values(values).every(Boolean) ? (values as Record<keyof typeof values, string>) : null
 }
 
+/**
+ * The live site talks to the backend on Render unless told otherwise. A developer's own
+ * .env.local often points at localhost; that address must never end up in a published build.
+ */
+function apiAddress(env: ImportMetaEnv) {
+  const set = env.VITE_API_BASE_URL
+  if (!env.PROD) return set || undefined
+  return set && !/^https?:\/\/(localhost|127\.|\[::1\])/i.test(set) ? set : PRODUCTION_API
+}
+
 export function loadConfig(
   env: ImportMetaEnv = import.meta.env,
   firebaseDefaults: FirebaseDefaults | null = DEFAULT_FIREBASE_CONFIG,
 ): AppConfig {
   return schema.parse({
     appEnv: env.VITE_APP_ENV || undefined,
-    // The live site talks to the backend on Render unless told otherwise.
-    apiBaseUrl: env.VITE_API_BASE_URL || (env.PROD ? PRODUCTION_API : undefined),
+    apiBaseUrl: apiAddress(env),
     firebase: readFirebase(env, firebaseDefaults),
     useEmulators: env.VITE_USE_FIREBASE_EMULATORS === 'true',
   })

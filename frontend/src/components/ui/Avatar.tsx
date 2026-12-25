@@ -29,7 +29,7 @@ export function Avatar({ name, size = 'md', className }: AvatarProps) {
     <span
       aria-hidden
       className={cn(
-        'inline-flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br font-bold text-white',
+        'inline-flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br font-bold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.4),0_6px_12px_-6px_rgb(20_26_90/0.5)]',
         paletteFor(name),
         sizes[size],
         className,

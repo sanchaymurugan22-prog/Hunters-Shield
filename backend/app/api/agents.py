@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter, Request
 
-from app.agents import service
+from app.agents import guardrails, service
 from app.core.ratelimit import RateLimiter
 
 router = APIRouter(prefix="/v1", tags=["agents"])
@@ -42,3 +42,9 @@ async def ask(body: service.AskIn, request: Request) -> service.AskOut:
 async def complaint(body: service.ComplaintIn, request: Request) -> service.ComplaintOut:
     _guard(request)
     return await service.write_complaint(_ai(request), body)
+
+
+@router.get("/guardrails")
+async def guardrail_counts() -> dict[str, int]:
+    """How often each guardrail passed or stepped in since the server started. Counts only, never text."""
+    return guardrails.stats()

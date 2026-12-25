@@ -25,7 +25,7 @@ Then the real systems are connected behind those screens (Part B).
 | 9 | Family and recovery | Family Guardian, Alert on family phone, Recovery Helper, Complaint draft, Evidence Locker, Notifications | ✅ |
 | 10 | Profile and settings | Profile, Settings, Smart Limits, Privacy and permissions | ✅ |
 | 11 | Consoles (laptop) | Bank Control Room, Demo Control Panel | ✅ |
-| 12 | Finishing the UI | All screen text in 8 languages, animations, accessibility, every screen checked on phone and laptop | 🔨 |
+| 12 | Finishing the UI | Sign-in, home, payments, warnings and Hunter Guardian in 8 languages (other screens still in English), animations, accessibility, every screen checked on phone and laptop | 🔨 |
 
 ## Part B: make it work for real
 

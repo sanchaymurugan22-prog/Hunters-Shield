@@ -38,3 +38,17 @@ def test_evidence_anchor_accepts_only_hashes(client: TestClient) -> None:
     r = client.post("/v1/evidence/anchor", json={"hashes": ["0x" + "a" * 64, "0x" + "b" * 64]})
     assert r.status_code == 200
     assert r.json()["network"] == "practice-ledger" and r.json()["merkle_root"].startswith("0x")
+
+
+def test_anyone_can_check_a_seal_and_a_changed_file_is_caught(client: TestClient) -> None:
+    a, b, other = ("0x" + ch * 64 for ch in "abc")
+    tx = client.post("/v1/evidence/anchor", json={"hashes": [a, b]}).json()["transaction_hash"]
+
+    def check(file_hash: str, sealed_with: list[str], where: str = tx) -> str:
+        body = {"hash": file_hash, "sealed_with": sealed_with, "transaction_hash": where}
+        return str(client.post("/v1/evidence/verify", json=body).json()["result"])
+
+    assert check(a, [a, b]) == "genuine"
+    assert check(other, [a, b]) == "changed"  # the file is not one that was sealed
+    assert check(other, [other, b]) == "changed"  # someone rewrote the list to fit a changed file
+    assert check(a, [a, b], "0x" + "9" * 64) == "not_found"

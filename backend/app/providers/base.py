@@ -182,6 +182,10 @@ class EvidenceLedger(ABC):
     @abstractmethod
     async def is_anchored(self, merkle_root: str) -> bool: ...
 
+    @abstractmethod
+    async def find(self, transaction_hash: str) -> AnchorReceipt | None:
+        """Reads a seal back from the ledger, so anyone can check it without trusting this server."""
+
 
 # ---------- AI ----------
 
@@ -191,3 +195,7 @@ class AiModel(ABC):
 
     @abstractmethod
     async def generate(self, system: str, prompt: str) -> str: ...
+
+    async def embed(self, texts: list[str]) -> list[list[float]]:
+        """Turns texts into vectors for meaning search. Optional: RAG uses word search without it."""
+        raise NotImplementedError

@@ -49,7 +49,7 @@ export function OnboardingLayout() {
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[minmax(460px,1fr)_minmax(520px,1fr)]">
       <aside className="bg-mesh-dark sticky top-0 isolate hidden h-dvh flex-col gap-7 overflow-hidden p-12 text-white lg:flex">
-        <span aria-hidden className="rosette absolute -top-40 -right-48 -z-10 size-[620px] opacity-[0.12]" />
+        <span aria-hidden className="rosette absolute -top-40 -right-48 -z-10 size-[620px] animate-[spin_180s_linear_infinite] opacity-[0.16]" />
         <Brand onDark />
         <div className="flex-1" />
         <h2 className="m-0 max-w-[460px] bg-[linear-gradient(90deg,#fff_0%,#ffd7b0_100%)] bg-clip-text text-[42px] leading-[50px] font-extrabold text-transparent">
@@ -72,9 +72,9 @@ export function OnboardingLayout() {
         <div className="flex-1" />
         <span className="text-[13px] text-[#8a9ad6]">{t('onboarding.practiceNote')}</span>
       </aside>
-      <div className="flex min-h-dvh flex-col">
+      <div className="relative flex min-h-dvh flex-col">
         {screen?.id !== 'language' ? (
-          <header className="flex justify-end px-5 pt-4 lg:px-10 lg:pt-6">
+          <header className="absolute top-4 right-5 z-10 lg:static lg:flex lg:justify-end lg:px-10 lg:pt-6">
             <LanguageSwitcher />
           </header>
         ) : null}

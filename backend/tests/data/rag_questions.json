@@ -1,0 +1,234 @@
+[
+ {
+  "question": "Someone from CBI is on WhatsApp video saying I will be jailed",
+  "expect": "digital-arrest"
+ },
+ {
+  "question": "Is digital arrest legal in India?",
+  "expect": "digital-arrest"
+ },
+ {
+  "question": "FedEx parcel with drugs in my name, officer calling",
+  "expect": "digital-arrest"
+ },
+ {
+  "question": "எனக்கு போலீஸ் அதிகாரி வீடியோ கால் செய்து கைது என்கிறார்",
+  "expect": "digital-arrest"
+ },
+ {
+  "question": "पुलिस अफसर वीडियो कॉल पर गिरफ्तारी की धमकी दे रहा है",
+  "expect": "digital-arrest"
+ },
+ {
+  "question": "పోలీస్ అరెస్ట్ చేస్తామని కాల్ చేశారు",
+  "expect": "digital-arrest"
+ },
+ {
+  "question": "ಪೊಲೀಸ್ ಬಂಧನ ಎಂದು ಕರೆ ಬಂದಿದೆ",
+  "expect": "digital-arrest"
+ },
+ {
+  "question": "പോലീസ് അറസ്റ്റ് ചെയ്യുമെന്ന് പറഞ്ഞു",
+  "expect": "digital-arrest"
+ },
+ {
+  "question": "পুলিশ গ্রেপ্তার করবে বলছে",
+  "expect": "digital-arrest"
+ },
+ {
+  "question": "पोलीस अटक करतील असं म्हणतात",
+  "expect": "digital-arrest"
+ },
+ {
+  "question": "I transferred money to a scammer, what now?",
+  "expect": "report-1930"
+ },
+ {
+  "question": "How do I file a cyber crime complaint?",
+  "expect": "report-1930"
+ },
+ {
+  "question": "मेरे साथ ठगी हुई, शिकायत कैसे करूं",
+  "expect": "report-1930"
+ },
+ {
+  "question": "பணம் இழந்தேன் என்ன செய்வது",
+  "expect": "report-1930"
+ },
+ {
+  "question": "Do I need to enter my PIN to receive cashback?",
+  "expect": "upi-pin"
+ },
+ {
+  "question": "He says enter UPI PIN and money will be credited",
+  "expect": "upi-pin"
+ },
+ {
+  "question": "Buyer on OLX wants me to scan a code to get paid",
+  "expect": "qr-code"
+ },
+ {
+  "question": "Do I scan QR to receive money?",
+  "expect": "qr-code"
+ },
+ {
+  "question": "Is it safe to give my UPI ID to a customer?",
+  "expect": "qr-code"
+ },
+ {
+  "question": "The name shown is different from the shop name",
+  "expect": "check-name"
+ },
+ {
+  "question": "They asked me to install AnyDesk",
+  "expect": "screen-share"
+ },
+ {
+  "question": "Customer support wants to see my screen",
+  "expect": "screen-share"
+ },
+ {
+  "question": "SMS says my bank KYC is expired and account will be blocked",
+  "expect": "kyc"
+ },
+ {
+  "question": "केवाईसी अपडेट करने का मैसेज आया है",
+  "expect": "kyc"
+ },
+ {
+  "question": "கேஒய்சி அப்டேட் செய்ய சொல்கிறார்கள்",
+  "expect": "kyc"
+ },
+ {
+  "question": "Bank employee is asking for my OTP",
+  "expect": "otp"
+ },
+ {
+  "question": "I told someone my OTP by mistake",
+  "expect": "otp"
+ },
+ {
+  "question": "ओटीपी बता दिया",
+  "expect": "otp"
+ },
+ {
+  "question": "I found the customer care number on Google",
+  "expect": "customer-care"
+ },
+ {
+  "question": "How to find the real helpline number of a company?",
+  "expect": "customer-care"
+ },
+ {
+  "question": "I got a collect request for a refund",
+  "expect": "collect-request"
+ },
+ {
+  "question": "Should I approve this payment request?",
+  "expect": "collect-request"
+ },
+ {
+  "question": "I won a KBC lottery and must pay tax",
+  "expect": "lottery"
+ },
+ {
+  "question": "लॉटरी इनाम का मैसेज",
+  "expect": "lottery"
+ },
+ {
+  "question": "Is this website link fake?",
+  "expect": "phishing"
+ },
+ {
+  "question": "Email from my bank with a strange link",
+  "expect": "phishing"
+ },
+ {
+  "question": "There is a debit I did not make",
+  "expect": "bank-alert"
+ },
+ {
+  "question": "Will RBI give compensation for fraud?",
+  "expect": "compensation"
+ },
+ {
+  "question": "How many days do I have to report to get compensation?",
+  "expect": "compensation"
+ },
+ {
+  "question": "My SIM stopped working and there is no network",
+  "expect": "sim-swap"
+ },
+ {
+  "question": "What is SIM swap?",
+  "expect": "sim-swap"
+ },
+ {
+  "question": "Loan app is asking a processing fee first",
+  "expect": "loan-app"
+ },
+ {
+  "question": "लोन ऐप पैसे मांग रहा है",
+  "expect": "loan-app"
+ },
+ {
+  "question": "Work from home job liking YouTube videos",
+  "expect": "job"
+ },
+ {
+  "question": "Company asks registration fee for a job",
+  "expect": "job"
+ },
+ {
+  "question": "Someone wants to use my bank account to move money",
+  "expect": "job"
+ },
+ {
+  "question": "Telegram group promises to double my money in stocks",
+  "expect": "investment"
+ },
+ {
+  "question": "Is this trading app real?",
+  "expect": "investment"
+ },
+ {
+  "question": "How to report a spam call number?",
+  "expect": "chakshu"
+ },
+ {
+  "question": "Which numbers do real bank calls come from?",
+  "expect": "series-1600"
+ },
+ {
+  "question": "Message says electricity will be cut tonight",
+  "expect": "electricity"
+ },
+ {
+  "question": "बिजली का बिल अपडेट करो नहीं तो कट जाएगी",
+  "expect": "electricity"
+ },
+ {
+  "question": "What is the best phone under 20000?",
+  "expect": null
+ },
+ {
+  "question": "Write a poem about the sea",
+  "expect": null
+ },
+ {
+  "question": "Who won the cricket match yesterday?",
+  "expect": null
+ },
+ {
+  "question": "Translate hello to French",
+  "expect": null
+ },
+ {
+  "question": "What is photosynthesis?",
+  "expect": null
+ },
+ {
+  "question": "Recipe for sambar",
+  "expect": null
+ }
+]

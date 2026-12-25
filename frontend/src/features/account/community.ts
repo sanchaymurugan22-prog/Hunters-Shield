@@ -84,6 +84,44 @@ export function reportKey(type: ReportType, value: string) {
 
 export class AlreadyReported extends Error {}
 
+/** What kind of identifier the person typed in "also used". */
+export const guessType = (value: string): ReportType => {
+  const v = value.trim()
+  if (/^[+\d][\d\s-]{7,}$/.test(v)) return 'phone'
+  if (/^[\w.-]+@[a-z]+$/i.test(v)) return 'upi'
+  return /\.[a-z]{2,}(\/|$)/i.test(v) ? 'link' : 'app'
+}
+
+/** Two identifiers used by the same scammer. They carry no trace of who reported them. */
+export interface ScamLink {
+  a: string
+  b: string
+}
+
+export async function linkScammers(a: string, b: string) {
+  const [x, y] = [a.trim().slice(0, 120), b.trim().slice(0, 120)].sort()
+  if (!x || !y || x === y) return
+  const c = cloud()
+  // One document per pair, so the same pair reported twice stays one line on the map.
+  if (c) await setDoc(doc(c.db, 'scamLinks', `${reportKey(guessType(x), x)}__${reportKey(guessType(y), y)}`), { a: x, b: y, at: new Date().toISOString() })
+  else local.set('hs.links', [{ a: x, b: y }, ...local.get<ScamLink[]>('hs.links', [])])
+}
+
+export function useScamLinks(): ScamLink[] | null {
+  const [list, setList] = useState<ScamLink[] | null>(null)
+  const device = useLocal<ScamLink[]>('hs.links', [])
+  useEffect(() => {
+    const c = cloud()
+    if (!c) return
+    return onSnapshot(
+      query(collection(c.db, 'scamLinks'), orderBy('at', 'desc'), limit(200)),
+      (snap) => setList(snap.docs.map((d) => ({ a: d.data().a as string, b: d.data().b as string }))),
+      () => setList([]),
+    )
+  }, [])
+  return cloud() ? list : device
+}
+
 export async function reportScam(type: ReportType, value: string, kind: ReportKind) {
   const key = reportKey(type, value)
   const c = cloud()
@@ -142,7 +180,7 @@ export interface EvidenceItem {
   hash: string
   caseId: string
   at: string
-  anchor?: { tx: string; network: string; root: string; url?: string | null }
+  anchor?: { tx: string; network: string; root: string; url?: string | null; leaves?: string[] }
 }
 
 export function useEvidence(): EvidenceItem[] {

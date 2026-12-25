@@ -3,7 +3,9 @@ import { useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 import { Button, ButtonLink, Card, ChipGroup, PageHeader, Segmented, TextField } from '../../components/ui'
-import { AlreadyReported, reportScam, useScamList } from '../account/community'
+import { anchorEvidence } from '../../lib/agents'
+import { AlreadyReported, linkScammers, reportScam, saveEvidence, useScamList } from '../account/community'
+import { fingerprint } from '../recovery/seal'
 
 type Target = 'phone' | 'upi' | 'link' | 'qr' | 'app'
 const KINDS = ['police', 'bank', 'care', 'job', 'other'] as const
@@ -28,6 +30,9 @@ export function ReportScamPage() {
   const [target, setTarget] = useState<Target>(initial)
   const [value, setValue] = useState(params.get('upi') ?? params.get('link') ?? params.get('phone') ?? '')
   const [kind, setKind] = useState<Kind | null>(null)
+  /** Another number, UPI ID or link the same scammer used: this is what builds the scam network map. */
+  const [also, setAlso] = useState('')
+  const [receipt, setReceipt] = useState<{ url: string; name: string; sealed: boolean } | null>(null)
   const [story, setStory] = useState('')
   const [file, setFile] = useState<string | null>(null)
   const [sent, setSent] = useState<string | null>(null)
@@ -38,6 +43,26 @@ export function ReportScamPage() {
   const shownList = live?.length ? live.map((r) => ({ count: r.count, what: r.shown, type: TYPE_LABEL[r.type] })) : MOST_REPORTED
   const fileRef = useRef<HTMLInputElement>(null)
 
+  /** Turns the report into a small file and seals its fingerprint, so it can be proved later when it was made. */
+  const sealReport = async (reference: string) => {
+    const at = new Date().toISOString()
+    const text = JSON.stringify({ reference, at, type: target, reported: value.trim(), also: also.trim() || undefined, kind }, null, 2)
+    const bytes = new TextEncoder().encode(text)
+    const hash = await fingerprint(bytes.buffer)
+    const name = `report-${reference}.json`
+    const seal = await anchorEvidence([hash])
+    await saveEvidence([
+      {
+        name,
+        hash,
+        caseId: 'mine',
+        at,
+        ...(seal ? { anchor: { tx: seal.transaction_hash, network: seal.network, root: seal.merkle_root, url: seal.explorer_url, leaves: [hash] } } : {}),
+      },
+    ]).catch(() => {})
+    setReceipt({ url: URL.createObjectURL(new Blob([bytes], { type: 'application/json' })), name, sealed: !!seal })
+  }
+
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault()
     setTouched(true)
@@ -46,7 +71,10 @@ export function ReportScamPage() {
     setBusy(true)
     try {
       await reportScam(target, value, kind)
-      setSent(`HS-${Date.now().toString(36).toUpperCase().slice(-6)}`)
+      const reference = `HS-${Date.now().toString(36).toUpperCase().slice(-6)}`
+      setSent(reference)
+      if (also.trim()) void linkScammers(value, also).catch(() => {})
+      void sealReport(reference)
     } catch (error) {
       setFailure(error instanceof AlreadyReported ? 'report2.already' : 'report2.failed')
     } finally {
@@ -64,6 +92,14 @@ export function ReportScamPage() {
             <h2 className="m-0 text-2xl font-extrabold">{t('report2.sentTitle')}</h2>
             <p className="m-0 max-w-sm text-ink-muted">{t('report2.sentBody')}</p>
             <span className="rounded-full bg-surface-soft px-3 py-1 text-sm font-bold">{t('report2.reference', { ref: sent })}</span>
+            {receipt ? (
+              <p className="m-0 max-w-sm text-sm leading-[21px]">
+                {t(receipt.sealed ? 'report2.sealed' : 'report2.notSealed')}{' '}
+                <a href={receipt.url} download={receipt.name} className="font-bold text-blue-600">
+                  {t('report2.receipt')}
+                </a>
+              </p>
+            ) : null}
             <ButtonLink to="/" variant="secondary">
               {t('stopped.home')}
             </ButtonLink>
@@ -90,6 +126,7 @@ export function ReportScamPage() {
                 onChange={(e) => setValue(e.target.value)}
                 error={touched && !value.trim() ? t('report2.needValue') : undefined}
               />
+              <TextField label={t('report2.also')} placeholder={t('report2.alsoPlaceholder')} value={also} onChange={(e) => setAlso(e.target.value)} />
               <div className="flex flex-col gap-1">
                 <ChipGroup label={t('report2.kind')} options={KINDS.map((k) => ({ value: k, label: t(`report2.kinds.${k}`) }))} value={kind} onChange={setKind} />
                 {touched && !kind ? (

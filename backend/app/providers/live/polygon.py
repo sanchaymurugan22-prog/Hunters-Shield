@@ -79,3 +79,22 @@ class PolygonEvidenceLedger(EvidenceLedger):
 
     async def is_anchored(self, merkle_root: str) -> bool:
         return merkle_root in self._seen
+
+    async def find(self, transaction_hash: str) -> AnchorReceipt | None:
+        async with httpx.AsyncClient(timeout=20) as client:
+            tx = await self._call(client, "eth_getTransactionByHash", [transaction_hash])
+            if not isinstance(tx, dict) or not tx.get("blockNumber"):
+                return None
+            # Only seals written by Hunter's Shield's own wallet count.
+            if str(tx.get("from", "")).lower() != self._account.address.lower():
+                return None
+            block = await self._call(client, "eth_getBlockByNumber", [tx["blockNumber"], False])
+        data = str(tx.get("input", "")).removeprefix(ANCHOR_SELECTOR).removeprefix("0x")
+        if len(data) != 64 or not isinstance(block, dict):
+            return None
+        return AnchorReceipt(
+            merkle_root="0x" + data,
+            transaction_hash=transaction_hash,
+            network="polygon-amoy",
+            anchored_at=datetime.fromtimestamp(int(block["timestamp"], 16), UTC),
+        )

@@ -210,6 +210,9 @@ class SandboxEvidenceLedger(EvidenceLedger):
     async def is_anchored(self, merkle_root: str) -> bool:
         return merkle_root in self._anchors
 
+    async def find(self, transaction_hash: str) -> AnchorReceipt | None:
+        return next((a for a in self._anchors.values() if a.transaction_hash == transaction_hash), None)
+
 
 class SandboxAiModel(AiModel):
     async def generate(self, system: str, prompt: str) -> str:

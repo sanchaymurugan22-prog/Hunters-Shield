@@ -130,3 +130,20 @@ describe('Evidence Locker', () => {
     await assertFails(getDoc(doc(verifiedAs('ravi'), 'evidence', 'meena', 'items', 'e1')))
   })
 })
+
+describe('scam links for the network map', () => {
+  const link = { a: 'rbi.safe.acc@ybl', b: '+91 90000 12741', at: '2026-12-25T10:00:00Z' }
+  it('lets a verified person add a link, without any trace of who they are', async () => {
+    await assertSucceeds(setDoc(doc(verifiedAs('meena'), 'scamLinks', 'p1'), link))
+    await assertFails(setDoc(doc(unverifiedAs('ravi'), 'scamLinks', 'p2'), link))
+    await assertFails(setDoc(doc(verifiedAs('meena'), 'scamLinks', 'p3'), { ...link, reporter: 'meena' }))
+    await assertFails(setDoc(doc(verifiedAs('meena'), 'scamLinks', 'p4'), { ...link, b: link.a }))
+  })
+
+  it('is read-only after that, and only for signed-in people', async () => {
+    await assertSucceeds(setDoc(doc(verifiedAs('meena'), 'scamLinks', 'p1'), link))
+    await assertSucceeds(getDoc(doc(unverifiedAs('ravi'), 'scamLinks', 'p1')))
+    await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), 'scamLinks', 'p1')))
+    await assertFails(updateDoc(doc(verifiedAs('meena'), 'scamLinks', 'p1'), { b: 'other@upi' }))
+  })
+})

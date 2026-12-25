@@ -3,7 +3,7 @@
 from functools import lru_cache
 from typing import Annotated, Literal, Self
 
-from pydantic import Field, SecretStr, model_validator
+from pydantic import AliasChoices, Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 ProviderMode = Literal["sandbox", "live"]
@@ -12,7 +12,7 @@ AppEnv = Literal["local", "test", "staging", "production"]
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=".env", env_prefix="HS_", extra="ignore", env_ignore_empty=True
+        env_file=".env", env_prefix="HS_", extra="ignore", env_ignore_empty=True, populate_by_name=True
     )
 
     app_env: AppEnv = "local"
@@ -48,7 +48,10 @@ class Settings(BaseSettings):
     ledger_mode: ProviderMode = "sandbox"  # Polygon evidence anchoring
     ai_mode: ProviderMode = "sandbox"  # Gemini
 
-    gemini_api_key: SecretStr | None = None
+    # Google's usual name for the key works too, so a key already saved on the server is enough.
+    gemini_api_key: SecretStr | None = Field(
+        default=None, validation_alias=AliasChoices("HS_GEMINI_API_KEY", "GEMINI_API_KEY")
+    )
     # A Gemini model name; the "latest" alias follows Google's current Flash model.
     gemini_model: str = "gemini-flash-latest"
     # Bank Control Room / Hunter Engine API keys for partner banks, comma-separated.

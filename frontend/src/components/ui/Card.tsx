@@ -15,7 +15,7 @@ export function Card({ as: Tag = 'section', padding = 'md', className, ...rest }
 
 /**
  * The dark "security card": deep indigo with gold and emerald light, an engraved rosette,
- * fine wave lines and a holographic strip, like a metal bank card or a banknote.
+ * fine wave lines and a light that crosses it now and then, like a metal bank card.
  * Used for the balance on Home and the big moments in the payment flow.
  */
 export function HeroCard({ as: Tag = 'section', padding = 'lg', className, children, ...rest }: CardProps) {
@@ -29,9 +29,9 @@ export function HeroCard({ as: Tag = 'section', padding = 'lg', className, child
       {...rest}
     >
       <span aria-hidden className="bg-waves-light absolute inset-0 -z-10 opacity-70" />
-      <span aria-hidden className="rosette absolute -top-24 -right-24 -z-10 size-[340px] opacity-[0.16]" />
-      <span aria-hidden className="bg-foil absolute top-0 right-2.5 -z-10 h-full w-2 opacity-45 mix-blend-screen" />
-      <span aria-hidden className="bg-tricolour absolute inset-x-0 top-0 -z-10 h-[3px]" />
+      <span aria-hidden className="rosette absolute -top-24 -right-24 -z-10 size-[380px] animate-[spin_180s_linear_infinite] opacity-[0.2]" />
+      <span aria-hidden className="sheen -z-10" />
+      <span aria-hidden className="edge-tricolour absolute inset-x-0 top-0 -z-10 h-[2px]" />
       <span
         aria-hidden
         className="absolute inset-x-0 top-0 -z-10 h-1/2 bg-[linear-gradient(180deg,rgb(255_255_255/0.08)_0%,rgb(255_255_255/0)_100%)]"

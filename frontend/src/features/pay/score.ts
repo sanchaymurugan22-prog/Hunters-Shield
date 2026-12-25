@@ -1,5 +1,6 @@
 import { modelIfReady, predict } from '../shield/ml'
 import { levelFromScore, type ShieldLevel } from '../shield/score'
+import { unusualness } from '../shield/unusual'
 import { findContact, UPI_REGISTRY, USUAL_PAYMENT, type ScoreReason } from '../../lib/sample'
 
 /** What is known at the moment someone is about to pay. */
@@ -34,6 +35,8 @@ export interface PaymentContext {
   simRecent?: boolean
   /** Signed in on this device for less than a day. */
   newDevice?: boolean
+  /** Smart Limits: the person wants a question for payments of this much or more to people they don't often pay. */
+  checkAbove?: number
   /** Scam Scanner found a scam message on this phone in the last 30 minutes. */
   recentScamMessage?: boolean
 }
@@ -66,7 +69,16 @@ export interface ShieldResult {
   reasons: ScoreReason[]
   /** Signs that kept it low (shown in green). */
   good: string[]
+  /** What the clear rules alone gave. */
+  rules?: number
+  /** 1–100: how unlike this person's normal payments it is. */
+  unusual?: number
+  /** Explainable AI: how far each signal pushed the ML model up (+) or down (−), biggest first. */
+  factors?: { signal: string; push: number }[]
 }
+
+/** At this point a payment to someone new is unlike 99 in 100 normal ones: worth one question. */
+const VERY_UNUSUAL = 99
 
 /** Words scammers put in their account names to look official. */
 const OFFICIAL = /\b(rbi|safe|police|cbi|customs|court|kyc|refund|care|officer|govt|tax|lottery)\b|\.(safe|kyc|refund)/i
@@ -182,6 +194,11 @@ export function scorePayment(ctx: PaymentContext): ShieldResult {
   if (ctx.simRecent) reasons.push({ key: 'simChanged', points: 24 })
   if (ctx.recentScamMessage) reasons.push({ key: 'scamMessage', points: 16 })
 
+  // The person's own limit always gets its question, whatever the rules and the model think.
+  const overLimit = !!ctx.checkAbove && ctx.amount >= ctx.checkAbove && contact.trust !== 'trusted'
+  if (overLimit) reasons.push({ key: 'overYourLimit', points: 0 })
+  const atLeastAsk = (score: number) => (overLimit ? Math.max(score, 40) : score)
+
   const rules = Math.min(99, Math.max(1, base + reasons.reduce((s, r) => s + r.points, 0) + (contact?.trust === 'trusted' ? 6 : 0)))
 
   // The ML model, once loaded, gives its own judgement; the two are averaged so neither alone decides,
@@ -189,16 +206,29 @@ export function scorePayment(ctx: PaymentContext): ShieldResult {
   const model = modelIfReady()
   if (!model || ctx.amount <= 0) {
     reasons.sort((a, b) => b.points - a.points)
-    return { score: rules, level: levelFromScore(rules), reasons, good }
+    const score = atLeastAsk(rules)
+    return { score, rules, level: levelFromScore(score), reasons, good }
   }
-  const ml = predict(model, featuresFor(ctx))
+  const signals = featuresFor(ctx)
+  const ml = predict(model, signals)
   let score = Math.round((rules + ml.score) / 2)
   if (Math.max(rules, ml.score) >= 90) score = Math.max(score, 70)
-  score = Math.min(99, Math.max(1, score))
+  score = atLeastAsk(Math.min(99, Math.max(1, score)))
+  // The unusual-behaviour detector may ask one question about a payment to someone new. It never stops one alone.
+  const unusual = unusualness(signals, model.features)
+  if (unusual !== undefined && unusual >= VERY_UNUSUAL && contact.trust === 'new') {
+    score = Math.max(score, 40)
+    reasons.push({ key: 'unlikeYou', points: 10 })
+  }
   for (const [feature, weight] of Object.entries(ml.contributions)) {
     const key = ML_REASON[feature]
     if (key && weight > 0.4 && !reasons.some((r) => r.key === key)) reasons.push({ key, points: Math.round(weight * 6) })
   }
   reasons.sort((a, b) => b.points - a.points)
-  return { score, ml: ml.score, level: levelFromScore(score), reasons, good }
+  const factors = Object.entries(ml.contributions)
+    .map(([signal, push]) => ({ signal, push: Math.round(push * 100) / 100 }))
+    .filter((f) => Math.abs(f.push) >= 0.15)
+    .sort((a, b) => Math.abs(b.push) - Math.abs(a.push))
+    .slice(0, 7)
+  return { score, ml: ml.score, rules, unusual, factors, level: levelFromScore(score), reasons, good }
 }

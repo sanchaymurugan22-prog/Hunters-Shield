@@ -7,6 +7,7 @@ import './i18n'
 import { applySavedSettings } from './features/settings/settings'
 import { startAccountSync } from './features/account/sync'
 import { loadModel } from './features/shield/ml'
+import { loadUnusualModel } from './features/shield/unusual'
 import { wakeBackend } from './lib/agents'
 import './styles/index.css'
 
@@ -22,6 +23,7 @@ if (!root) throw new Error('Root element #root is missing from index.html')
 applySavedSettings()
 startAccountSync()
 void loadModel()
+void loadUnusualModel()
 wakeBackend()
 
 createRoot(root).render(

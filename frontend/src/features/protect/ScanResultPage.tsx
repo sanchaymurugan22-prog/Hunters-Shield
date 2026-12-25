@@ -1,8 +1,9 @@
-import { BellRing, CircleCheck, Flag, Globe, ShieldAlert, ShieldCheck, Sparkles, Trash2, Volume2, XCircle } from 'lucide-react'
+import { BellRing, BrainCircuit, CircleCheck, Flag, Globe, ShieldAlert, ShieldCheck, Sparkles, Trash2, Volume2, XCircle } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, ButtonLink, Card, PageHeader, StatusHero } from '../../components/ui'
 import { scanExplain } from '../../lib/agents'
+import { cn } from '../../lib/cn'
 import { analyze, highlight, type ScanResult } from './analyze'
 import { readScan, SAMPLE_MESSAGE, speak } from './scanStore'
 
@@ -89,6 +90,19 @@ export function ScanResultPage() {
               <p className="m-0 text-[15px]">{t('result.noTricks')}</p>
             </Card>
           )}
+          {result.model ? (
+            <Card className="flex flex-col gap-3">
+              <h2 className="m-0 flex items-center gap-2 text-base font-extrabold">
+                <BrainCircuit size={18} aria-hidden className="text-blue-600" />
+                {t('result.modelTitle')}
+              </h2>
+              <p className="m-0 text-[15px]">{t('result.modelBody', { percent: result.model.percent })}</p>
+              <span aria-hidden className="h-2.5 overflow-hidden rounded-full bg-surface-soft">
+                <span className={cn('grow-x block h-full rounded-full', result.model.percent >= 70 ? 'bg-danger-600' : result.model.percent >= 40 ? 'bg-caution-600' : 'bg-safe-600')} style={{ width: `${Math.max(3, result.model.percent)}%` }} />
+              </span>
+              {result.model.words.length ? <p className="m-0 text-sm text-ink-muted">{t('result.modelWords', { list: result.model.words.join(', ') })}</p> : null}
+            </Card>
+          ) : null}
           {ai || aiLoading ? (
             <Card className="flex flex-col gap-2" aria-live="polite">
               <h2 className="m-0 flex items-center gap-2 text-base font-extrabold">

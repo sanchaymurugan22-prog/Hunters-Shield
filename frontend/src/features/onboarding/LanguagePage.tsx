@@ -5,14 +5,38 @@ import { SUPPORTED_LANGUAGES, type LanguageCode } from '../../i18n'
 import { LANGUAGE_NAMES } from '../../i18n/languageNames'
 import { ButtonLink, IconTile, Toggle } from '../../components/ui'
 import { cn } from '../../lib/cn'
+import { canListen, listen } from '../../lib/voice'
 import { homeFor, updateSession, useSession } from '../session/session'
+
+/** Words people say for each language, in English and in the language itself. */
+const SPOKEN: Record<LanguageCode, RegExp> = {
+  en: /english|अंग्रेज़ी|ஆங்கிலம்/i,
+  ta: /tamil|தமிழ்/i,
+  hi: /hindi|हिंदी|हिन्दी/i,
+  te: /telugu|తెలుగు/i,
+  kn: /kannada|ಕನ್ನಡ/i,
+  ml: /malayalam|മലയാളം/i,
+  bn: /bengali|bangla|বাংলা/i,
+  mr: /marathi|मराठी/i,
+}
 
 /** Choose the app's language. Changes the app immediately, so people see what they chose. */
 export function LanguagePage() {
   const { t, i18n } = useTranslation()
   const current = (i18n.resolvedLanguage ?? 'en') as LanguageCode
   const [showEnglish, setShowEnglish] = useState(() => localStorage.getItem('hs.showEnglish') === '1')
-  const [voiceNote, setVoiceNote] = useState(false)
+  const [voiceNote, setVoiceNote] = useState<'listening' | 'notHeard' | 'noVoice' | null>(null)
+
+  const pickByVoice = async () => {
+    if (!canListen()) return setVoiceNote('noVoice')
+    setVoiceNote('listening')
+    // Listen in Indian English, which also recognises most language names said in English.
+    const heard = (await listen('en')) ?? ''
+    const found = SUPPORTED_LANGUAGES.find((code) => SPOKEN[code].test(heard))
+    if (!found) return setVoiceNote('notHeard')
+    setVoiceNote(null)
+    void i18n.changeLanguage(found)
+  }
   const session = useSession()
   const next = homeFor({ ...session, languageChosen: true })
 
@@ -54,7 +78,7 @@ export function LanguagePage() {
 
       <button
         type="button"
-        onClick={() => setVoiceNote(true)}
+        onClick={() => void pickByVoice()}
         className="flex cursor-pointer items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3.5 text-left shadow-[var(--shadow-card)]"
       >
         <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-blue-100 text-blue-600">
@@ -63,7 +87,7 @@ export function LanguagePage() {
         <span className="flex flex-col gap-0.5">
           <span className="text-[15px] font-semibold">{t('language.voiceTitle')}</span>
           <span className="text-[13px] text-ink-muted" role={voiceNote ? 'status' : undefined}>
-            {voiceNote ? t('language.voiceSoon') : t('language.voiceBody')}
+            {voiceNote ? t(`language.voice.${voiceNote}`) : t('language.voiceBody')}
           </span>
         </span>
       </button>

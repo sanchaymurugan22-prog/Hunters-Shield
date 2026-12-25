@@ -44,3 +44,14 @@ def test_empty_values_in_env_file_fall_back_to_defaults(tmp_path: object) -> Non
     settings = Settings(_env_file=env_file)  # type: ignore[call-arg]
     assert settings.firebase_project_id == "hunters-shield"
     assert settings.gemini_api_key is None
+
+
+def test_googles_own_name_for_the_gemini_key_works(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("HS_GEMINI_API_KEY", raising=False)
+    monkeypatch.setenv("GEMINI_API_KEY", "from-google-name")
+    key = make().gemini_api_key
+    assert key is not None and key.get_secret_value() == "from-google-name"
+    monkeypatch.setenv("HS_GEMINI_API_KEY", "ours-first")
+    key = make().gemini_api_key
+    assert key is not None and key.get_secret_value() == "ours-first"
+    assert "ours-first" not in repr(make())

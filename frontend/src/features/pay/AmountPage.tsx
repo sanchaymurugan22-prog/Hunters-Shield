@@ -5,14 +5,16 @@ import { Navigate, useNavigate, useSearchParams } from 'react-router'
 import { Avatar, Badge, Button, Card, PageHeader } from '../../components/ui'
 import { cn } from '../../lib/cn'
 import { rupees } from '../../lib/format'
-import { findContact } from '../../lib/sample'
+import { findContact, UPI_REGISTRY } from '../../lib/sample'
 import { useAccount } from '../account/useAccount'
 import { useSettings } from '../settings/settings'
+import { scamSeenRecently } from '../protect/scanStore'
 import { reportsFor } from '../account/community'
 import { onCallNow } from '../../lib/native'
 import { useIsLaptop } from '../../lib/useMediaQuery'
 import { displayName, savePayment } from './draft'
-import { scorePayment, type ShieldResult } from './score'
+import { personalBaseline, scorePayment, type ShieldResult } from './score'
+import { WhyScore } from '../shield/WhyScore'
 
 const LEVEL_STYLE = {
   green: { badge: 'safe', ring: 'border-safe-600 text-safe-600', next: '/pay/pin' },
@@ -69,8 +71,8 @@ function LiveCheck({ result, amount, compact }: { result: ShieldResult; amount: 
           <span className="font-display text-2xl leading-none font-extrabold">{amount ? result.score : '–'}</span>
           <span className="text-[11px] text-ink-muted">{t('amount.of100')}</span>
         </span>
-        <div className="flex flex-col gap-1">
-          <Badge tone={style.badge} dot className="self-start">
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <Badge tone={style.badge} dot className="self-start whitespace-normal!">
             {t(`amount.level.${result.level}`)}
           </Badge>
           <span className="text-[13px] leading-[19px] text-ink-muted">{t(`amount.levelBody.${result.level}`)}</span>
@@ -81,7 +83,7 @@ function LiveCheck({ result, amount, compact }: { result: ShieldResult; amount: 
           <li key={r.key} className="flex items-start gap-2.5">
             <CircleAlert size={18} aria-hidden className={cn('mt-0.5 shrink-0', result.level === 'red' ? 'text-danger-600' : 'text-caution-600')} />
             <span className="flex-1">{t(`shieldReason.${r.key}`)}</span>
-            <span className="font-bold text-ink-muted">+{r.points}</span>
+            {r.points ? <span className="font-bold text-ink-muted">+{r.points}</span> : null}
           </li>
         ))}
         {result.good.map((g) => (
@@ -147,8 +149,10 @@ export function AmountPage() {
         sharedReports: shared,
         onUnknownCall: onCall,
         balance: acct.balance,
+        checkAbove: settings.checkAbove,
+        recentScamMessage: scamSeenRecently(now),
       }),
-    [upi, amount, now, name, acct.payments, acct.usualAmount, acct.balance, settings.nightShift, settings.trusted, shared, onCall],
+    [upi, amount, now, name, acct.payments, acct.usualAmount, acct.balance, settings.nightShift, settings.trusted, settings.checkAbove, shared, onCall],
   )
   // A red payment still goes to Hunter Guardian first: no money moves before it, and it must get its chance to talk.
   const tooMuch = amount > acct.balance && result.level !== 'red'
@@ -167,7 +171,7 @@ export function AmountPage() {
   if (!upi) return <Navigate to="/pay" replace />
 
   const pay = () => {
-    savePayment({ upi, name, amount, note: note.trim() || undefined, result, at: new Date().toISOString() })
+    savePayment({ upi, name, amount, note: note.trim() || undefined, result, at: new Date().toISOString(), facts: { reports: shared + (UPI_REGISTRY[upi]?.reports ?? 0), ...personalBaseline({ upi, history: acct.payments, usualAmount: acct.usualAmount }) } })
     void navigate(LEVEL_STYLE[result.level].next)
   }
 
@@ -278,7 +282,10 @@ export function AmountPage() {
           {account}
           {payButton}
         </Card>
-        <LiveCheck result={result} amount={amount} compact={false} />
+        <div className="flex flex-col gap-6">
+          <LiveCheck result={result} amount={amount} compact={false} />
+          {amount ? <WhyScore result={result} /> : null}
+        </div>
       </div>
     </div>
   )

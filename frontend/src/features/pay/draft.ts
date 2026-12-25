@@ -11,6 +11,8 @@ export interface PaymentDraft {
   amount: number
   note?: string
   result?: ShieldResult
+  /** What the app knew about the receiver and the person's habits, for Guardian's lookups. */
+  facts?: { reports: number; timesPaid: number; usual: number }
   /** Set when the receiver was saved as trusted from the amber warning. */
   trusted?: boolean
   /** UPI reference number once the bank confirms. */

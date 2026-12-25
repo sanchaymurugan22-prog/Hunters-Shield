@@ -66,7 +66,7 @@ export function ReceivePage() {
             <BadgeCheck size={16} aria-hidden />
             {t('receive.signed')}
           </span>
-          <div className="grid w-full max-w-sm grid-cols-3 gap-2 [&>button]:px-2 [&>button]:text-sm">
+          <div className="grid w-full max-w-sm grid-cols-3 gap-2 [&>button]:min-h-15 [&>button]:flex-col [&>button]:gap-1 [&>button]:px-1 [&>button]:text-[13px] sm:[&>button]:min-h-11 sm:[&>button]:flex-row sm:[&>button]:gap-2 sm:[&>button]:text-sm">
             <Button variant="secondary" onClick={() => void copy()} icon={copied ? <Check size={18} aria-hidden /> : <Copy size={18} aria-hidden />}>
               {copied ? t('receive.copied') : t('receive.copy')}
             </Button>
@@ -83,7 +83,7 @@ export function ReceivePage() {
             <h2 className="m-0 text-base font-extrabold">{t('receive.setAmount')}</h2>
             <form onSubmit={setFixedAmount} className="flex items-end gap-3">
               <TextField
-                className="flex-1"
+                className="min-w-0 flex-1"
                 label={t('receive.amountLabel')}
                 leading="₹"
                 inputMode="decimal"

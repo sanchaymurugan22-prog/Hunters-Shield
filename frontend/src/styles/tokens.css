@@ -71,18 +71,25 @@
     radial-gradient(80% 70% at 0% 100%, rgb(27 191 103 / 0.26) 0%, rgb(27 191 103 / 0) 60%),
     radial-gradient(70% 60% at 60% 50%, rgb(122 43 214 / 0.35) 0%, rgb(122 43 214 / 0) 70%),
     linear-gradient(150deg, #070d2e 0%, #142273 50%, #3a1a8a 100%);
-  /* Page background: pearl, with soft saffron, violet, sky and emerald light, and fine engraved waves. */
-  --mesh-light:
-    url('/patterns/waves.svg') 0 0 / 480px 240px,
-    radial-gradient(60% 45% at 0% 0%, rgb(255 153 51 / 0.24) 0%, rgb(255 153 51 / 0) 70%),
-    radial-gradient(55% 45% at 100% 0%, rgb(122 43 214 / 0.2) 0%, rgb(122 43 214 / 0) 70%),
-    radial-gradient(50% 40% at 100% 60%, rgb(56 150 255 / 0.14) 0%, rgb(56 150 255 / 0) 70%),
-    radial-gradient(70% 45% at 20% 100%, rgb(27 191 103 / 0.16) 0%, rgb(27 191 103 / 0) 70%),
-    linear-gradient(180deg, #f7f7fc 0%, #f1f2fa 100%);
+  /* Page background: pearl with fine engraved waves. The coloured light is in --light-a and --light-b, which take turns. */
+  --mesh-light: url('/patterns/waves.svg') 0 0 / 480px 240px, linear-gradient(180deg, #fafaff 0%, #f1f3fc 100%);
+  --light-a:
+    radial-gradient(52% 42% at 0% 0%, rgb(255 163 71 / 0.24) 0%, rgb(255 163 71 / 0) 72%),
+    radial-gradient(55% 48% at 100% 6%, rgb(110 60 230 / 0.2) 0%, rgb(110 60 230 / 0) 72%),
+    radial-gradient(60% 45% at 78% 100%, rgb(56 140 255 / 0.17) 0%, rgb(56 140 255 / 0) 72%);
+  --light-b:
+    radial-gradient(55% 45% at 34% 0%, rgb(110 60 230 / 0.18) 0%, rgb(110 60 230 / 0) 72%),
+    radial-gradient(48% 45% at 100% 36%, rgb(255 163 71 / 0.17) 0%, rgb(255 163 71 / 0) 72%),
+    radial-gradient(60% 48% at 12% 100%, rgb(56 140 255 / 0.18) 0%, rgb(56 140 255 / 0) 72%);
   --mesh-dark:
     url('/patterns/waves-light.svg') 0 0 / 480px 240px,
-    radial-gradient(70% 50% at 100% 0%, rgb(246 178 60 / 0.26) 0%, rgb(246 178 60 / 0) 65%),
-    radial-gradient(70% 50% at 0% 100%, rgb(27 191 103 / 0.22) 0%, rgb(27 191 103 / 0) 65%),
-    radial-gradient(60% 45% at 35% 30%, rgb(122 43 214 / 0.38) 0%, rgb(122 43 214 / 0) 70%),
     linear-gradient(160deg, #070d2e 0%, #0f1c58 50%, #2a1468 100%);
+  --night-a:
+    radial-gradient(70% 50% at 100% 0%, rgb(246 168 60 / 0.34) 0%, rgb(246 168 60 / 0) 68%),
+    radial-gradient(70% 55% at 0% 100%, rgb(36 110 255 / 0.34) 0%, rgb(36 110 255 / 0) 68%),
+    radial-gradient(62% 48% at 32% 30%, rgb(122 43 214 / 0.44) 0%, rgb(122 43 214 / 0) 72%);
+  --night-b:
+    radial-gradient(65% 50% at 0% 6%, rgb(36 110 255 / 0.36) 0%, rgb(36 110 255 / 0) 68%),
+    radial-gradient(70% 50% at 100% 92%, rgb(246 168 60 / 0.24) 0%, rgb(246 168 60 / 0) 68%),
+    radial-gradient(62% 50% at 72% 46%, rgb(122 43 214 / 0.46) 0%, rgb(122 43 214 / 0) 72%);
 }

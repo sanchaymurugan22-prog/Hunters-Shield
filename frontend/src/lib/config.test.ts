@@ -33,4 +33,11 @@ describe('loadConfig', () => {
   it('rejects an invalid backend address', () => {
     expect(() => loadConfig({ VITE_API_BASE_URL: 'not a url' } as ImportMetaEnv)).toThrow()
   })
+
+  it('never publishes a localhost backend address, even if .env.local has one', () => {
+    const live = loadConfig({ PROD: true, VITE_API_BASE_URL: 'http://localhost:8000' } as ImportMetaEnv)
+    expect(live.apiBaseUrl).toBe('https://hunters-shield-api.onrender.com')
+    const custom = loadConfig({ PROD: true, VITE_API_BASE_URL: 'https://api.example.in' } as ImportMetaEnv)
+    expect(custom.apiBaseUrl).toBe('https://api.example.in')
+  })
 })

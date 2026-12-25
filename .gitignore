@@ -35,3 +35,6 @@ desktop.ini
 
 # One-off helper scripts used to update this folder
 /*.cmd
+
+# Copied from node_modules at build time (npm run ocr)
+frontend/public/ocr/

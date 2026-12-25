@@ -12,8 +12,12 @@
 | UPI PIN | Never stored or sent; the practice keypad keeps no digits; live UPI uses NPCI's own secure screen | code review |
 | App PIN | Kept on the device only, as a slow salted hash (PBKDF2, 150,000 rounds) | `features/account/practice.ts` |
 | AI | Gemini key only on the server; phone numbers, UPI IDs, emails, account, Aadhaar and PAN numbers and OTPs are masked before any AI call; per-person rate limit; AI can never turn a scam verdict into "safe" | `backend/tests/test_agents.py` |
+| AI guardrails | Prompt attacks, harmful requests, unknown links, requests for secrets and made-up figures are blocked; the agent has read-only tools. On our own test set: 20 of 20 attacks blocked, 0 of 20 normal questions blocked | `backend/tests/test_rag_and_guardrails.py` |
+| Voice | Can open screens and fill in a payment, never send one; the scam check and UPI PIN still follow | `features/voice/intents.test.ts` |
+| Screenshots | Read on the phone; the picture never leaves it | `lib/ocr.ts` |
+| Scam network links | Create-only, for verified people, with no trace of who reported | rules tests |
 | Bank API | API key compared in constant time; demo key works only until real keys are set | `backend/tests/test_bank_and_evidence.py` |
-| Website | HTTPS only (HSTS), Content Security Policy limiting scripts, connections and frames to the services used, no framing, no MIME sniffing, strict referrer, camera and microphone only for this site | `firebase.json` |
+| Website | HTTPS only (HSTS), Content Security Policy limiting scripts, connections and frames to the services used (WebAssembly is allowed for the on-device screenshot reader), no framing, no MIME sniffing, strict referrer, camera and microphone only for this site | `firebase.json` |
 | Dependencies | `npm audit`: 0 known vulnerabilities in the web app's runtime packages (22 Dec 2026) | `npm audit --omit=dev` |
 | Secrets | None in Git: `.env` files are ignored; Render and Firebase hold secrets | `.gitignore` |
 

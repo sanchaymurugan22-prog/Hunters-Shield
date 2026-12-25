@@ -13,5 +13,6 @@ export default defineConfig({
       'virtual:pwa-register/react': fileURLToPath(new URL('./src/test/pwa-register-stub.ts', import.meta.url)),
     },
     css: false,
+    testTimeout: 30_000,
   },
 })

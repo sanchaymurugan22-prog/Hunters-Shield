@@ -14,9 +14,12 @@ language, alerts their family, and prepares the cybercrime complaint.
 | Web app (laptop + phone, installable PWA) | React 19, TypeScript, Vite, Tailwind CSS 4, React Router, TanStack Query, i18next (8 languages) |
 | Backend API | Python 3.12, FastAPI, Pydantic |
 | Sign-in and data | Firebase Authentication, Cloud Firestore (Mumbai, asia-south1), Firebase Hosting |
-| AI agents | Google Gemini on the backend, with masked data only; rule-based fallback for every agent |
-| ML | XGBoost Shield model (ML System folder), run inside the browser and on the server, with reasons |
-| Blockchain | Evidence fingerprints sealed on Polygon Amoy |
+| AI agent | Google Gemini on the backend, with masked data only. Hunter Guardian can use four read-only tools (scam list, your usual payments, score reasons, safety guide). Rules take over when AI is off |
+| RAG | 21 safety passages written from RBI, NPCI, MHA, DoT, TRAI and SEBI pages; keyword (BM25) plus meaning (Gemini embeddings) search; every answer shows its source |
+| AI guardrails | Three layers: what goes in, what comes out, and what the AI is allowed to do |
+| ML | Three models: XGBoost payment score, a scam-message model for 8 languages, and an Isolation Forest that spots payments unlike yours. All run in the browser, with reasons ("Why this score?") |
+| Voice and pictures | Hunter Voice in 8 languages (it can never send money); screenshots are read on the phone with Tesseract |
+| Blockchain | Evidence fingerprints sealed on Polygon Amoy (or a practice ledger), with a public page where anyone can check a file |
 | Android app | Capacitor, with a native CallGuard plugin (detect, end and screen scam calls) |
 | Quality | Vitest, Testing Library, Oxlint, pytest, Ruff, mypy, GitHub Actions |
 
@@ -76,7 +79,7 @@ Open <http://localhost:5173>. Full setup: [docs/setup-guide.md](docs/setup-guide
 ## Status
 
 All 25 build steps are done. Sign-in, data, the Shield Score with its ML model, AI agents, voice, family
-alerts, the Shared Scam List, evidence sealing, the bank API and the Android app all work.
+alerts, the Shared Scam List, scam network map, evidence sealing and checking, the bank API and the Android app all work.
 Official integrations that need government or bank approval (UPI, telecom, I4C, Bhashini) run through
 sandbox connectors that follow each partner's real contract, and every account uses practice money.
 No real money moves.

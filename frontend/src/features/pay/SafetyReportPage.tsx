@@ -28,7 +28,7 @@ function Ring({ safe, warned, stopped }: { safe: number; warned: number; stopped
         {parts.map((p, i) => {
           const len = (p.v / total) * c
           const el = (
-            <circle key={i} cx="70" cy="70" r={r} fill="none" stroke={p.color} strokeWidth="18" strokeDasharray={`${Math.max(len - 2, 1)} ${c}`} strokeDashoffset={-offset} transform="rotate(-90 70 70)" />
+            <circle key={i} className="draw" cx="70" cy="70" r={r} fill="none" stroke={p.color} strokeWidth="18" strokeDasharray={`${Math.max(len - 2, 1)} ${c}`} strokeDashoffset={-offset} transform="rotate(-90 70 70)" />
           )
           offset += len
           return el
@@ -52,7 +52,7 @@ function MonthlyBars() {
       <div className="flex h-44 items-end gap-3" role="img" aria-label={t('report.monthlyLabel')}>
         {MONTHLY.map((m) => (
           <div key={m.month} className="flex flex-1 flex-col items-center gap-1.5">
-            <div className="flex w-full max-w-11 flex-col justify-end overflow-hidden rounded-lg" style={{ height: `${((m.paid + m.blocked) / max) * 150}px` }}>
+            <div className="grow-y flex w-full max-w-11 flex-col justify-end overflow-hidden rounded-lg" style={{ height: `${((m.paid + m.blocked) / max) * 150}px` }}>
               {m.blocked ? <span className="bg-danger block" style={{ flexGrow: m.blocked }} /> : null}
               <span className="bg-brand block" style={{ flexGrow: m.paid }} />
             </div>
@@ -120,7 +120,7 @@ function Spending() {
               </span>
             </span>
             <span className="h-2 overflow-hidden rounded-full bg-surface-soft">
-              <span className={cn('block h-full rounded-full', colours[i])} style={{ width: `${pct}%` }} />
+              <span className={cn('grow-x block h-full rounded-full', colours[i])} style={{ width: `${pct}%` }} />
             </span>
           </div>
         )

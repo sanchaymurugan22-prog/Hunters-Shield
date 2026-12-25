@@ -34,7 +34,10 @@ export default defineConfig({
         ],
       },
       injectManifest: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        // The models and the safety guide are kept too, so checks work with no internet. The text reader is
+        // big, so it is saved only once someone uses it (see src/sw.ts).
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}', 'models/*.json'],
+        globIgnores: ['ocr/**'],
       },
     }),
   ],

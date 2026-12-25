@@ -101,7 +101,9 @@ def test_agent_endpoints_answer_with_rules_when_no_ai_key(client: TestClient) ->
     )
     assert r.status_code == 200 and r.json()["verdict"] == "scam"
     r = client.post("/v1/ask", json={"question": "Is it safe to share my UPI ID?"})
-    assert r.status_code == 200 and r.json()["by"] == "rules"
+    body = r.json()
+    assert r.status_code == 200 and body["by"] == "guide"  # RAG answers with the official advice itself
+    assert body["sources"][0]["url"].startswith("https://")
 
 
 @pytest.mark.parametrize("path", ["/v1/ask"])

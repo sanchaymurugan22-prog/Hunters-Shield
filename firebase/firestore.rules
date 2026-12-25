@@ -133,6 +133,13 @@ service cloud.firestore {
     }
 
     // ---------- Evidence Locker: only fingerprints; the files stay on the person's phone ----------
+    // Two identifiers the same scammer used, for the scam network map. No trace of who reported them.
+    match /scamLinks/{pair} {
+      allow read: if signedIn();
+      allow create: if verified() && data().keys().hasOnly(['a', 'b', 'at'])
+        && shortText(data().a, 120) && shortText(data().b, 120) && data().a != data().b && shortText(data().at, 40);
+      allow update, delete: if false;
+    }
     match /evidence/{uid}/items/{itemId} {
       allow read, delete: if isUser(uid);
       allow create: if isUser(uid)

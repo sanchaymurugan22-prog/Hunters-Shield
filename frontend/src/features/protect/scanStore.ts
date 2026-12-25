@@ -11,6 +11,26 @@ export function saveScan(result: ScanResult) {
   }
 }
 
+/** When a scam was last found here. A payment in the next half hour is riskier: the Shield Score uses this. */
+const SEEN = 'hs.scamSeen'
+
+export function rememberScam(at = Date.now()) {
+  try {
+    localStorage.setItem(SEEN, String(at))
+  } catch {
+    /* ignore */
+  }
+}
+
+export function scamSeenRecently(now: Date) {
+  try {
+    const ago = now.getTime() - Number(localStorage.getItem(SEEN) ?? 0)
+    return ago > -60_000 && ago < 30 * 60_000
+  } catch {
+    return false
+  }
+}
+
 export function readScan(): ScanResult | null {
   try {
     return JSON.parse(sessionStorage.getItem(KEY) ?? 'null') as ScanResult | null

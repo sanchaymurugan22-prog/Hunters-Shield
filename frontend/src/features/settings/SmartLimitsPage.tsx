@@ -80,7 +80,7 @@ export function SmartLimitsPage() {
               <span className="text-sm text-ink-muted">{t('limits.dailyOf', { spent: rupees(SPENT_TODAY), usual: rupees(saved.dailyUsual) })}</span>
             </span>
             <span className="h-2.5 overflow-hidden rounded-full bg-white">
-              <span className="bg-brand block h-full rounded-full" style={{ width: `${Math.min(100, (SPENT_TODAY / saved.dailyUsual) * 100)}%` }} />
+              <span className="bg-brand grow-x block h-full rounded-full" style={{ width: `${Math.min(100, (SPENT_TODAY / saved.dailyUsual) * 100)}%` }} />
             </span>
             <span className="text-[13px] text-ink-muted">{t('limits.dailyWhy')}</span>
           </div>

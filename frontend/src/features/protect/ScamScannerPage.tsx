@@ -6,8 +6,9 @@ import { Badge, Button, Card, PageHeader } from '../../components/ui'
 import { cn } from '../../lib/cn'
 import { localeFor } from '../../lib/format'
 import { parseUpiQr, qrDetector } from '../money/qr'
-import { analyze, type ScanKind } from './analyze'
-import { RECENT_CHECKS, SAMPLE_MESSAGE, saveScan, speak } from './scanStore'
+import { loadMessageModel, readMessage } from '../shield/message'
+import { analyze, withModel, type ScanKind } from './analyze'
+import { RECENT_CHECKS, rememberScam, SAMPLE_MESSAGE, saveScan, speak } from './scanStore'
 
 const KINDS: { kind: ScanKind; icon: typeof Link2 }[] = [
   { kind: 'message', icon: MessageSquareText },
@@ -28,16 +29,25 @@ export function ScamScannerPage() {
   const [kind, setKind] = useState<ScanKind>('message')
   const [text, setText] = useState(SAMPLE_MESSAGE)
   const [notice, setNotice] = useState<string | null>(null)
+  const [reading, setReading] = useState<number | null>(null)
+  /** True once the text box holds words read from a picture, so the person can correct them. */
+  const [fromPicture, setFromPicture] = useState(false)
   const lang = localeFor(i18n.resolvedLanguage ?? 'en')
 
-  const check = (k: ScanKind, value: string) => {
+  const check = async (k: ScanKind, value: string) => {
     if (!value.trim()) return
-    saveScan(analyze(k, value))
+    let result = analyze(k, value)
+    if (k === 'message') {
+      const model = await loadMessageModel()
+      if (model) result = withModel(result, readMessage(model, value))
+    }
+    if (result.verdict === 'scam') rememberScam()
+    saveScan(result)
     void navigate('/scanner/result')
   }
   const onSubmit = (e: FormEvent) => {
     e.preventDefault()
-    check(kind === 'screenshot' ? 'message' : kind, text)
+    void check(kind === 'screenshot' ? 'message' : kind, text)
   }
   const onFile = async (file: File | undefined) => {
     if (!file) return
@@ -48,13 +58,26 @@ export function ScamScannerPage() {
       const [hit] = await detector.detect(await createImageBitmap(file)).catch(() => [])
       if (!hit) return setNotice(t('scan.noCodeInImage'))
       const qr = parseUpiQr(hit.rawValue)
-      return check(qr ? 'upi' : 'link', qr ? qr.pa : hit.rawValue)
+      return void check(qr ? 'upi' : 'link', qr ? qr.pa : hit.rawValue)
     }
-    // Reading text out of a screenshot (OCR) arrives with the AI in step 17.
-    setNotice(t('scanner.ocrSoon', { name: file.name }))
+    // The picture is read here on the device and never uploaded.
+    setReading(0)
+    try {
+      const { readPicture } = await import('../../lib/ocr')
+      const words = await readPicture(file, i18n.resolvedLanguage ?? 'en', setReading)
+      if (words.replace(/\W/g, '').length < 6) setNotice(t('scanner.noWords'))
+      else {
+        setText(words.slice(0, 2000))
+        setFromPicture(true)
+      }
+    } catch {
+      setNotice(t('scanner.readFailed'))
+    } finally {
+      setReading(null)
+    }
   }
 
-  const picks = kind === 'screenshot' || kind === 'qr'
+  const picks = kind === 'qr' || (kind === 'screenshot' && !fromPicture)
   const placeholder = t(`scanner.placeholder.${kind}`)
 
   return (
@@ -73,6 +96,7 @@ export function ScamScannerPage() {
                   setKind(k)
                   setText(k === 'message' ? SAMPLE_MESSAGE : '')
                   setNotice(null)
+                  setFromPicture(false)
                 }}
                 className={cn(
                   'flex cursor-pointer flex-col items-center gap-1.5 rounded-2xl px-2 py-3 text-xs font-bold transition',
@@ -88,16 +112,17 @@ export function ScamScannerPage() {
             {picks ? (
               <button
                 type="button"
+                disabled={reading !== null}
                 onClick={() => fileRef.current?.click()}
                 className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-[#c5ccda] bg-surface-soft p-10 text-sm text-ink-muted hover:border-blue-500"
               >
                 <Upload size={30} aria-hidden className="text-blue-600" />
-                {t(`scanner.pick.${kind}`)}
+                {reading !== null ? <span role="status">{t('scanner.reading', { percent: reading })}</span> : t(`scanner.pick.${kind}`)}
               </button>
             ) : (
               <label className="flex flex-col gap-2">
-                <span className="text-sm font-bold">{t(`scanner.label.${kind}`)}</span>
-                {kind === 'message' ? (
+                <span className="text-sm font-bold">{t(fromPicture ? 'scanner.foundWords' : `scanner.label.${kind}`)}</span>
+                {kind === 'message' || fromPicture ? (
                   <textarea
                     rows={5}
                     value={text}
@@ -117,7 +142,10 @@ export function ScamScannerPage() {
                 )}
               </label>
             )}
-            <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => void onFile(e.target.files?.[0])} />
+            <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => {
+              void onFile(e.target.files?.[0])
+              e.target.value = ''
+            }} />
             {notice ? (
               <p role="status" className="m-0 text-sm font-semibold text-caution-700">
                 {notice}

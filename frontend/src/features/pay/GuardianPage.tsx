@@ -1,4 +1,4 @@
-import { CircleCheck, Clock, Mic, Phone, PhoneOff, ShieldAlert, Sparkles, Volume2 } from 'lucide-react'
+import { CircleCheck, Clock, ListChecks, Mic, Phone, PhoneOff, ShieldAlert, Sparkles, Volume2 } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
@@ -10,9 +10,11 @@ import { useIsLaptop } from '../../lib/useMediaQuery'
 import { alertFamily, useFamily } from '../account/community'
 import { recordPayment } from '../account/ledger'
 import { useAccount } from '../account/useAccount'
-import { guardianReply, type GuardianTurn } from '../../lib/agents'
+import { guardianReply, type AgentStep, type GuardianTurn } from '../../lib/agents'
+import { checkInput } from '../../lib/guardrails'
 import { endCallNow } from '../../lib/native'
 import { canListen, listen, speak, stopSpeaking } from '../../lib/voice'
+import { WhyScore } from '../shield/WhyScore'
 import { readPayment, savePayment, type PaymentDraft } from './draft'
 import { guardianRules, type GuardianVerdict } from './guardianRules'
 
@@ -44,6 +46,8 @@ export function GuardianPage() {
   })
   const result = draft.result!
   const [answer, setAnswer] = useState('')
+  /** What the agent looked up, by the turn it came before. */
+  const [looked, setLooked] = useState<Record<number, AgentStep[]>>({})
   const [turns, setTurns] = useState<GuardianTurn[]>(() => [{ role: 'guardian', text: t('guardian.question') }])
   const [step, setStep] = useState<Step>('asking')
   const [listening, setListening] = useState(false)
@@ -86,6 +90,14 @@ export function GuardianPage() {
     setAnswer('')
     setStep('thinking')
     const answers = conversation.filter((x) => x.role === 'person').map((x) => x.text)
+    // Someone in danger is answered at once, even offline. The payment simply stays on hold.
+    const local = checkInput(clean)
+    if (local === 'distress') {
+      const reply = t('notice.distress')
+      setTurns([...conversation, { role: 'guardian', text: reply }])
+      say(reply)
+      return setStep('asking')
+    }
     const ai = await guardianReply({
       amount: draft.amount,
       payee: draft.name,
@@ -93,9 +105,20 @@ export function GuardianPage() {
       reasons: result.reasons.map((r) => r.key),
       conversation,
       language: lang,
+      reports: draft.facts?.reports,
+      times_paid: draft.facts?.timesPaid,
+      usual_amount: draft.facts?.usual,
+      unusual: result.unusual,
     })
-    const verdict: GuardianVerdict = ai?.verdict ?? guardianRules(answers, result.score)
-    const reply = ai?.reply ?? t(verdict === 'scam' ? 'guardian.reply' : verdict === 'safe' ? 'guardian.clearReply' : 'guardian.askMore')
+    const notice = ai?.notice ?? local
+    let verdict: GuardianVerdict = ai?.verdict ?? guardianRules(answers, result.score)
+    // A secret or a trick in the answer never clears a payment.
+    if (notice && verdict === 'safe') verdict = 'ask'
+    if (ai?.steps.length) setLooked((l) => ({ ...l, [conversation.length]: ai.steps }))
+    const reply =
+      notice && notice !== 'not_found' && !(notice === 'secret' && ai?.by === 'ai') && verdict !== 'scam'
+        ? t(`notice.${notice}`)
+        : ai?.reply ?? t(verdict === 'scam' ? 'guardian.reply' : verdict === 'safe' ? 'guardian.clearReply' : 'guardian.askMore')
     setTurns([...conversation, { role: 'guardian', text: reply }])
     say(reply)
     setStep(verdict === 'scam' ? 'answered' : verdict === 'safe' ? 'cleared' : 'asking')
@@ -157,7 +180,18 @@ export function GuardianPage() {
 
   const bubble = (turn: GuardianTurn, i: number) =>
     turn.role === 'guardian' ? (
-      <div key={i} className="flex gap-2.5">
+      <div key={i} className="flex flex-col gap-2">
+        {looked[i]?.length ? (
+          <ul aria-label={t('agent.checked')} className="m-0 ml-11 flex list-none flex-col gap-1 p-0 text-[13px] text-[#c7d2fe]">
+            {looked[i].map((s) => (
+              <li key={s.tool} className="flex items-start gap-2">
+                <ListChecks size={15} aria-hidden className="mt-0.5 shrink-0 text-[#ffd29a]" />
+                {t(`agent.${s.tool}`, { count: s.value ?? 0, value: s.value ?? 0, detail: s.detail ?? '', context: s.value ? undefined : 'none' })}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      <div className="flex gap-2.5">
         <span className="bg-brand flex size-9 shrink-0 items-center justify-center rounded-full text-white">
           <Sparkles size={18} aria-hidden />
         </span>
@@ -165,6 +199,7 @@ export function GuardianPage() {
           <span className={cn(i === 0 ? 'text-[17px] font-semibold' : 'text-[15px]')}>{turn.text}</span>
           {i === 0 && !english ? <span lang="en" className="text-[13px] opacity-75">Who asked you to send this money, and why?</span> : null}
         </div>
+      </div>
       </div>
     ) : (
       <div key={i} className="ml-10 self-end rounded-2xl rounded-tr-md bg-white px-4 py-3 text-[15px] text-ink">
@@ -250,19 +285,19 @@ export function GuardianPage() {
   )
 
   const risk = (
-    <StatusHero tone="danger" className="flex flex-col gap-3">
+    <StatusHero tone="danger" className="flex shrink-0 flex-col gap-3">
       <div className="flex items-center gap-4">
         <span className="font-display flex size-18 shrink-0 items-center justify-center rounded-full border-[6px] border-white/85 text-[28px] font-extrabold">
           {result.score}
         </span>
         <div className="flex flex-col">
           <span className="text-xs font-extrabold tracking-[0.8px] opacity-90">{t('guardian.redTag')}</span>
-          <span className="text-lg leading-6 font-extrabold">{t('guardian.pattern')}</span>
+          <span className="text-lg leading-6 font-extrabold">{t(result.reasons.some((r) => r.key === 'officialName' || r.key === 'reportedCall') ? 'guardian.pattern' : 'guardian.patternOther')}</span>
         </div>
       </div>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5 text-sm">
         {result.reasons.slice(0, 4).map((r) => (
-          <li key={r.key}>{t(`payment.reason.${r.key}`, { defaultValue: t(`shieldReason.${r.key}`) })}</li>
+          <li key={r.key}>{t(`shieldReason.${r.key}`, { defaultValue: t(`payment.reason.${r.key}`) })}</li>
         ))}
       </ul>
       <p className="m-0 rounded-2xl bg-white/14 px-3.5 py-2.5 text-sm font-semibold">{t('guardian.rule')}</p>
@@ -313,6 +348,7 @@ export function GuardianPage() {
         {header}
         {conversation}
         {risk}
+        <WhyScore result={result} />
         <Card className="text-ink">{actions}</Card>
       </div>
     )
@@ -331,6 +367,7 @@ export function GuardianPage() {
         <aside className="flex flex-col gap-4">
           {callCard}
           {risk}
+          <WhyScore result={result} />
           <Card className="text-ink">{actions}</Card>
         </aside>
       </div>
