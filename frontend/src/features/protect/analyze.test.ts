@@ -36,4 +36,19 @@ describe('Scam Scanner rules', () => {
     const parts = highlight('Pay today or be blocked', [{ key: 'rush', words: ['today'] }, { key: 'fear', words: ['blocked'] }])
     expect(parts.filter((p) => p.mark).map((p) => p.text)).toEqual(['today', 'blocked'])
   })
+
+  it.each(['http://amaz0n-offers.top/win', 'arnazon-sale.in', 'amazom.in', 'paytrn.com', 'flipkrat-offers.com', 'https://sbi-kyc.xyz', 'hdfcbank-login.net', 'phonpe.in'])('calls the copied website %s a scam', (link) => {
+    const r = analyze('link', link)
+    expect(r.site?.looksLike).toBeTruthy()
+    expect(r.verdict).toBe('scam')
+  })
+
+  it.each(['https://www.amazon.in/orders', 'https://paytm.com', 'https://sbi.bank.in', 'https://www.tnebltd.gov.in', 'https://herbicide-guide.com', 'https://skasc.ac.in', 'https://axisymmetric.org', 'https://github.com'])('does not blame the honest website %s', (link) => {
+    expect(analyze('link', link).verdict).toBe('safe')
+  })
+
+  it('asks for care with link shorteners and cheap endings', () => {
+    expect(analyze('link', 'bit.ly/kyc1').verdict).toBe('suspicious')
+    expect(analyze('link', 'big-prizes-today.top').verdict).not.toBe('safe')
+  })
 })

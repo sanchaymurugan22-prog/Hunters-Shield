@@ -8,6 +8,7 @@ import { rupees } from '../../lib/format'
 import { PAYMENTS } from '../../lib/sample'
 import { useIsLaptop } from '../../lib/useMediaQuery'
 import { alertFamily, useFamily } from '../account/community'
+import { CASE } from '../family/data'
 import { recordPayment } from '../account/ledger'
 import { useAccount } from '../account/useAccount'
 import { guardianReply, type AgentStep, type GuardianTurn } from '../../lib/agents'
@@ -25,7 +26,9 @@ const DEMO: PaymentDraft = {
   upi: 'rbi.safe.acc@ybl',
   name: 'RBI Safe Account',
   amount: 48000,
-  result: { score: 94, level: 'red', reasons: PAYMENTS[0].reasons ?? [], good: [] },
+  result: { score: 94, level: 'red', reasons: PAYMENTS[0].reasons ?? [], good: [], scamSign: true },
+  onCall: true,
+  caller: CASE.caller,
 }
 
 type Step = 'asking' | 'thinking' | 'answered' | 'callerAsked' | 'hungUp' | 'cleared'
@@ -45,6 +48,10 @@ export function GuardianPage() {
     return d?.result?.level === 'red' ? d : DEMO
   })
   const result = draft.result!
+  /** A clear scam sign, or only an unusual payment that deserves a question? The words on screen differ. */
+  const sure = result.scamSign ?? true
+  const arrest = sure && result.reasons.some((r) => r.key === 'authorityName' || r.key === 'reportedCall')
+  const sample = t(arrest ? 'guardian.sampleAnswer' : 'guardian.sampleShop')
   const [answer, setAnswer] = useState('')
   /** What the agent looked up, by the turn it came before. */
   const [looked, setLooked] = useState<Record<number, AgentStep[]>>({})
@@ -60,7 +67,7 @@ export function GuardianPage() {
   const english = i18n.resolvedLanguage === 'en'
 
   useEffect(() => {
-    if (step === 'answered') {
+    if (step === 'answered' && draft.onCall) {
       const timer = setTimeout(() => setStep('callerAsked'), 1200)
       return () => clearTimeout(timer)
     }
@@ -68,7 +75,7 @@ export function GuardianPage() {
       const timer = setTimeout(() => setStep('hungUp'), 2200)
       return () => clearTimeout(timer)
     }
-  }, [step])
+  }, [step, draft.onCall])
 
   useEffect(() => {
     if (!waitUntil) return
@@ -118,7 +125,7 @@ export function GuardianPage() {
     const reply =
       notice && notice !== 'not_found' && !(notice === 'secret' && ai?.by === 'ai') && verdict !== 'scam'
         ? t(`notice.${notice}`)
-        : ai?.reply ?? t(verdict === 'scam' ? 'guardian.reply' : verdict === 'safe' ? 'guardian.clearReply' : 'guardian.askMore')
+        : ai?.reply ?? t(verdict === 'scam' ? (draft.onCall ? 'guardian.reply' : 'guardian.replyNoCall') : verdict === 'safe' ? 'guardian.clearReply' : 'guardian.askMore')
     setTurns([...conversation, { role: 'guardian', text: reply }])
     say(reply)
     setStep(verdict === 'scam' ? 'answered' : verdict === 'safe' ? 'cleared' : 'asking')
@@ -140,6 +147,8 @@ export function GuardianPage() {
     e.preventDefault()
     void send(answer)
   }
+  // Only ordinary answers go into the complaint: never a PIN, an OTP or something said in distress.
+  const said = turns.filter((x) => x.role === 'person' && checkInput(x.text) === null).map((x) => x.text)
   const cancel = () => {
     // In the Android app this ends the scammer's call; on the website the person hangs up.
     void endCallNow()
@@ -157,26 +166,27 @@ export function GuardianPage() {
     }).catch(() => {})
     // Everyone who protects this person hears that a scam was stopped (no balance or account details).
     void alertFamily('scamStopped', draft.amount, draft.name, family?.guardians.map((g) => g.to) ?? [], me.name).catch(() => {})
-    savePayment({ ...draft, at })
+    savePayment({ ...draft, at, said })
     void navigate('/pay/stopped', { replace: true })
   }
   const left = waitUntil ? Math.max(0, waitUntil - now) : 0
   const mm = `${String(Math.floor(left / 60000)).padStart(2, '0')}:${String(Math.floor((left % 60000) / 1000)).padStart(2, '0')}`
 
-  const callCard = (
+  // Only when there really is a call: a website can't see calls, so it never pretends to.
+  const callCard = draft.onCall ? (
     <div className={cn('flex items-center gap-3 rounded-2xl px-4 py-3', step === 'hungUp' ? 'bg-white/10' : 'bg-danger/90')}>
       <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white/15">
         {step === 'hungUp' ? <PhoneOff size={20} aria-hidden /> : <Phone size={20} aria-hidden />}
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-sm font-bold">{t('guardian.call', { number: '+91 90xxx x2741' })}</span>
-        <span className="truncate text-xs opacity-85">{t('guardian.callInfo', { count: 14 })}</span>
+        <span className="truncate text-sm font-bold">{draft.caller ? t('guardian.call', { number: draft.caller }) : t('guardian.callUnknown')}</span>
+        {draft.caller === CASE.caller ? <span className="truncate text-xs opacity-85">{t('guardian.callInfo', { count: 14 })}</span> : null}
       </span>
       <span className="rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-extrabold tracking-wide">
         {step === 'hungUp' ? t('guardian.ended') : t('guardian.hold')}
       </span>
     </div>
-  )
+  ) : null
 
   const bubble = (turn: GuardianTurn, i: number) =>
     turn.role === 'guardian' ? (
@@ -240,10 +250,10 @@ export function GuardianPage() {
           {turns.length === 1 ? (
             <button
               type="button"
-              onClick={() => void send(t('guardian.sampleAnswer'))}
+              onClick={() => void send(sample)}
               className="cursor-pointer self-start rounded-2xl border border-white/20 bg-white/8 px-3.5 py-2 text-left text-[13px] text-white hover:bg-white/14"
             >
-              {t('guardian.sampleAnswer')}
+              {sample}
             </button>
           ) : null}
           <div className="flex items-center gap-2 rounded-2xl border border-white/20 bg-white/8 p-1.5 pl-4">
@@ -291,8 +301,8 @@ export function GuardianPage() {
           {result.score}
         </span>
         <div className="flex flex-col">
-          <span className="text-xs font-extrabold tracking-[0.8px] opacity-90">{t('guardian.redTag')}</span>
-          <span className="text-lg leading-6 font-extrabold">{t(result.reasons.some((r) => r.key === 'officialName' || r.key === 'reportedCall') ? 'guardian.pattern' : 'guardian.patternOther')}</span>
+          <span className="text-xs font-extrabold tracking-[0.8px] opacity-90">{t(sure ? 'guardian.redTag' : 'guardian.redTagCheck')}</span>
+          <span className="text-lg leading-6 font-extrabold">{t(arrest ? 'guardian.pattern' : sure ? 'guardian.patternOther' : 'guardian.patternUnusual')}</span>
         </div>
       </div>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5 text-sm">
@@ -300,14 +310,14 @@ export function GuardianPage() {
           <li key={r.key}>{t(`shieldReason.${r.key}`, { defaultValue: t(`payment.reason.${r.key}`) })}</li>
         ))}
       </ul>
-      <p className="m-0 rounded-2xl bg-white/14 px-3.5 py-2.5 text-sm font-semibold">{t('guardian.rule')}</p>
+      <p className="m-0 rounded-2xl bg-white/14 px-3.5 py-2.5 text-sm font-semibold">{t(arrest ? 'guardian.rule' : 'guardian.ruleOther')}</p>
     </StatusHero>
   )
 
   const actions = (
     <div className="flex flex-col gap-3">
       <Button size="lg" variant="danger" block icon={<PhoneOff size={20} aria-hidden />} onClick={cancel}>
-        {t('guardian.cut')}
+        {t(draft.onCall ? 'guardian.cut' : 'guardian.cancel')}
       </Button>
       <a href={FAMILY_PHONE} className="inline-flex h-14 items-center justify-center gap-2 rounded-2xl border border-line bg-white text-base font-bold text-ink no-underline">
         <Phone size={20} aria-hidden />

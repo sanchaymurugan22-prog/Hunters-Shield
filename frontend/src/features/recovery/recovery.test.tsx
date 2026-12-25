@@ -1,10 +1,15 @@
-import { fireEvent, screen } from '@testing-library/react'
+import { cleanup, fireEvent, screen } from '@testing-library/react'
 import { renderApp } from '../../test/renderApp'
 import { resetSession } from '../session/session'
+import { recordPayment, resetLedger } from '../account/ledger'
+import { resetSettings } from '../settings/settings'
 import { fingerprint } from './seal'
 
 beforeEach(() => {
   sessionStorage.clear()
+  localStorage.clear()
+  resetLedger()
+  resetSettings()
   resetSession({ languageChosen: true, signedIn: true, setupDone: true, name: 'Meena Raghavan' })
 })
 
@@ -53,5 +58,29 @@ describe('family and recovery screens', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Family' }))
     expect(screen.queryByText('Scam stopped · ₹48,000 saved')).not.toBeInTheDocument()
     expect(screen.getByText("Amma's payment needs your OK")).toBeInTheDocument()
+  })
+
+  it('writes the complaint about the payment that was really stopped', async () => {
+    renderApp('/')
+    await screen.findAllByText(/Meena/)
+    await recordPayment({ name: 'rbi.safe@ybl', upi: 'rbi.safe@ybl', amount: 42000, status: 'stopped', reasons: [], at: '2026-12-25T10:16:00.000Z' })
+    cleanup()
+    renderApp('/recovery/complaint')
+    expect(await screen.findByText(/I was about to send ₹42,000 to rbi\.safe@ybl/)).toBeInTheDocument()
+    expect(screen.queryByText(/48,000/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/rbi\.safe\.acc@ybl/)).not.toBeInTheDocument()
+  })
+
+  it('writes the complaint about the lost payment picked in Recovery', async () => {
+    renderApp('/recovery/complaint?payment=olx')
+    expect(await screen.findByText(/I sent ₹12,000 to olx\.buyer\.pay@okhdfc/)).toBeInTheDocument()
+  })
+
+  it('really pauses payments, and turns them back on', async () => {
+    renderApp('/recovery')
+    fireEvent.click(await screen.findByRole('button', { name: 'Pause payments' }))
+    await expect(recordPayment({ name: 'Ravi', upi: 'ravi.kumar@okhdfc', amount: 100, status: 'safe' })).rejects.toThrow('paused')
+    fireEvent.click(screen.getByRole('button', { name: 'Turn payments back on' }))
+    await expect(recordPayment({ name: 'Ravi', upi: 'ravi.kumar@okhdfc', amount: 100, status: 'safe' })).resolves.toBeTruthy()
   })
 })

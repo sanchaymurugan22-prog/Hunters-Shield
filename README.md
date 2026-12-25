@@ -19,7 +19,7 @@ language, alerts their family, and prepares the cybercrime complaint.
 | AI guardrails | Three layers: what goes in, what comes out, and what the AI is allowed to do |
 | ML | Three models: XGBoost payment score, a scam-message model for 8 languages, and an Isolation Forest that spots payments unlike yours. All run in the browser, with reasons ("Why this score?") |
 | Voice and pictures | Hunter Voice in 8 languages (it can never send money); screenshots are read on the phone with Tesseract |
-| Blockchain | Evidence fingerprints sealed on Polygon Amoy (or a practice ledger), with a public page where anyone can check a file |
+| Blockchain | Evidence fingerprints sealed on a practice ledger today; the Polygon Amoy contract is ready to switch on, with a public page where anyone can check a file |
 | Android app | Capacitor, with a native CallGuard plugin (detect, end and screen scam calls) |
 | Quality | Vitest, Testing Library, Oxlint, pytest, Ruff, mypy, GitHub Actions |
 
@@ -52,7 +52,7 @@ flowchart LR
   G -- scam --> X[Payment stopped<br/>call ended]
   X --> F[Family alerted]
   X --> C[Complaint drafted]
-  X --> E[Evidence sealed<br/>on Polygon]
+  X --> E[Evidence sealed<br/>with a fingerprint]
   R[Reports from users] --> L[(Shared Scam List)] --> S
 ```
 

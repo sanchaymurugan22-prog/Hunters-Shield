@@ -1,4 +1,4 @@
-import { act, fireEvent, screen } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import i18n from '../../i18n'
 import { renderApp } from '../../test/renderApp'
 import { getAuthClient } from '../account/auth'
@@ -31,8 +31,9 @@ describe('getting started', () => {
   it('switches the whole app when a language is picked', async () => {
     renderApp('/language')
     fireEvent.click(await screen.findByRole('radio', { name: /தமிழ்/ }))
-    expect(screen.getByRole('radio', { name: /தமிழ்/ })).toHaveAttribute('aria-checked', 'true')
+    await waitFor(() => expect(screen.getByRole('radio', { name: /தமிழ்/ })).toHaveAttribute('aria-checked', 'true'))
     expect(i18n.resolvedLanguage).toBe('ta')
+    expect(await screen.findByText('உங்கள் மொழியைத் தேர்ந்தெடுங்கள்')).toBeInTheDocument()
   })
 
   it('explains what is wrong on the sign-up form, then creates the account and asks to confirm the email', async () => {

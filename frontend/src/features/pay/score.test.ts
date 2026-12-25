@@ -23,4 +23,15 @@ describe('Shield Score (Part A rules)', () => {
     expect(r.level).toBe('red')
     expect(r.reasons[0]).toEqual({ key: 'reportedCall', points: 32 })
   })
+
+  it('asks about a bigger payment to a new shop, without calling it a scam', () => {
+    const r = scorePayment({ upi: 'newshop12@ybl', amount: 9000, at: day, checkAbove: 5000 })
+    expect(r.level).toBe('amber')
+    expect(r.scamSign).toBe(false)
+  })
+
+  it('never calls a brand name with "rbi" inside it an authority', () => {
+    const r = scorePayment({ upi: 'herbicides@ybl', amount: 300, at: day })
+    expect(r.reasons.map((x) => x.key)).not.toContain('authorityName')
+  })
 })

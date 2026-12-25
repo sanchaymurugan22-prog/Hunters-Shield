@@ -4,7 +4,9 @@ import { useTranslation } from 'react-i18next'
 import { Badge, Button, Card, PageHeader } from '../../components/ui'
 import { cn } from '../../lib/cn'
 import { localeFor } from '../../lib/format'
+import { useQuery } from '@tanstack/react-query'
 import { anchorEvidence } from '../../lib/agents'
+import { getHealth } from '../../lib/api'
 import { saveAnchor, saveEvidence, useEvidence } from '../account/community'
 import { EVIDENCE } from '../family/data'
 import { checkLink } from '../verify/certificate'
@@ -16,6 +18,9 @@ export function EvidencePage() {
   const lang = localeFor(i18n.resolvedLanguage ?? 'en')
   const [openId, setOpenId] = useState<string>(EVIDENCE[0].id)
   const mine = useEvidence()
+  // Says "Polygon" only when the server really writes to Polygon; until then it is the practice ledger.
+  const health = useQuery({ queryKey: ['health'], queryFn: getHealth, retry: false })
+  const polygon = /polygon/i.test(health.data?.providers.ledger ?? '')
   const [checked, setChecked] = useState(false)
   const [sealing, setSealing] = useState(false)
   const [sealFailed, setSealFailed] = useState(false)
@@ -120,6 +125,7 @@ export function EvidencePage() {
               {sealFailed ? <span role="alert" className="text-xs font-semibold text-caution-700">{t('evidence.sealFailed')}</span> : null}
             </div>
           ) : null}
+          <span className="border-b border-line px-4 py-3 text-xs font-extrabold tracking-[0.6px] text-ink-muted">{t('evidence.samples')}</span>
           {EVIDENCE.map((c) => (
             <button
               key={c.id}
@@ -166,11 +172,12 @@ export function EvidencePage() {
         </Card>
         <Card className="flex flex-col gap-3 self-start">
           <h2 className="m-0 text-base font-extrabold">{t('evidence.howTitle')}</h2>
-          <p className="m-0 text-sm leading-[21px] text-ink-muted">{t('evidence.howBody')}</p>
+          <p className="m-0 text-sm leading-[21px] text-ink-muted">{t(polygon ? 'evidence.howBody' : 'evidence.howBodyPractice')}</p>
           <dl className="m-0 flex flex-col text-sm">
             {[
               ['fingerprint', shortHash(open.files[0].hash)],
               ['savedOn', new Date(open.sealedAt).toLocaleString(lang, { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' })],
+              ['ledger', t('evidence.sampleLedger')],
               ['status', t('evidence.unchanged')],
             ].map(([k, v]) => (
               <div key={k} className="flex justify-between gap-3 border-b border-line py-2.5 last:border-0">

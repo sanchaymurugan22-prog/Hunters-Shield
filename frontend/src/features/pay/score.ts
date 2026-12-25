@@ -71,6 +71,8 @@ export interface ShieldResult {
   good: string[]
   /** What the clear rules alone gave. */
   rules?: number
+  /** A clear sign of a scam was seen (a report, a call, an official-sounding name…), not only an unusual payment. */
+  scamSign?: boolean
   /** 1–100: how unlike this person's normal payments it is. */
   unusual?: number
   /** Explainable AI: how far each signal pushed the ML model up (+) or down (−), biggest first. */
@@ -82,6 +84,16 @@ const VERY_UNUSUAL = 99
 
 /** Words scammers put in their account names to look official. */
 const OFFICIAL = /\b(rbi|safe|police|cbi|customs|court|kyc|refund|care|officer|govt|tax|lottery)\b|\.(safe|kyc|refund)/i
+
+/** Names only the police, courts, RBI or the government would use. No real one collects money on a UPI ID like this. */
+const AUTHORITY = /(^|[^a-z])(rbi|police|cbi|customs|court|kyc|govt|narcotics|incometax|income tax)([^a-z]|$)/i
+
+/** Reasons that point to a scammer, not just to a payment that is new or bigger than usual. */
+const SCAM_SIGNS = new Set(['reportedUpi', 'reportedCall', 'screenSharing', 'simChanged', 'collectRequest', 'qrMismatch', 'scamMessage', 'newUpiId', 'authorityName'])
+/** Most money lost to UPI fraud goes in payments above this, so a big one to a new receiver still gets a talk with Guardian. */
+const BIG_PAYMENT = 10_000
+const UNUSUAL_ONLY_MAX = 69
+const BIG_UNUSUAL_MAX = 74
 
 /** The 19 signals for the ML model, in the model's order (see ML System/hunter_ml/features.py). */
 export function featuresFor(ctx: PaymentContext): number[] {
@@ -179,6 +191,9 @@ export function scorePayment(ctx: PaymentContext): ShieldResult {
     else good.push('normalAmount')
   }
 
+  const authority = contact.trust !== 'trusted' && AUTHORITY.test(`${upi} ${ctx.name ?? ''}`)
+  if (authority) reasons.push({ key: 'authorityName', points: 31 })
+
   const hour = hourInIndia(ctx.at)
   if (!ctx.nightShift && (hour >= 23 || hour < 5)) reasons.push({ key: 'lateNight', points: 20 })
 
@@ -206,13 +221,21 @@ export function scorePayment(ctx: PaymentContext): ShieldResult {
   const model = modelIfReady()
   if (!model || ctx.amount <= 0) {
     reasons.sort((a, b) => b.points - a.points)
-    const score = atLeastAsk(rules)
-    return { score, rules, level: levelFromScore(score), reasons, good }
+    const scamSign = reasons.some((r) => SCAM_SIGNS.has(r.key))
+    const score = atLeastAsk(scamSign ? rules : Math.min(rules, ctx.amount >= BIG_PAYMENT ? BIG_UNUSUAL_MAX : UNUSUAL_ONLY_MAX))
+    return { score, rules, level: levelFromScore(score), reasons, good, scamSign }
   }
   const signals = featuresFor(ctx)
   const ml = predict(model, signals)
   let score = Math.round((rules + ml.score) / 2)
-  if (Math.max(rules, ml.score) >= 90) score = Math.max(score, 70)
+  // Being new and bigger than usual is not proof of a scam: without one clear sign, the score stays below the
+  // scams, and only a big payment is held for Guardian's questions.
+  const scamSign = reasons.some((r) => SCAM_SIGNS.has(r.key))
+  if (Math.max(rules, ml.score) >= 90) {
+    if (scamSign) score = Math.max(score, 85)
+    else if (ctx.amount >= BIG_PAYMENT) score = Math.max(score, 70)
+  }
+  if (!scamSign) score = Math.min(score, ctx.amount >= BIG_PAYMENT ? BIG_UNUSUAL_MAX : UNUSUAL_ONLY_MAX)
   score = atLeastAsk(Math.min(99, Math.max(1, score)))
   // The unusual-behaviour detector may ask one question about a payment to someone new. It never stops one alone.
   const unusual = unusualness(signals, model.features)
@@ -222,7 +245,7 @@ export function scorePayment(ctx: PaymentContext): ShieldResult {
   }
   for (const [feature, weight] of Object.entries(ml.contributions)) {
     const key = ML_REASON[feature]
-    if (key && weight > 0.4 && !reasons.some((r) => r.key === key)) reasons.push({ key, points: Math.round(weight * 6) })
+    if (key && weight > 0.4 && !(key === 'officialName' && authority) && !reasons.some((r) => r.key === key)) reasons.push({ key, points: Math.round(weight * 6) })
   }
   reasons.sort((a, b) => b.points - a.points)
   const factors = Object.entries(ml.contributions)
@@ -230,5 +253,5 @@ export function scorePayment(ctx: PaymentContext): ShieldResult {
     .filter((f) => Math.abs(f.push) >= 0.15)
     .sort((a, b) => Math.abs(b.push) - Math.abs(a.push))
     .slice(0, 7)
-  return { score, ml: ml.score, rules, unusual, factors, level: levelFromScore(score), reasons, good }
+  return { score, ml: ml.score, rules, unusual, factors, level: levelFromScore(score), reasons, good, scamSign }
 }

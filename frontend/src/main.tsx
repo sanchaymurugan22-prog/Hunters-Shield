@@ -3,7 +3,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { RouterProvider } from 'react-router/dom'
 import { router } from './app/router'
-import './i18n'
+import { i18nReady } from './i18n'
 import { applySavedSettings } from './features/settings/settings'
 import { startAccountSync } from './features/account/sync'
 import { loadModel } from './features/shield/ml'
@@ -26,10 +26,14 @@ void loadModel()
 void loadUnusualModel()
 wakeBackend()
 
-createRoot(root).render(
-  <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>
-  </StrictMode>,
-)
+const show = () =>
+  createRoot(root).render(
+    <StrictMode>
+      <QueryClientProvider client={queryClient}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>
+    </StrictMode>,
+  )
+
+// If the language file can't be fetched, the app still opens, in English.
+void i18nReady.then(show, show)

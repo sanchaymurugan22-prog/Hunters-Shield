@@ -5,7 +5,7 @@ export type Verdict = 'scam' | 'suspicious' | 'safe'
 
 /** One trick found, with the exact words that show it (so they can be highlighted). */
 export interface Trick {
-  key: 'rush' | 'fear' | 'fakeSite' | 'secret' | 'money' | 'callNumber' | 'reported' | 'newId' | 'remoteApp'
+  key: 'rush' | 'fear' | 'fakeSite' | 'secret' | 'money' | 'callNumber' | 'reported' | 'newId' | 'remoteApp' | 'oddLink'
   words: string[]
 }
 
@@ -34,11 +34,21 @@ const OFFICIAL: Record<string, string> = {
   'npci.org.in': 'NPCI',
   'rbi.org.in': 'Reserve Bank of India',
   'amazon.in': 'Amazon',
+  'amazon.com': 'Amazon',
+  'paytm.com': 'Paytm',
+  'phonepe.com': 'PhonePe',
+  'google.com': 'Google',
+  'irctc.co.in': 'IRCTC',
+  'indiapost.gov.in': 'India Post',
   'flipkart.com': 'Flipkart',
   'cybercrime.gov.in': 'National Cybercrime Portal',
   'tangedco.org': 'TANGEDCO',
 }
-const BRANDS: Record<string, string> = { sbi: 'State Bank of India', hdfc: 'HDFC Bank', icici: 'ICICI Bank', axis: 'Axis Bank', rbi: 'Reserve Bank of India', npci: 'NPCI', amazon: 'Amazon', paytm: 'Paytm' }
+const BRANDS: Record<string, string> = { sbi: 'State Bank of India', hdfc: 'HDFC Bank', icici: 'ICICI Bank', axis: 'Axis Bank', rbi: 'Reserve Bank of India', npci: 'NPCI', amazon: 'Amazon', paytm: 'Paytm', phonepe: 'PhonePe', flipkart: 'Flipkart', irctc: 'IRCTC', onlinesbi: 'State Bank of India', googlepay: 'Google Pay', indiapost: 'India Post' }
+/** Endings that only the government or a licensed Indian bank can register. */
+const PROTECTED_ENDINGS = ['.gov.in', '.nic.in', '.bank.in']
+/** Endings and link shorteners scammers use most, because they are cheap or hide the real address. */
+const ODD_LINK = /\.(top|xyz|click|buzz|icu|cyou|cfd|sbs|rest|monster|loan|win|vip|work|live|shop|online|site)$|^(bit\.ly|tinyurl\.com|cutt\.ly|is\.gd|t\.ly|rb\.gy|shorturl\.at)$|^\d{1,3}(\.\d{1,3}){3}$/
 /** Websites on fake-website lists (sample; from the Shared Scam List in step 19). */
 const LISTED: Record<string, number> = { 'sbi-kyc-verify.in': 2, 'rbi-safe-account.com': 9, 'tneb-bill-update.in': 4 }
 const REPORTED_PHONES: Record<string, number> = { '7012341180': 2, '9012342741': 14 }
@@ -69,15 +79,40 @@ export function domainOf(text: string): string | null {
   return m[1].replace(/^https?:\/\//i, '').replace(/^www\./i, '').toLowerCase()
 }
 
+/** Undoes the swaps scammers use to copy a name: amaz0n, paytrn, icıcı. */
+const plainName = (s: string) =>
+  s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/0/g, 'o').replace(/[1|ı]/g, 'l').replace(/3/g, 'e').replace(/4/g, 'a').replace(/5/g, 's').replace(/7/g, 't').replace(/rn/g, 'm').replace(/vv/g, 'w')
+
+/** True when two words differ by one letter: added, missing, changed, or two neighbours swapped. */
+function oneLetterOff(a: string, b: string) {
+  if (Math.abs(a.length - b.length) > 1 || a === b) return false
+  let i = 0
+  while (i < a.length && a[i] === b[i]) i++
+  const x = a.slice(i)
+  const y = b.slice(i)
+  return x.slice(1) === y || x === y.slice(1) || x.slice(1) === y.slice(1) || (x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2))
+}
+
+/** The brand a website name copies, or undefined. Short names must stand on their own, so "herbicide" is not "rbi". */
+function brandIn(domain: string) {
+  const words = domain.split(/[.-]/).filter((w) => w.length > 1)
+  const look = words.map(plainName)
+  return Object.keys(BRANDS).find((b) => {
+    const p = plainName(b)
+    if (b.length <= 4) return [...words, ...look].some((w) => w === b || w === p || (w.length <= b.length + 6 && (w.startsWith(b) || w.endsWith(b))))
+    return words.some((w) => w.includes(b)) || look.some((w) => w.includes(p) || oneLetterOff(w, p))
+  })
+}
+
 function checkSite(domain: string): NonNullable<ScanResult['site']> {
-  const official = Object.keys(OFFICIAL).some((d) => domain === d || domain.endsWith(`.${d}`))
-  const brand = Object.keys(BRANDS).find((b) => domain.includes(b))
+  const official = Object.keys(OFFICIAL).some((d) => domain === d || domain.endsWith(`.${d}`)) || PROTECTED_ENDINGS.some((e) => domain.endsWith(e))
+  const brand = official ? undefined : brandIn(domain)
   const listed = LISTED[domain] !== undefined
   return {
     domain,
     official,
     looksLike: !official && brand ? BRANDS[brand] : undefined,
-    ageDays: official ? undefined : (LISTED[domain] ?? (brand ? 6 : undefined)),
+    ageDays: official ? undefined : LISTED[domain],
     listed,
   }
 }
@@ -115,14 +150,17 @@ export function analyze(kind: ScanKind, raw: string): ScanResult {
   const domain = domainOf(input)
   const site = domain ? checkSite(domain) : undefined
   if (site && !site.official && (site.looksLike || site.listed)) tricks.push({ key: 'fakeSite', words: [input.match(new RegExp(domain!.replace(/\./g, '\\.') + '\\S*', 'i'))?.[0] ?? domain!] })
+  if (site && !site.official && ODD_LINK.test(site.domain)) tricks.push({ key: 'oddLink', words: [site.domain] })
   const pattern = PATTERNS.find((p) => p.re.test(input))?.pattern
 
-  const weight: Record<Trick['key'], number> = { rush: 22, fear: 24, fakeSite: 38, secret: 30, money: 18, callNumber: 16, reported: 40, newId: 15, remoteApp: 30 }
+  const weight: Record<Trick['key'], number> = { rush: 22, fear: 24, fakeSite: 38, secret: 30, money: 18, callNumber: 16, reported: 40, newId: 15, remoteApp: 30, oddLink: 30 }
   const points = tricks.reduce((s, t) => s + weight[t.key], 0) + (pattern ? 10 : 0)
   if (kind === 'link' && site?.official && !tricks.some((t) => t.key !== 'rush')) {
     return { kind, input, verdict: 'safe', confidence: 92, tricks: [], site }
   }
-  const verdict: Verdict = points >= 60 ? 'scam' : points >= 30 ? 'suspicious' : 'safe'
+  // A link that only copies a known name is enough: there is no honest reason to do that.
+  const copied = kind === 'link' && !!site?.looksLike
+  const verdict: Verdict = points >= 60 || copied ? 'scam' : points >= 30 ? 'suspicious' : 'safe'
   const confidence = verdict === 'scam' ? Math.min(99, 60 + Math.round(points / 3)) : verdict === 'suspicious' ? 55 + Math.round(points / 4) : 80
   return { kind, input, verdict, confidence, pattern: verdict === 'safe' ? undefined : pattern, tricks, site }
 }

@@ -1,13 +1,14 @@
 import { CircleCheck, CircleAlert, Delete } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Navigate, useNavigate, useSearchParams } from 'react-router'
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
 import { Avatar, Badge, Button, Card, PageHeader } from '../../components/ui'
 import { cn } from '../../lib/cn'
 import { rupees } from '../../lib/format'
 import { findContact, UPI_REGISTRY } from '../../lib/sample'
 import { useAccount } from '../account/useAccount'
 import { useSettings } from '../settings/settings'
+import { pausedUntilText, useIsPaused } from '../settings/pause'
 import { scamSeenRecently } from '../protect/scanStore'
 import { reportsFor } from '../account/community'
 import { onCallNow } from '../../lib/native'
@@ -107,7 +108,7 @@ function LiveCheck({ result, amount, compact }: { result: ShieldResult; amount: 
 }
 
 export function AmountPage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const laptop = useIsLaptop()
   const [params] = useSearchParams()
@@ -155,6 +156,7 @@ export function AmountPage() {
     [upi, amount, now, name, acct.payments, acct.usualAmount, acct.balance, settings.nightShift, settings.trusted, settings.checkAbove, shared, onCall],
   )
   // A red payment still goes to Hunter Guardian first: no money moves before it, and it must get its chance to talk.
+  const paused = useIsPaused()
   const tooMuch = amount > acct.balance && result.level !== 'red'
 
   // Typing on a laptop keyboard works on the phone-style pad too.
@@ -171,7 +173,7 @@ export function AmountPage() {
   if (!upi) return <Navigate to="/pay" replace />
 
   const pay = () => {
-    savePayment({ upi, name, amount, note: note.trim() || undefined, result, at: new Date().toISOString(), facts: { reports: shared + (UPI_REGISTRY[upi]?.reports ?? 0), ...personalBaseline({ upi, history: acct.payments, usualAmount: acct.usualAmount }) } })
+    savePayment({ upi, name, amount, note: note.trim() || undefined, result, onCall: onCall || undefined, at: new Date().toISOString(), facts: { reports: shared + (UPI_REGISTRY[upi]?.reports ?? 0), ...personalBaseline({ upi, history: acct.payments, usualAmount: acct.usualAmount }) } })
     void navigate(LEVEL_STYLE[result.level].next)
   }
 
@@ -187,9 +189,19 @@ export function AmountPage() {
   )
 
   const payButton = (
-    <Button size="lg" block disabled={!amount || tooMuch} onClick={pay}>
+    <>
+    {paused ? (
+      <p role="alert" className="m-0 rounded-2xl bg-caution-100 px-4 py-3 text-sm font-semibold">
+        {t('amount.paused', { time: pausedUntilText(settings.pausedUntil, i18n.resolvedLanguage) })}{' '}
+        <Link to="/recovery" className="font-bold text-blue-600">
+          {t('amount.pausedOpen')}
+        </Link>
+      </p>
+    ) : null}
+    <Button size="lg" block disabled={!amount || tooMuch || paused} onClick={pay}>
       {amount ? t('amount.pay', { amount: rupees(amount) }) : t('amount.enter')}
     </Button>
+    </>
   )
 
   const account = (

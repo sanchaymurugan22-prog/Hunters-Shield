@@ -84,6 +84,8 @@ export interface Payment {
   /** For payments that were stopped: the story the scammer used. */
   label?: string
   reasons?: ScoreReason[]
+  /** UPI reference number, for payments that went through. */
+  ref?: string
   timeline?: TimelineEvent[]
   proof?: { hash: string; block: number }
 }

@@ -14,6 +14,7 @@ import {
 } from 'firebase/firestore'
 import { useSyncExternalStore } from 'react'
 import { getFirebase } from '../../lib/firebase'
+import { isPaused } from '../settings/pause'
 import { getSession } from '../session/session'
 import { PAYMENTS, SAMPLE_BALANCE, SAMPLE_UPI_ID, SAMPLE_USER, type Payment, type ScoreReason } from '../../lib/sample'
 
@@ -157,6 +158,7 @@ const fromDoc = (id: string, d: PaymentDoc): Payment => ({
   score: d.score,
   label: d.label,
   reasons: d.reasons,
+  ref: d.ref,
 })
 
 function watchCloud(uid: string) {
@@ -259,6 +261,7 @@ export async function recordPayment(p: NewPayment): Promise<Payment> {
   const uid = state.uid
   if (!uid) throw new LedgerError('signedOut')
   const moves = p.status === 'safe' || p.status === 'warned'
+  if (moves && isPaused()) throw new LedgerError('paused')
   if (moves && p.amount > state.balance) throw new LedgerError('balance')
   const at = p.at ?? new Date().toISOString()
   const amountPaise = Math.round(p.amount * 100)
@@ -278,7 +281,7 @@ export async function recordPayment(p: NewPayment): Promise<Payment> {
     await batch.commit()
     return fromDoc(ref.id, data)
   }
-  const payment: Payment = { id: `p-${Date.now().toString(36)}`, name: p.name, upi: p.upi, amount: p.amount, at, status: p.status, score: p.score, label: p.label, reasons: p.reasons }
+  const payment: Payment = { id: `p-${Date.now().toString(36)}`, name: p.name, upi: p.upi, amount: p.amount, at, status: p.status, score: p.score, label: p.label, reasons: p.reasons, ref: p.ref }
   emit({ payments: [payment, ...state.payments], balance: moves ? Math.round((state.balance - p.amount) * 100) / 100 : state.balance })
   saveDeviceState()
   return payment

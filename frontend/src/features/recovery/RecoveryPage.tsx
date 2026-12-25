@@ -3,36 +3,64 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, ButtonLink, Card, StatusHero } from '../../components/ui'
 import { cn } from '../../lib/cn'
-import { rupees } from '../../lib/format'
+import { localeFor, rupees } from '../../lib/format'
+import { useAccount } from '../account/useAccount'
+import { pausedUntilText, pausePayments, resumePayments, useIsPaused } from '../settings/pause'
+import { useSettings } from '../settings/settings'
+import type { Payment } from '../../lib/sample'
+import { alertFamily, useFamily } from '../account/community'
+import { isDemo, lostPayments, NOW } from './myCase'
 import { GUARDIAN } from '../family/data'
 
-const PAYMENTS = [
-  { id: 'olx', amount: 12000, to: 'olx.buyer.pay@okhdfc', when: 'today' },
-  { id: 'anna', amount: 640, to: 'Anna Stores', when: 'dec8' },
-] as const
-
-/** Minutes since the scam payment, counted live, because the first hour matters most. */
-function useElapsed(startMinutesAgo: number) {
-  const [start] = useState(() => Date.now() - startMinutesAgo * 60_000)
-  const [now, setNow] = useState(start + startMinutesAgo * 60_000)
+/** Time since the scam payment, counted live, because the first hour matters most. */
+function useElapsed(start: number, language: string) {
+  const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(id)
   }, [])
-  const mins = Math.floor((now - start) / 60_000)
+  const mins = Math.max(0, Math.floor((now - start) / 60_000))
+  const days = Math.floor(mins / 1440)
+  if (days >= 2) return { label: new Intl.NumberFormat(localeFor(language), { style: 'unit', unit: 'day', unitDisplay: 'long' }).format(days), mins }
   return { label: `${Math.floor(mins / 60)}:${String(mins % 60).padStart(2, '0')}`, mins }
 }
 
 export function RecoveryPage() {
-  const { t } = useTranslation()
-  const elapsed = useElapsed(12)
-  const [picked, setPicked] = useState<string>('olx')
+  const { t, i18n } = useTranslation()
+  const account = useAccount()
+  const family = useFamily()
+  const paused = useIsPaused()
+  const { pausedUntil } = useSettings()
+  const payments = lostPayments(account.payments)
+  const [chosen, setPicked] = useState<string | null>(null)
   const [called, setCalled] = useState(false)
   const [told, setTold] = useState(false)
-  const payment = PAYMENTS.find((p) => p.id === picked) ?? PAYMENTS[0]
+  const payment: Payment | undefined = payments.find((p) => p.id === chosen) ?? payments[0]
+  const picked = payment?.id
+  const elapsed = useElapsed(payment ? new Date(payment.at).getTime() : NOW, i18n.resolvedLanguage ?? 'en')
+
+  // The demo has Arjun; a real account tells whoever protects it, or has no one to tell yet.
+  const guardian = isDemo() ? GUARDIAN.short : family?.guardians[0]?.toName
+  const tell = () => {
+    void alertFamily('warned', payment?.amount ?? 0, payment?.name ?? '', family?.guardians.map((g) => g.to) ?? [], account.name).catch(() => {})
+    setTold(true)
+  }
 
   const steps: { key: string; icon: typeof Phone; done?: boolean; action?: ReactNode }[] = [
-    { key: 'pause', icon: PauseCircle, done: true },
+    {
+      key: 'pause',
+      icon: PauseCircle,
+      done: paused,
+      action: paused ? (
+        <Button variant="ghost" onClick={resumePayments}>
+          {t('recovery.resume')}
+        </Button>
+      ) : (
+        <Button variant="secondary" onClick={pausePayments}>
+          {t('recovery.pauseNow')}
+        </Button>
+      ),
+    },
     {
       key: 'call',
       icon: Phone,
@@ -43,9 +71,9 @@ export function RecoveryPage() {
         </ButtonLink>
       ),
     },
-    { key: 'complaint', icon: FileText, action: <ButtonLink to="/recovery/complaint" variant="secondary">{t('recovery.review')}</ButtonLink> },
-    { key: 'bank', icon: Landmark, action: <ButtonLink to="/recovery/complaint?to=bank" variant="secondary">{t('recovery.review')}</ButtonLink> },
-    { key: 'evidence', icon: Lock, done: true, action: <ButtonLink to="/evidence" variant="ghost">{t('recovery.open')}</ButtonLink> },
+    { key: 'complaint', icon: FileText, action: <ButtonLink to={payment ? `/recovery/complaint?payment=${payment.id}` : '/recovery/complaint'} variant="secondary">{t('recovery.review')}</ButtonLink> },
+    { key: 'bank', icon: Landmark, action: <ButtonLink to={payment ? `/recovery/complaint?payment=${payment.id}&to=bank` : '/recovery/complaint'} variant="secondary">{t('recovery.review')}</ButtonLink> },
+    { key: 'evidence', icon: Lock, action: <ButtonLink to="/evidence" variant="ghost">{t('recovery.open')}</ButtonLink> },
   ]
 
   return (
@@ -83,7 +111,7 @@ export function RecoveryPage() {
                     <Icon size={16} aria-hidden className="shrink-0 text-ink-muted" />
                     {t(`recovery.step.${key}.title`)}
                   </span>
-                  <span className="text-sm text-ink-muted">{t(`recovery.step.${key}.body`, { amount: rupees(payment.amount) })}</span>
+                  <span className="text-sm text-ink-muted">{t(key === 'pause' && paused ? 'recovery.step.pause.on' : `recovery.step.${key}.body`, { amount: payment ? rupees(payment.amount) : '₹…', time: pausedUntilText(pausedUntil, i18n.resolvedLanguage), bank: account.bank.name })}</span>
                 </span>
                 {action ? <span className="ml-13 sm:ml-0">{action}</span> : null}
               </li>
@@ -93,7 +121,8 @@ export function RecoveryPage() {
         <aside className="flex flex-col gap-6">
           <Card className="flex flex-col gap-2">
             <h2 className="m-0 mb-1 text-base font-extrabold">{t('recovery.which')}</h2>
-            {PAYMENTS.map((p) => (
+            {payments.length ? null : <p className="m-0 text-sm text-ink-muted">{t('recovery.noPayments')}</p>}
+            {payments.map((p) => (
               <label
                 key={p.id}
                 className={cn(
@@ -104,9 +133,9 @@ export function RecoveryPage() {
                 <input type="radio" name="payment" value={p.id} checked={picked === p.id} onChange={() => setPicked(p.id)} className="size-5 accent-blue-600" />
                 <span className="flex flex-col">
                   <span className="font-bold">
-                    {rupees(p.amount)} {t('alert.to', { name: p.to })}
+                    {rupees(p.amount)} {t('alert.to', { name: p.name })}
                   </span>
-                  <span className="text-[13px] text-ink-muted">{t(`recovery.when.${p.when}`)}</span>
+                  <span className="text-[13px] text-ink-muted">{new Date(p.at).toLocaleString(localeFor(i18n.resolvedLanguage ?? 'en'), { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</span>
                 </span>
               </label>
             ))}
@@ -114,14 +143,14 @@ export function RecoveryPage() {
           <Card className="flex flex-col gap-3">
             <h2 className="m-0 text-base font-extrabold">{t('recovery.notAlone')}</h2>
             <p className="m-0 text-sm leading-[21px] text-ink-muted">{t('recovery.notAloneBody')}</p>
-            {told ? (
+            {!guardian ? null : told ? (
               <p role="status" className="m-0 flex items-center gap-2 text-sm font-bold text-safe-600">
                 <CircleCheck size={18} aria-hidden />
-                {t('recovery.told', { name: GUARDIAN.short })}
+                {t('recovery.told', { name: guardian })}
               </p>
             ) : (
-              <Button variant="secondary" icon={<BellRing size={18} aria-hidden />} onClick={() => setTold(true)}>
-                {t('recovery.alert', { name: GUARDIAN.short })}
+              <Button variant="secondary" icon={<BellRing size={18} aria-hidden />} onClick={tell}>
+                {t('recovery.alert', { name: guardian })}
               </Button>
             )}
           </Card>

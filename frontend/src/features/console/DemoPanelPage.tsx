@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router'
 import { Badge, Button, Card } from '../../components/ui'
 import { cn } from '../../lib/cn'
 import { rupees } from '../../lib/format'
+import { CASE } from '../family/data'
 import { savePayment } from '../pay/draft'
 import { scorePayment } from '../pay/score'
 import { analyze } from '../protect/analyze'
@@ -93,7 +94,7 @@ export function DemoPanelPage() {
     const score = Math.min(99, Math.max(1, result.score + (scene === 'sim' ? 22 : 0) - (hardness - 3) * 4))
     const level = score >= 70 ? 'red' : score >= 40 ? 'amber' : 'green'
     const final = { ...result, score, level } as const
-    savePayment({ upi, name: newReceiver ? 'RBI Safe Account' : 'Ravi Kumar', amount, result: final, at: at.toISOString() })
+    savePayment({ upi, name: newReceiver ? 'RBI Safe Account' : 'Ravi Kumar', amount, result: final, onCall: onCall || scene === 'arrest', caller: CASE.caller, at: at.toISOString() })
     setLog([
       ...(onCall || scene === 'arrest' ? [{ at: stamp(2), text: 'call.start caller=+91 7XXXX unknown' }] : []),
       ...(scene === 'screen' ? [{ at: stamp(10), text: 'device.screen_share app=QuickSupport' }] : []),

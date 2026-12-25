@@ -13,6 +13,12 @@ export interface PaymentDraft {
   result?: ShieldResult
   /** What the app knew about the receiver and the person's habits, for Guardian's lookups. */
   facts?: { reports: number; timesPaid: number; usual: number }
+  /** A phone call was going on: seen by the Android app, or acted out in the Demo Control Panel. */
+  onCall?: boolean
+  /** The caller's number, when known. */
+  caller?: string
+  /** What the person told Guardian, in their own words, for the complaint. */
+  said?: string[]
   /** Set when the receiver was saved as trusted from the amber warning. */
   trusted?: boolean
   /** UPI reference number once the bank confirms. */

@@ -17,6 +17,8 @@ export interface Settings {
   dailyUsual: number
   nightShift: boolean
   trusted: string[]
+  /** Payments are paused until this time (ms). 0 = not paused. */
+  pausedUntil: number
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -32,6 +34,7 @@ export const DEFAULT_SETTINGS: Settings = {
   dailyUsual: 3000,
   nightShift: false,
   trusted: ['Arjun (son)', 'Anna Stores', 'Ravi Kumar', 'TNEB bill'],
+  pausedUntil: 0,
 }
 
 const KEY = 'hs.settings'

@@ -196,7 +196,7 @@ export function BankControlPage() {
             <CircleCheck size={18} aria-hidden />
             {t('bank.matches')}
           </p>
-          <p className="m-0 text-sm text-ink-muted">Merkle root 0x9a1c…4e07 · Polygon Amoy</p>
+          <p className="m-0 text-sm text-ink-muted">Merkle root 0x9a1c…4e07 · {t('verify.practice')}</p>
           <div className="flex items-center gap-2 rounded-2xl bg-surface-soft p-3">
             <code className="flex-1 text-sm">hs_test_••••••••7f2a</code>
             <Button

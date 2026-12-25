@@ -1,4 +1,5 @@
 import trained from '../../../public/models/shield-model.json'
+import { PAYMENTS } from '../../lib/sample'
 import { scorePayment } from '../pay/score'
 import { predict, prepare, setModelForTests, type ShieldModel } from './ml'
 
@@ -45,5 +46,23 @@ describe('Shield ML model', () => {
     const r = scorePayment({ upi: 'refund.desk@okaxis', amount: 4999, at: noon, collectRequest: true, name: 'Refund Desk' })
     expect(r.level).not.toBe('green')
     expect(r.reasons.map((x) => x.key)).toContain('collectRequest')
+  })
+
+  it('scores a scam far above an ordinary shop, even with the model on', () => {
+    setModelForTests(model)
+    const shop = scorePayment({ upi: 'newshop12@ybl', amount: 9000, at: noon, balance: 42850, history: PAYMENTS, checkAbove: 5000 })
+    const scam = scorePayment({ upi: 'rbi.safe@ybl', amount: 42000, at: noon, balance: 42850, checkAbove: 5000 })
+    expect(shop.level).toBe('amber')
+    expect(scam.level).toBe('red')
+    expect(scam.score).toBeGreaterThanOrEqual(85)
+    expect(scam.score - shop.score).toBeGreaterThan(15)
+  })
+
+  it('still holds a big payment to someone new for a talk, below the scam scores', () => {
+    setModelForTests(model)
+    const r = scorePayment({ upi: 'newshop12@ybl', amount: 30000, at: noon, balance: 42850, history: PAYMENTS })
+    expect(r.level).toBe('red')
+    expect(r.scamSign).toBe(false)
+    expect(r.score).toBeLessThan(85)
   })
 })

@@ -227,7 +227,7 @@
         },
         "proof": {
           "title": "Proof that can't change",
-          "body": "Evidence is sealed on the Polygon blockchain."
+          "body": "Evidence is sealed with a digital fingerprint, so any change shows."
         }
       }
     }
@@ -451,8 +451,8 @@
       "callerHungUp": "Caller hung up when asked for official details; payment cancelled",
       "familyAlerted": "Arjun alerted; complaint draft prepared"
     },
-    "proofTitle": "Proof saved on blockchain",
-    "proofBody": "This record's fingerprint was saved on Polygon. It proves no one has changed it since.",
+    "proofTitle": "Proof sealed",
+    "proofBody": "This is a sample record. Its fingerprint shows if anyone changes it later.",
     "block": "block {{block}}",
     "verified": "Verified, unchanged",
     "shieldScore": "Shield Score",
@@ -623,7 +623,8 @@
     "bigDay": "Far more than you usually spend in a day",
     "scamMessage": "A scam message reached this phone a few minutes ago",
     "unlikeYou": "Very unlike your normal payments",
-    "overYourLimit": "Above the limit you set in Smart Limits"
+    "overYourLimit": "Above the limit you set in Smart Limits",
+    "authorityName": "The name pretends to be the police, RBI or government"
   },
   "shieldGood": {
     "paidBefore": "You have paid them many times before",
@@ -668,7 +669,9 @@
       "amber": "a short warning, then you decide",
       "red": "Hunter Guardian steps in before the PIN"
     },
-    "mlChecked": "Checked by Hunter's rules and its AI model ({{ml}})"
+    "mlChecked": "Checked by Hunter's rules and its AI model ({{ml}})",
+    "paused": "You paused payments until {{time}}.",
+    "pausedOpen": "Change this"
   },
   "qr": {
     "title": "QR check",
@@ -740,7 +743,14 @@
     "continuePay": "Continue to UPI PIN",
     "listening": "Listening…",
     "readAloud": "Read Guardian's words aloud",
-    "patternOther": "This payment has strong signs of a scam"
+    "patternOther": "This payment has strong signs of a scam",
+    "callUnknown": "On a call with an unknown number",
+    "replyNoCall": "Thank you for telling me. This is how a scam works: real officers and banks never ask for money like this. Please don't pay.",
+    "sampleShop": "I am buying something from this shop. No one called me.",
+    "redTagCheck": "RED · CHECK THIS FIRST",
+    "patternUnusual": "This is not like your usual payments",
+    "ruleOther": "If anyone is pushing you to pay fast, stop and call someone you trust.",
+    "cancel": "Cancel payment"
   },
   "stopped": {
     "title": "Your money is safe, {{name}}",
@@ -769,7 +779,13 @@
     "othersBody": "The caller's number and the UPI ID {{upi}} were added to the Shared Scam List. Anyone else they try will get a warning.",
     "again": "If they call again, don't pick up. Hunter's Shield will block the number automatically.",
     "review": "Review and send complaint",
-    "home": "Back to home"
+    "home": "Back to home",
+    "signs": "Warning signs we saw",
+    "bodyOther": "{{amount}} was not sent. You stopped the payment before any money left.",
+    "familyTold": "Alerted your Family Guardian",
+    "warnTitle": "Warn other people",
+    "warnBody": "If this was a scam, report {{upi}}. Others will then get a warning.",
+    "againOther": "If they contact you again, don't reply and don't pay."
   },
   "done": {
     "title": "Payment successful",
@@ -921,7 +937,8 @@
       "callNumber": "Asks you to call a number.",
       "reported": "Reported by other people.",
       "newId": "Made only a few days ago.",
-      "remoteApp": "Asks you to install a screen-sharing app."
+      "remoteApp": "Asks you to install a screen-sharing app.",
+      "oddLink": "Risky web address."
     },
     "trickWhy": {
       "rush": "Real banks never give you only hours to act.",
@@ -932,7 +949,8 @@
       "callNumber": "Scammers give their own number to pretend to be the bank.",
       "reported": "People have already reported this as a scam.",
       "newId": "Scammers make new IDs often, because old ones get blocked.",
-      "remoteApp": "These apps let the caller see and control your phone."
+      "remoteApp": "These apps let the caller see and control your phone.",
+      "oddLink": "Scammers often use addresses like this because they are cheap or hide the real website."
     },
     "noTricks": "We found no scam tricks. Still, never share your OTP or UPI PIN with anyone.",
     "todo": "What to do now",
@@ -1277,7 +1295,8 @@
     "step": {
       "pause": {
         "title": "Stop more payments",
-        "body": "All payments paused for 24 hours. Done."
+        "body": "Pause all payments from this app for 24 hours",
+        "on": "Payments are paused until {{time}}"
       },
       "call": {
         "title": "Call the 1930 cyber-crime helpline",
@@ -1289,26 +1308,25 @@
       },
       "bank": {
         "title": "Tell your bank",
-        "body": "A dispute letter for SBI is ready"
+        "body": "A letter for {{bank}} is ready"
       },
       "evidence": {
         "title": "Keep the evidence safe",
-        "body": "Screenshots, numbers and times saved in the Evidence Locker"
+        "body": "Add screenshots, numbers and times to the Evidence Locker"
       }
     },
     "call": "Call 1930",
     "review": "Review",
     "open": "Open",
     "which": "Which payment was the scam?",
-    "when": {
-      "today": "Today, 10:02 am",
-      "dec8": "8 Dec, 9:30 am"
-    },
     "notAlone": "You are not alone",
     "notAloneBody": "Scammers trick careful people every day. Reporting fast is the best thing you can do now.",
     "alert": "Alert {{name}}",
     "told": "{{name}} has been told. He'll call you soon.",
-    "callNow": "Call 1930 now"
+    "callNow": "Call 1930 now",
+    "resume": "Turn payments back on",
+    "pauseNow": "Pause payments",
+    "noPayments": "Payments you send will show here."
   },
   "complaint": {
     "title": "Your complaint is ready",
@@ -1327,11 +1345,10 @@
       "upi": "Scammer UPI ID"
     },
     "typeValue": "Impersonation · \"digital arrest\" call",
-    "whenValue": "10 Dec 2026, 11:17 – 11:42 am",
     "amountValue": "{{amount}} (stopped, not paid)",
     "what": "What happened",
-    "story": "On 10 December at 11:17 am I received a video call from {{caller}}. The caller said he was a CBI officer and that my bank account was linked to a money-laundering case. He told me to transfer {{amount}} to {{upi}}, calling it a safe RBI account. My payment app stopped the payment and asked the caller for his official details, after which he disconnected. I request action against this number and UPI ID.",
-    "written": "Written by Hunter's Shield from your call and payment details. You can change any word.",
+    "story": "On {{when}} I received a video call from {{caller}}. The caller said he was a CBI officer and that my bank account was linked to a money-laundering case. He told me to transfer {{amount}} to {{upi}}, calling it a safe RBI account. My payment app stopped the payment and asked the caller for his official details, after which he disconnected. I request action against this number and UPI ID.",
+    "written": "Written by Hunter's Shield from your payment details. You can change any word.",
     "evidence_one": "Evidence attached · {{count}} file",
     "evidence_other": "Evidence attached · {{count}} files",
     "sealed": "Each file is sealed with a digital fingerprint.",
@@ -1339,7 +1356,6 @@
     "to": {
       "portal": "cybercrime.gov.in",
       "portalSub": "National Cyber Crime Reporting Portal",
-      "bank": "State Bank of India",
       "bankSub": "To block the scammer's UPI ID",
       "family": "Copy to {{name}}",
       "familySub": "Your Family Guardian"
@@ -1349,17 +1365,29 @@
     "sentTitle": "Complaint copied",
     "sentBody": "The portal is open in a new tab. Paste the complaint there and attach the files from your Evidence Locker.",
     "openPortal": "Open cybercrime.gov.in",
-    "bankNote": "SBI gets a dispute letter to block the UPI ID",
+    "bankNote": "{{bank}} gets a letter asking to block the UPI ID",
     "familyNote": "{{name}} gets a copy so he can help",
     "aiRewrite": "Write it again with AI",
     "aiWriting": "Writing…",
-    "aiOff": "The AI writer isn't switched on yet. The draft above is ready to use."
+    "aiOff": "The AI writer isn't switched on yet. The draft above is ready to use.",
+    "typeStopped": "UPI payment scam, stopped in time",
+    "typePaid": "UPI payment scam, money lost",
+    "amountPaid": "{{amount}} (paid)",
+    "storyStopped": "On {{when}} I was about to send {{amount}} to {{upi}}. My payment app warned me that it looked like a scam, and I cancelled the payment. No money was sent. I request action against this UPI ID.",
+    "storyCall": "On {{when}}, during a call with an unknown number, I was about to send {{amount}} to {{upi}}. My payment app warned me that it looked like a scam, and I cancelled the payment. No money was sent. I request action against this UPI ID.",
+    "storyPaid": "On {{when}} I sent {{amount}} to {{upi}}. I now believe this was a scam. Please hold this money and take action against this UPI ID.",
+    "storyRef": "The UPI reference number is {{ref}}.",
+    "storySaid": "In my own words: \"{{said}}\"",
+    "noEvidence": "No evidence files added yet",
+    "noneTitle": "No scam to report",
+    "noneBody": "No payment has been stopped on this account. If you lost money, pick that payment first.",
+    "nonePick": "Pick a payment"
   },
   "evidence": {
     "title": "Evidence Locker",
     "subtitle": "Proof of every scam, sealed so no one can change it.",
     "add": "Add evidence",
-    "localOnly": "Fingerprint made on this phone. It is saved to the blockchain once you're online.",
+    "localOnly": "Fingerprint made on this phone. It is saved once you're online.",
     "kind": {
       "digitalArrest": "Digital arrest call",
       "kyc": "Fake KYC message",
@@ -1384,17 +1412,21 @@
     "checkAgain": "Check the seal again",
     "stillMatches": "Still matches. Nothing has been changed.",
     "yours": "Your evidence",
-    "onChain": "Sealed on the blockchain",
+    "onChain": "Sealed",
     "viewChain": "View on Polygon",
-    "sealNow_one": "Seal {{count}} file on the blockchain",
-    "sealNow_other": "Seal {{count}} files on the blockchain",
+    "sealNow_one": "Seal {{count}} file",
+    "sealNow_other": "Seal {{count}} files",
     "sealing": "Sealing…",
     "allSealed": "All your files are sealed.",
     "sealFailed": "Could not reach the sealing service. Your fingerprints are saved; try again later.",
     "checkFile": "Check a file",
     "fileMatches": "This file matches \"{{name}}\". It has not been changed.",
     "fileChanged": "\"{{name}}\" does not match any sealed file. It is new, or it was changed.",
-    "checkLink": "Copy check link"
+    "checkLink": "Copy check link",
+    "howBodyPractice": "Each file gets a digital fingerprint. This version saves the fingerprint on our practice ledger, not yet on a public blockchain. If anyone changes even one pixel, the fingerprint will not match.",
+    "samples": "SAMPLE CASES",
+    "ledger": "Saved in",
+    "sampleLedger": "Sample, for practice"
   },
   "notes": {
     "readAll": "Mark all as read",
@@ -1567,7 +1599,7 @@
     "promise": {
       "pin": "We never read your PIN or passwords.",
       "sell": "We never sell your data or show ads.",
-      "chain": "Only a fingerprint (a code) goes on the blockchain, never your name or numbers.",
+      "chain": "Only a fingerprint (a code) is sealed, never your name or numbers.",
       "calls": "Calls are checked on your phone and not recorded unless you say so."
     },
     "dpdp": "Follows India's Digital Personal Data Protection Act, 2023.",
@@ -1707,7 +1739,7 @@
       "other": "Other"
     },
     "audit": "Audit check and SDK",
-    "matches": "Today's records match the blockchain",
+    "matches": "Today's records match their seals",
     "copy": "Copy",
     "sdk": "Banks add Hunter Engine with one API call.",
     "sharedTitle": "Shared Scam List, reported by Hunter's Shield users",
@@ -1794,7 +1826,7 @@
     "rules": "Clear rules",
     "ml": "Scam model",
     "unusual": "Unusual for you",
-    "how": "The Shield Score is the average of the clear rules ({{rules}}) and the scam model ({{ml}}). A very sure answer from either one always turns it red.",
+    "how": "The Shield Score is the average of the clear rules ({{rules}}) and the scam model ({{ml}}). It goes very high only when there is a clear scam sign, not just an unusual payment.",
     "signals": "What the scam model looked at",
     "up": "More like a scam",
     "down": "More like you",

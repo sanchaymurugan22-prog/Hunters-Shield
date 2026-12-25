@@ -2,11 +2,13 @@ import { CircleCheck, ExternalLink, FileText, Landmark, Lock, Pencil, ShieldChec
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
-import { Badge, Button, Card, PageHeader, Toggle } from '../../components/ui'
-import { rupees } from '../../lib/format'
+import { Badge, Button, ButtonLink, Card, PageHeader, Toggle } from '../../components/ui'
+import { localeFor, rupees } from '../../lib/format'
 import { writeComplaintAi } from '../../lib/agents'
 import { useAccount } from '../account/useAccount'
+import { useEvidence } from '../account/community'
 import { CASE, EVIDENCE, GUARDIAN } from '../family/data'
+import { findCase, type MyCase } from './myCase'
 
 const PORTAL = 'https://cybercrime.gov.in/'
 
@@ -17,26 +19,56 @@ const PORTAL = 'https://cybercrime.gov.in/'
 export function ComplaintPage() {
   const { t } = useTranslation()
   const [params] = useSearchParams()
+  const account = useAccount()
+  const [mine] = useState(() => findCase(account.payments, params.get('payment')))
+  if (mine) return <Complaint mine={mine} />
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader title={t('complaint.noneTitle')} subtitle={t('complaint.noneBody')} backTo="/recovery" crumbs={[{ label: t('nav.recovery'), to: '/recovery' }]} />
+      <ButtonLink to="/recovery" size="lg" className="self-start">
+        {t('complaint.nonePick')}
+      </ButtonLink>
+    </div>
+  )
+}
+
+function Complaint({ mine }: { mine: MyCase }) {
+  const { t, i18n } = useTranslation()
+  const [params] = useSearchParams()
   const forBank = params.get('to') === 'bank'
   const account = useAccount()
   const [editing, setEditing] = useState(false)
-  const [story, setStory] = useState(() => t('complaint.story', { amount: rupees(CASE.amount), caller: CASE.caller, upi: CASE.upi }))
+  const evidence = useEvidence()
+  const when = (iso: string) => new Date(iso).toLocaleString(localeFor(i18n.resolvedLanguage ?? 'en'), { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' })
+  const amount = mine.amount % 1 ? rupees(mine.amount, { paise: true }) : rupees(mine.amount)
+  const kind = t(mine.kind === 'arrest' ? 'complaint.typeValue' : mine.kind === 'paid' ? 'complaint.typePaid' : 'complaint.typeStopped')
+  const [story, setStory] = useState(() => {
+    const facts = { when: when(mine.start), amount, upi: mine.upi, caller: mine.caller, ref: mine.ref }
+    const parts = [
+      t(
+        mine.kind === 'arrest' ? 'complaint.story' : mine.kind === 'paid' ? 'complaint.storyPaid' : mine.onCall ? 'complaint.storyCall' : 'complaint.storyStopped',
+        facts,
+      ),
+    ]
+    if (mine.ref) parts.push(t('complaint.storyRef', facts))
+    if (mine.said.length) parts.push(t('complaint.storySaid', { said: mine.said.join(' ') }))
+    return parts.join(' ')
+  })
   const [send, setSend] = useState({ portal: !forBank, bank: true, family: true })
   const [sent, setSent] = useState(false)
   const [writing, setWriting] = useState(false)
   const [aiNote, setAiNote] = useState<string | null>(null)
-  const { i18n } = useTranslation()
 
   const rewrite = async () => {
     setWriting(true)
     setAiNote(null)
     const out = await writeComplaintAi({
-      kind: t('complaint.typeValue'),
-      when: t('complaint.whenValue'),
-      amount: CASE.amount,
-      caller: CASE.caller,
-      upi: CASE.upi,
-      stopped: true,
+      kind,
+      when: when(mine.start),
+      amount: mine.amount,
+      caller: mine.caller ?? '',
+      upi: mine.upi,
+      stopped: mine.kind !== 'paid',
       notes: story,
       language: i18n.resolvedLanguage ?? 'en',
     })
@@ -44,15 +76,15 @@ export function ComplaintPage() {
     else setAiNote(t('complaint.aiOff'))
     setWriting(false)
   }
-  const files = EVIDENCE[0].files
+  const files: readonly { name: string }[] = mine.sample ? EVIDENCE[0].files : evidence.slice(0, 5)
 
   const rows: [string, string][] = [
-    ['complainant', `${account.name}, ${CASE.city}`],
-    ['type', t('complaint.typeValue')],
-    ['when', t('complaint.whenValue')],
-    ['amount', t('complaint.amountValue', { amount: rupees(CASE.amount) })],
-    ['caller', CASE.caller],
-    ['upi', CASE.upi],
+    ['complainant', mine.sample ? `${account.name}, ${CASE.city}` : account.name],
+    ['type', kind],
+    ['when', mine.end ? `${when(mine.start)} – ${when(mine.end)}` : when(mine.start)],
+    ['amount', t(mine.kind === 'paid' ? 'complaint.amountPaid' : 'complaint.amountValue', { amount })],
+    ...(mine.caller ? ([['caller', mine.caller]] as [string, string][]) : []),
+    ['upi', mine.upi],
   ]
 
   const submit = async () => {
@@ -109,17 +141,23 @@ export function ComplaintPage() {
           <div className="flex flex-col gap-2">
             <span className="flex items-center gap-2 text-sm font-bold">
               <Lock size={16} aria-hidden className="text-safe-600" />
-              {t('complaint.evidence', { count: files.length })}
+              {files.length ? t('complaint.evidence', { count: files.length }) : t('complaint.noEvidence')}
             </span>
             <div className="flex flex-wrap gap-2">
-              {files.map((f) => (
-                <span key={f.name} className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-white px-3 py-2 text-sm font-semibold">
+              {files.map((f, i) => (
+                <span key={`${f.name}-${i}`} className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-white px-3 py-2 text-sm font-semibold">
                   <FileText size={15} aria-hidden className="text-blue-600" />
                   {f.name}
                 </span>
               ))}
             </div>
-            <span className="text-xs text-ink-muted">{t('complaint.sealed')}</span>
+            {files.length ? (
+              <span className="text-xs text-ink-muted">{t('complaint.sealed')}</span>
+            ) : (
+              <ButtonLink to="/evidence" variant="ghost" className="self-start">
+                {t('evidence.add')}
+              </ButtonLink>
+            )}
           </div>
         </Card>
         <aside className="flex flex-col gap-4">
@@ -138,7 +176,7 @@ export function ComplaintPage() {
               <h2 className="m-0 mb-1 text-base font-extrabold">{t('complaint.sendTo')}</h2>
               <div className="flex flex-col divide-y divide-line">
                 <Toggle label={t('complaint.to.portal')} description={t('complaint.to.portalSub')} checked={send.portal} onChange={(v) => setSend((s) => ({ ...s, portal: v }))} />
-                <Toggle label={t('complaint.to.bank')} description={t('complaint.to.bankSub')} checked={send.bank} onChange={(v) => setSend((s) => ({ ...s, bank: v }))} />
+                <Toggle label={account.bank.name} description={t('complaint.to.bankSub')} checked={send.bank} onChange={(v) => setSend((s) => ({ ...s, bank: v }))} />
                 <Toggle
                   label={t('complaint.to.family', { name: GUARDIAN.short })}
                   description={t('complaint.to.familySub')}
@@ -158,7 +196,7 @@ export function ComplaintPage() {
           <Card className="hidden flex-col gap-2 lg:flex">
             <span className="flex items-center gap-2 text-sm font-bold">
               <Landmark size={16} aria-hidden className="text-blue-600" />
-              {t('complaint.bankNote')}
+              {t('complaint.bankNote', { bank: account.bank.name })}
             </span>
             <span className="flex items-center gap-2 text-sm font-bold">
               <Users size={16} aria-hidden className="text-blue-600" />
