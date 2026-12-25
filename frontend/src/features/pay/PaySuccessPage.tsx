@@ -30,13 +30,11 @@ export function PaySuccessPage() {
       title: t('done.title'),
       amount: rupees(draft.amount),
       practice: t('done.practice'),
-      rows: [
-        { label: t('done.row.to'), value: draft.name, small: draft.name === draft.upi ? undefined : draft.upi },
-        { label: t('done.row.when'), value: when },
-        { label: t('done.row.from'), value: name, small: from },
-        { label: t('done.row.reference'), value: draft.reference },
-        ...(draft.note ? [{ label: t('done.row.note'), value: draft.note }] : []),
-      ],
+      to: { label: t('done.row.to'), name: draft.name, small: draft.name === draft.upi ? undefined : draft.upi },
+      from: { label: t('done.row.from'), name, small: from },
+      when: { label: t('done.row.when'), value: when },
+      reference: { label: t('done.row.reference'), value: draft.reference },
+      note: draft.note ? { label: t('done.row.note'), value: draft.note } : undefined,
       checked: t('done.checkedShort'),
       footer: SITE,
     }
@@ -61,6 +59,13 @@ export function PaySuccessPage() {
 
   if (!draft?.reference || !receipt) return <Navigate to="/" replace />
 
+  const rows = [
+    { label: receipt.to.label, value: receipt.to.name, small: receipt.to.small },
+    { label: receipt.when.label, value: receipt.when.value },
+    { label: receipt.from.label, value: receipt.from.name, small: receipt.from.small },
+    { label: receipt.reference.label, value: receipt.reference.value },
+    ...(receipt.note ? [{ label: receipt.note.label, value: receipt.note.value }] : []),
+  ]
   const fileName = `hunters-shield-${draft.reference}.png`
   const save = () => {
     if (!picture) return
@@ -93,7 +98,7 @@ export function PaySuccessPage() {
       <p className="m-0 rounded-2xl bg-caution-100 px-4 py-3 text-center text-sm font-bold text-caution-700">{t('done.practice')}</p>
       <Card className="flex flex-col">
         <dl className="m-0 flex flex-col">
-          {receipt.rows.map((row) => (
+          {rows.map((row: { label: string; value: string; small?: string }) => (
             <div key={row.label} className="flex justify-between gap-4 border-b border-line py-3 text-sm last:border-0">
               <dt className="shrink-0 text-ink-muted">{row.label}</dt>
               <dd className="m-0 flex flex-col text-right font-semibold break-words">

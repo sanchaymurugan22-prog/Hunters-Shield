@@ -97,7 +97,7 @@
       "check": "Checks every payment before your PIN",
       "warn": "Clear warnings in your language",
       "family": "Your family can protect you",
-      "talk": "Talks to scam callers for you",
+      "talk": "Asks you to cut scam calls before you pay",
       "languages": "Works in 8 Indian languages"
     },
     "stepOf": "Step {{step}} of {{total}}",

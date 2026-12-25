@@ -1,10 +1,12 @@
 /** Indian rupees with Indian digit grouping: ₹42,850.00 or ₹48,000. */
 export function rupees(amount: number, { paise = false }: { paise?: boolean } = {}) {
+  // Never round someone's money: ₹10.50 is not ₹11.
+  const show = paise || !Number.isInteger(amount)
   return new Intl.NumberFormat('en-IN', {
     style: 'currency',
     currency: 'INR',
-    minimumFractionDigits: paise ? 2 : 0,
-    maximumFractionDigits: paise ? 2 : 0,
+    minimumFractionDigits: show ? 2 : 0,
+    maximumFractionDigits: show ? 2 : 0,
   }).format(amount)
 }
 

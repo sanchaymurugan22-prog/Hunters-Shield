@@ -22,3 +22,11 @@ describe('formatting', () => {
     expect(partOfDay(new Date('2026-12-10T21:00:00+05:30'))).toBe('evening')
   })
 })
+
+describe('paise', () => {
+  it('are never rounded away', () => {
+    expect(rupees(500)).toBe('₹500')
+    expect(rupees(10.5)).toBe('₹10.50')
+    expect(rupees(99999.5)).toBe('₹99,999.50')
+  })
+})
