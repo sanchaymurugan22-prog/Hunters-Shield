@@ -1,9 +1,11 @@
 """Hunter's Shield API entry point: `uvicorn app.main:app --reload`."""
 
+import asyncio
 import logging
 import time
 import uuid
-from collections.abc import Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
@@ -13,8 +15,18 @@ from app.core.config import Settings, get_settings
 from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging
 from app.providers.registry import build_providers
+from app.rag.search import warm
 
 log = logging.getLogger("hunters_shield.http")
+
+
+@asynccontextmanager
+async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
+    """Gets the safety guide ready in the background, so the first person to ask does not wait for it."""
+    task = asyncio.create_task(warm(app.state.providers.ai)) if app.state.ai_live else None
+    yield
+    if task:
+        task.cancel()
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -27,6 +39,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         # Interactive docs only outside production.
         docs_url=None if settings.app_env == "production" else "/docs",
         redoc_url=None,
+        lifespan=_lifespan,
     )
     app.state.settings = settings
     app.state.providers = build_providers(settings)

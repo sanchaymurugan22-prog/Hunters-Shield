@@ -126,6 +126,14 @@ def word_search(question: str) -> list[tuple[Passage, float]]:
 _vectors: dict[int, list[list[float]]] = {}
 
 
+async def warm(ai: AiModel) -> None:
+    """Reads the whole guide once at start-up. If it fails, the first question tries again."""
+    try:
+        _vectors[id(ai)] = await ai.embed([f"title: {p.title} | text: {p.text}" for p in passages()])
+    except Exception:
+        log.info("the safety guide will be prepared with the first question")
+
+
 async def meaning_search(ai: AiModel | None, question: str) -> list[tuple[Passage, float]]:
     """Ranks by meaning. Empty when there is no embedding model or it fails: word search still answers."""
     if ai is None:

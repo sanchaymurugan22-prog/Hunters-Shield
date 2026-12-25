@@ -52,8 +52,8 @@ class Settings(BaseSettings):
     gemini_api_key: SecretStr | None = Field(
         default=None, validation_alias=AliasChoices("HS_GEMINI_API_KEY", "GEMINI_API_KEY")
     )
-    # A Gemini model name; the "latest" alias follows Google's current Flash model.
-    gemini_model: str = "gemini-flash-latest"
+    # Fast models that answer at once. The second one is used when the first is busy, slow or retired.
+    gemini_model: str = "gemini-3.5-flash-lite,gemini-3.1-flash-lite"
     # Bank Control Room / Hunter Engine API keys for partner banks, comma-separated.
     bank_api_keys: Annotated[list[str], NoDecode] = Field(default_factory=list)
     # Polygon evidence anchoring (step 20): RPC address, contract and a relayer key.
