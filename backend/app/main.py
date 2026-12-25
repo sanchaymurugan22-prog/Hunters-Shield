@@ -17,6 +17,9 @@ from app.core.logging import configure_logging
 from app.providers.registry import build_providers
 from app.rag.search import warm
 
+# The address the web app has inside our Android app (Capacitor).
+ANDROID_APP_ORIGIN = "https://localhost"
+
 log = logging.getLogger("hunters_shield.http")
 
 
@@ -47,7 +50,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=settings.cors_origins,
+        allow_origins=[*settings.cors_origins, ANDROID_APP_ORIGIN],
         allow_credentials=True,
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
         allow_headers=["Authorization", "Content-Type", "X-Request-ID", "X-API-Key"],

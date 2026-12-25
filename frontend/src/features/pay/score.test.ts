@@ -21,7 +21,10 @@ describe('Shield Score (Part A rules)', () => {
   it('calls in Hunter Guardian for the digital-arrest pattern', () => {
     const r = scorePayment({ upi: 'rbi.safe.acc@ybl', amount: 48000, at: day, onUnknownCall: true })
     expect(r.level).toBe('red')
-    expect(r.reasons[0]).toEqual({ key: 'reportedCall', points: 32 })
+    expect(r.reasons.slice(0, 2)).toEqual([
+      { key: 'reportedUpi', points: 40 },
+      { key: 'reportedCall', points: 32 },
+    ])
   })
 
   it('asks about a bigger payment to a new shop, without calling it a scam', () => {

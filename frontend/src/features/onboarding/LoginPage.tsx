@@ -5,8 +5,9 @@ import { Link, useLocation, useNavigate } from 'react-router'
 import { BackLink, Button, PasswordField, TextField } from '../../components/ui'
 import { GoogleIcon } from './GoogleIcon'
 import { AuthError, getAuthClient, type AuthUser } from '../account/auth'
-import { signedIn, startDemo } from '../account/sync'
-import { getSession } from '../session/session'
+import { profileLoaded } from '../account/ledger'
+import { signedIn, startDemo, markSetupDone } from '../account/sync'
+import { getSession, setupStep } from '../session/session'
 import { fieldErrors, isEmail, loginSchema } from './validation'
 
 export function LoginPage() {
@@ -16,15 +17,17 @@ export function LoginPage() {
   const [form, setForm] = useState({ id: '', password: '' })
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [failure, setFailure] = useState<string | null>(null)
-  const [notice, setNotice] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(() => ((location.state as { newPin?: boolean } | null)?.newPin ? t('lock.logInAgain') : null))
   const [busy, setBusy] = useState(false)
 
-  const done = (user: AuthUser) => {
+  const done = async (user: AuthUser) => {
     signedIn(user)
+    // Someone who finished setup before (on any phone) doesn't do it again.
+    if (user.verified && !getSession().setupDone && (await profileLoaded())?.setupDone) markSetupDone()
     const from = (location.state as { from?: string } | null)?.from
     const s = getSession()
     if (!user.verified) return void navigate('/verify', { replace: true })
-    if (!s.setupDone) return void navigate('/setup/about-you', { replace: true })
+    if (!s.setupDone) return void navigate(setupStep(s), { replace: true })
     void navigate(from && from !== '/start' ? from : '/', { replace: true })
   }
 
@@ -33,7 +36,7 @@ export function LoginPage() {
     setFailure(null)
     setNotice(null)
     try {
-      done(await fn())
+      await done(await fn())
     } catch (error) {
       setFailure(`authError.${error instanceof AuthError ? error.code : 'unknown'}`)
     } finally {

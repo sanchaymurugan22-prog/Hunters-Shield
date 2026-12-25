@@ -86,6 +86,10 @@ export interface Payment {
   reasons?: ScoreReason[]
   /** UPI reference number, for payments that went through. */
   ref?: string
+  /** What the person said the payment was for. */
+  note?: string
+  /** The linked account that paid, when it was not the main one. */
+  account?: string
   timeline?: TimelineEvent[]
   proof?: { hash: string; block: number }
 }
@@ -167,7 +171,7 @@ export const SHOP_PAYMENTS = [
 export const SAMPLE_MONTH = { month: '2026-12', safe: 42, warned: 4, stopped: 1, saved: 48000, checked: 214 } as const
 
 /** UPI IDs that people have reported as scams (the Shared Scam List, step 19). */
-export const REPORTED_UPI: Record<string, number> = { 'rbi.safe.acc@ybl': 2, 'kyc.update.help@axl': 7 }
+export const REPORTED_UPI: Record<string, number> = { 'rbi.safe.acc@ybl': 142, 'kyc.update.help@axl': 7 }
 
 /**
  * What the bank network says about a UPI ID: the verified account name, how old the ID is,
@@ -187,7 +191,7 @@ export const UPI_REGISTRY: Record<string, UpiRecord> = {
   'ganeshsweets@paytm': { name: 'Ganesh Sweets', ageDays: 730, reports: 0 },
   'arjun.r@oksbi': { name: 'Arjun Raghavan', ageDays: 2555, reports: 0 },
   'rahul.traders@okaxis': { name: 'Rahul Traders', ageDays: 5, reports: 1 },
-  'rbi.safe.acc@ybl': { name: 'RBI Safe Account', ageDays: 3, reports: 2 },
+  'rbi.safe.acc@ybl': { name: 'RBI Safe Account', ageDays: 3, reports: 142 },
   'kyc.update.help@axl': { name: 'KYC Help Desk', ageDays: 9, reports: 7 },
 }
 

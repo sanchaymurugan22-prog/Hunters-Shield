@@ -1,26 +1,36 @@
-import { CircleCheck, CircleAlert, Delete } from 'lucide-react'
+import { CircleCheck, CircleAlert, Delete, Loader2, Mic } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
 import { Avatar, Badge, Button, Card, PageHeader } from '../../components/ui'
+import { guardianReply } from '../../lib/agents'
+import { canListen, listen } from '../../lib/voice'
 import { cn } from '../../lib/cn'
 import { rupees } from '../../lib/format'
 import { findContact, UPI_REGISTRY } from '../../lib/sample'
-import { useAccount } from '../account/useAccount'
+import { bankOf, useAccount } from '../account/useAccount'
 import { useSettings } from '../settings/settings'
 import { pausedUntilText, useIsPaused } from '../settings/pause'
 import { scamSeenRecently } from '../protect/scanStore'
-import { reportsFor } from '../account/community'
-import { onCallNow } from '../../lib/native'
+import { useReports } from '../account/community'
+import { PAY_APPS, useApps } from '../account/apps'
+import { DEMO_UID, MAIN } from '../account/ledger'
+import { ScamLabel } from '../shield/ScamLabel'
+import { isAndroidApp, onCallNow } from '../../lib/native'
+import { microphone, useLiveCall } from './call'
+import { OnCallDialog } from './OnCallDialog'
 import { useIsLaptop } from '../../lib/useMediaQuery'
-import { displayName, savePayment } from './draft'
+import { checkNeeded, noteProblem, sentToday, type NoteProblem } from './checks'
+import { displayName, pinStep, savePayment, type PaymentDraft } from './draft'
+import { guardianRules, isEveryday } from './guardianRules'
+import { NewReceiverDialog } from './NewReceiverDialog'
 import { personalBaseline, scorePayment, type ShieldResult } from './score'
 import { WhyScore } from '../shield/WhyScore'
 
 const LEVEL_STYLE = {
-  green: { badge: 'safe', ring: 'border-safe-600 text-safe-600', next: '/pay/pin' },
-  amber: { badge: 'caution', ring: 'border-caution-600 text-caution-600', next: '/pay/warning' },
-  red: { badge: 'danger', ring: 'border-danger-600 text-danger-600', next: '/pay/guardian' },
+  green: { badge: 'safe', ring: 'border-safe-600 text-safe-600' },
+  amber: { badge: 'caution', ring: 'border-caution-600 text-caution-600' },
+  red: { badge: 'danger', ring: 'border-danger-600 text-danger-600' },
 } as const
 
 const MAX = 100000
@@ -119,23 +129,26 @@ export function AmountPage() {
   const acct = useAccount()
   const [text, setText] = useState(() => params.get('am') ?? '')
   const [note, setNote] = useState('')
+  const [noteError, setNoteError] = useState<NoteProblem | null>(null)
+  const [hearing, setHearing] = useState(false)
+  const [asking, setAsking] = useState<'new' | 'call' | null>(null)
+  const [micTaken, setMicTaken] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const apps = useApps(acct.uid)
+  /** `bank:<account id>` or `app:<app id>`. */
+  const [from, setFrom] = useState(`bank:${MAIN}`)
   const amount = Number(text) || 0
   const [now] = useState(() => new Date())
   const settings = useSettings()
-  // Reports from other people on the Shared Scam List raise the score too.
-  const [shared, setShared] = useState(0)
-  // In the Android app, being on a call right now is one of the strongest scam signals.
-  const [onCall, setOnCall] = useState(false)
+  // What other people reported about this receiver: shown to everyone, and it raises the score.
+  const info = useReports(upi)
+  const shared = Math.max(0, info.count - (UPI_REGISTRY[upi]?.reports ?? 0))
+  // The Android app sees a call by itself (it asks for the phone permission once). The website has to ask.
+  const live = useLiveCall()
+  const onCall = live.kind !== 'none'
   useEffect(() => {
-    void onCallNow().then(setOnCall)
+    void onCallNow()
   }, [])
-  useEffect(() => {
-    let live = true
-    if (upi) void reportsFor('upi', upi).then((n) => live && setShared(n))
-    return () => {
-      live = false
-    }
-  }, [upi])
   const result = useMemo(
     () =>
       scorePayment({
@@ -155,14 +168,24 @@ export function AmountPage() {
       }),
     [upi, amount, now, name, acct.payments, acct.usualAmount, acct.balance, settings.nightShift, settings.trusted, settings.checkAbove, shared, onCall],
   )
-  // A red payment still goes to Hunter Guardian first: no money moves before it, and it must get its chance to talk.
+  // Any payment that needs the voice check goes there first: no money moves before it, and it must get its chance to talk.
   const paused = useIsPaused()
-  const tooMuch = amount > acct.balance && result.level !== 'red'
+  const app = from.startsWith('app:') ? PAY_APPS.find((a) => `app:${a.id}` === from) : undefined
+  const account = acct.accounts.find((a) => `bank:${a.id}` === from) ?? acct.accounts[0]
+  const already = sentToday([...acct.payments, ...apps.sent], upi, now)
+  const need = checkNeeded(amount, already, settings.checkAbove)
+  // On a call, every payment is checked, even ₹10 to family: scammers stay on the line while people pay.
+  const guarded = result.level === 'red' || need !== 'light' || onCall
+  const tooMuch = !app && !!account && amount > account.balance && result.level !== 'red'
+  const { timesPaid } = personalBaseline({ upi, history: [...acct.payments, ...apps.sent.map((p) => ({ ...p }))], usualAmount: acct.usualAmount })
+  // The demo account comes with people it already "paid". Everyone else is asked before paying someone for the first time.
+  const isNew = timesPaid === 0 && !(acct.uid === DEMO_UID && contact)
 
   // Typing on a laptop keyboard works on the phone-style pad too.
   useEffect(() => {
     if (laptop) return
     const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLElement && e.target.closest('input, textarea, select, dialog')) return
       if (/^[0-9.]$/.test(e.key)) setText((v) => nextAmount(v, e.key))
       else if (e.key === 'Backspace') setText((v) => nextAmount(v, 'del'))
     }
@@ -172,9 +195,86 @@ export function AmountPage() {
 
   if (!upi) return <Navigate to="/pay" replace />
 
+  const start = async (told = false) => {
+    setAsking(null)
+    const words = note.trim()
+    const draft: PaymentDraft = {
+      upi,
+      name,
+      amount,
+      note: words,
+      result,
+      onCall: onCall || told || undefined,
+      callTold: told || undefined,
+      at: new Date().toISOString(),
+      facts: { reports: info.count, ...personalBaseline({ upi, history: acct.payments, usualAmount: acct.usualAmount }) },
+      check: need,
+      sentToday: need === 'split' ? already : undefined,
+      account: app ? undefined : account?.id,
+      app: app ? { id: app.id, name: app.name || t('apps.other'), upi: apps.upi[app.id] ?? '' } : undefined,
+    }
+    const go = (to: string, cleared = false) => {
+      savePayment({ ...draft, cleared })
+      void navigate(to)
+    }
+    if (guarded || told) return go('/pay/guardian')
+    // Under ₹5,000 the note gets a light check: our rules at once, and the AI too when the reason isn't an everyday one.
+    if (guardianRules([words], result.score) === 'scam') return go('/pay/guardian')
+    if (!isEveryday(words)) {
+      setBusy(true)
+      const ai = await guardianReply(
+        {
+          amount,
+          payee: name,
+          score: result.score,
+          reasons: result.reasons.map((x) => x.key),
+          conversation: [
+            { role: 'guardian', text: t('amount.noteAsk', { lng: 'en' }) },
+            { role: 'person', text: words },
+          ],
+          language: i18n.resolvedLanguage ?? 'en',
+          reports: draft.facts?.reports,
+          times_paid: draft.facts?.timesPaid,
+          usual_amount: draft.facts?.usual,
+        },
+        3500,
+      )
+      setBusy(false)
+      if (ai?.verdict === 'scam') return go('/pay/guardian')
+    }
+    const warn = result.level === 'amber' && result.scamSign
+    return go(warn ? '/pay/warning' : pinStep(draft), !warn)
+  }
+
+  /** A browser can't see calls, so for the payments scammers want it asks: big ones, new people and reported ones. */
+  const afterNew = () => {
+    if (isAndroidApp()) return void start()
+    const always = guarded || isNew || info.count > 0
+    if (always) setAsking('call')
+    // For small payments to people they know, it asks only when the microphone says that a call is probably on.
+    void microphone().then((m) => {
+      setMicTaken(m === 'taken')
+      if (always) return
+      if (m === 'taken') setAsking('call')
+      else void start()
+    })
+  }
+
   const pay = () => {
-    savePayment({ upi, name, amount, note: note.trim() || undefined, result, onCall: onCall || undefined, at: new Date().toISOString(), facts: { reports: shared + (UPI_REGISTRY[upi]?.reports ?? 0), ...personalBaseline({ upi, history: acct.payments, usualAmount: acct.usualAmount }) } })
-    void navigate(LEVEL_STYLE[result.level].next)
+    const problem = noteProblem(note)
+    setNoteError(problem)
+    if (problem) return document.getElementById('pay-note')?.focus()
+    if (isNew) return setAsking('new')
+    afterNew()
+  }
+
+  const speakNote = async () => {
+    setHearing(true)
+    const heard = await listen(i18n.resolvedLanguage ?? 'en')
+    setHearing(false)
+    if (!heard) return
+    setNote(heard.slice(0, 120))
+    setNoteError(null)
   }
 
   const receiver = (
@@ -184,7 +284,6 @@ export function AmountPage() {
         <span className="truncate font-bold">{name}</span>
         <span className="truncate text-[13px] text-ink-muted">{upi}</span>
       </span>
-      {contact?.trust === 'trusted' ? <Badge tone="safe">{t('pay.trusted')}</Badge> : null}
     </div>
   )
 
@@ -198,21 +297,86 @@ export function AmountPage() {
         </Link>
       </p>
     ) : null}
-    <Button size="lg" block disabled={!amount || tooMuch || paused} onClick={pay}>
-      {amount ? t('amount.pay', { amount: rupees(amount) }) : t('amount.enter')}
+    <Button
+      size="lg"
+      block
+      disabled={!amount || tooMuch || paused || busy}
+      onClick={pay}
+      icon={busy ? <Loader2 size={20} aria-hidden className="animate-spin" /> : undefined}
+    >
+      {busy ? t('amount.checkingNote') : amount ? t('amount.pay', { amount: rupees(amount) }) : t('amount.enter')}
     </Button>
+    {asking === 'new' ? <NewReceiverDialog name={name} upi={upi} amount={amount} onYes={afterNew} onNo={() => setAsking(null)} /> : null}
+    {asking === 'call' ? <OnCallDialog likely={micTaken} onYes={() => void start(true)} onNo={() => void start()} onClose={() => setAsking(null)} /> : null}
     </>
   )
 
-  const account = (
-    <div className="flex items-center gap-3 rounded-2xl bg-surface-soft px-4 py-3">
-      <span className="flex size-10 items-center justify-center rounded-xl bg-[linear-gradient(135deg,#1d6fd8,#0b3f8f)] text-xs font-extrabold text-white">SBI</span>
-      <span className="flex flex-1 flex-col">
-        <span className="text-sm font-bold">{t('amount.from', { last4: acct.last4 })}</span>
-        <span className={cn('text-[13px]', tooMuch ? 'font-semibold text-danger-600' : 'text-ink-muted')}>
-          {tooMuch ? t('amount.tooMuch') : t('amount.balance', { amount: rupees(acct.balance, { paise: true }) })}
-        </span>
+  const noteField = (
+    <div className="flex flex-col gap-2">
+      <label htmlFor="pay-note" className="text-sm font-bold">
+        {t('amount.note')}
+      </label>
+      <span
+        className={cn(
+          'flex h-13 items-center gap-1 rounded-2xl border bg-white pr-1.5 pl-4 focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-100',
+          noteError ? 'border-danger-600' : 'border-line',
+        )}
+      >
+        <input
+          id="pay-note"
+          value={note}
+          maxLength={120}
+          autoComplete="off"
+          onChange={(e) => {
+            setNote(e.target.value)
+            setNoteError(null)
+          }}
+          aria-invalid={noteError ? true : undefined}
+          aria-describedby="pay-note-help"
+          placeholder={hearing ? t('guardian.listening') : t('amount.notePlaceholder')}
+          className="h-full min-w-0 flex-1 border-0 bg-transparent text-base outline-none"
+        />
+        {canListen() ? (
+          <button
+            type="button"
+            aria-label={t('amount.noteSpeak')}
+            aria-pressed={hearing}
+            onClick={() => void speakNote()}
+            className={cn('flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border-0', hearing ? 'bg-danger text-white' : 'bg-blue-100 text-blue-600')}
+          >
+            <Mic size={20} aria-hidden />
+          </button>
+        ) : null}
       </span>
+      <span id="pay-note-help" role={noteError ? 'alert' : undefined} className={cn('text-[13px] leading-[19px]', noteError ? 'font-semibold text-danger-600' : 'text-ink-muted')}>
+        {noteError === 'secret' ? t('notice.secret') : noteError === 'distress' ? t('notice.distress') : noteError ? t('amount.noteShort') : amount && guarded ? t('amount.willAsk') : t(canListen() ? 'amount.noteHelp' : 'amount.noteHelpType')}
+      </span>
+    </div>
+  )
+
+  const connected = PAY_APPS.filter((a) => apps.upi[a.id])
+  const payFrom = (
+    <div className="flex flex-col gap-2">
+      <label htmlFor="pay-from" className="text-sm font-bold">
+        {t('amount.payFrom')}
+      </label>
+      <select id="pay-from" value={from} onChange={(e) => setFrom(e.target.value)} className="h-13 w-full rounded-2xl border border-line bg-white px-4 text-base font-semibold text-ink outline-none focus:border-blue-500">
+        {acct.accounts.map((a) => (
+          <option key={a.id} value={`bank:${a.id}`}>
+            {bankOf(a.bankCode).label} ••{a.last4}
+          </option>
+        ))}
+        {connected.map((a) => (
+          <option key={a.id} value={`app:${a.id}`}>
+            {a.name || t('apps.other')} · {apps.upi[a.id]}
+          </option>
+        ))}
+      </select>
+      {tooMuch ? (
+        <span role="alert" className="text-[13px] font-semibold text-danger-600">
+          {t('amount.tooMuch')}
+        </span>
+      ) : null}
     </div>
   )
 
@@ -229,8 +393,10 @@ export function AmountPage() {
             ₹{grouped(text)}
           </output>
         </div>
+        <ScamLabel info={info} />
+        {noteField}
+        {payFrom}
         <LiveCheck result={result} amount={amount} compact />
-        {account}
         <div className="grid grid-cols-3 gap-2" role="group" aria-label={t('amount.keypad')}>
           {['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'del'].map((k) => (
             <button
@@ -255,6 +421,7 @@ export function AmountPage() {
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(340px,0.9fr)]">
         <Card padding="lg" className="flex flex-col gap-5">
           {receiver}
+          <ScamLabel info={info} />
           <label className="flex flex-col gap-2">
             <span className="text-sm font-bold">{t('amount.label')}</span>
             <span className="flex items-center gap-2 rounded-2xl border border-line bg-white px-5 py-3 focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-100">
@@ -281,17 +448,8 @@ export function AmountPage() {
               </button>
             ))}
           </div>
-          <label className="flex flex-col gap-2">
-            <span className="text-sm font-bold">{t('amount.note')}</span>
-            <input
-              value={note}
-              maxLength={50}
-              onChange={(e) => setNote(e.target.value)}
-              placeholder={t('amount.notePlaceholder')}
-              className="h-12 rounded-2xl border border-line bg-white px-4 text-base outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
-            />
-          </label>
-          {account}
+          {noteField}
+          {payFrom}
           {payButton}
         </Card>
         <div className="flex flex-col gap-6">

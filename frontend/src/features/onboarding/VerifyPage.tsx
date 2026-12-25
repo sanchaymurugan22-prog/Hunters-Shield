@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import { BackLink, Button, IconTile, StepProgress } from '../../components/ui'
 import { getAuthClient } from '../account/auth'
-import { updateSession, useSession } from '../session/session'
+import { getSession, setupStep, updateSession, useSession } from '../session/session'
 import { readDraft } from './draft'
 
 const RESEND_AFTER = 42
@@ -39,20 +39,20 @@ export function VerifyPage() {
     setChecking(false)
     if (!ok) return setNotYet(true)
     updateSession({ verified: true })
-    void navigate('/setup/about-you', { replace: true })
+    void navigate(setupStep(getSession()), { replace: true })
   }
 
   return (
     <div className="flex flex-col gap-7">
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-4 pr-[124px] lg:pr-0">
         <BackLink to="/signup" />
-        <StepProgress step={2} total={4} />
+        <StepProgress step={2} total={5} />
       </div>
       <IconTile size="lg" className="size-18 rounded-[22px]">
         <MailCheck size={34} />
       </IconTile>
       <div className="flex flex-col gap-2">
-        <h1 className="m-0 text-[28px] font-extrabold">{t('verify.title')}</h1>
+        <h1 className="m-0 text-[28px] font-extrabold">{t('confirmEmail.title')}</h1>
         <p className="m-0 text-[15px] leading-[22px] text-ink-muted">
           {client.mode === 'cloud' ? t('verify.linkSent') : t('verify.deviceBody')} <strong className="text-ink">{email}</strong>.{' '}
           <Link to="/signup" className="font-semibold text-blue-600 no-underline">

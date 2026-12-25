@@ -4,12 +4,11 @@ import {
   Bell,
   ChevronRight,
   CircleCheck,
-  Eye,
-  EyeOff,
+  Landmark,
   LifeBuoy,
   MessageCircle,
   Plus,
-  QrCode,
+  ScanLine,
   ScanSearch,
   Search,
   ShieldCheck,
@@ -24,10 +23,12 @@ import { Avatar, ButtonLink, Card, HeroCard } from '../../components/ui'
 import { cn } from '../../lib/cn'
 import { localeFor, partOfDay, rupees, shortDateTime } from '../../lib/format'
 import { initials } from '../../lib/initials'
-import { CONTACTS, SAMPLE_MONTH } from '../../lib/sample'
+import { SAMPLE_MONTH } from '../../lib/sample'
+import { DEMO_UID } from '../account/ledger'
 import { useAccount } from '../account/useAccount'
 import { useIsLaptop } from '../../lib/useMediaQuery'
 import { VoiceBar } from '../voice/VoiceBar'
+import { usePeople } from './people'
 import { PaymentAmount, PaymentAvatar, PaymentRow, StatusBadge } from './PaymentRow'
 
 interface Action {
@@ -39,7 +40,7 @@ interface Action {
 
 const ACTIONS: Action[] = [
   { key: 'payContact', to: '/pay', icon: UserPlus, tone: 'from-[#3b6bf0] to-[#6d28d9] shadow-[0_10px_20px_-8px_rgb(59_107_240/0.6)]' },
-  { key: 'scanQr', to: '/scan', icon: QrCode, tone: 'from-[#ffa23a] to-[#f2600c] shadow-[0_10px_20px_-8px_rgb(242_96_12/0.6)]' },
+  { key: 'balance', to: '/balance', icon: Landmark, tone: 'from-[#ffa23a] to-[#f2600c] shadow-[0_10px_20px_-8px_rgb(242_96_12/0.6)]' },
   { key: 'payUpi', to: '/pay?by=upi', icon: AtSign, tone: 'from-[#8b5cf6] to-[#5b21b6] shadow-[0_10px_20px_-8px_rgb(109_40_217/0.6)]' },
   { key: 'receive', to: '/receive', icon: ArrowDownToLine, tone: 'from-[#22c55e] to-[#0b7a3b] shadow-[0_10px_20px_-8px_rgb(18_161_80/0.6)]' },
   { key: 'scamCheck', to: '/scanner', icon: ScanSearch, tone: 'from-[#1e3a8a] to-[#0a1a3f] shadow-[0_10px_20px_-8px_rgb(10_26_63/0.55)]' },
@@ -66,60 +67,29 @@ function NotificationsButton() {
   )
 }
 
-/** The balance rolls into place, digit by digit. Screen readers get it as one number. */
-function RollingAmount({ text }: { text: string }) {
-  return (
-    <>
-      <span className="sr-only">{text}</span>
-      <span aria-hidden className="inline-flex overflow-hidden py-1">
-        {[...text].map((ch, i) => (
-          <span key={`${i}${ch}`} className="roll" style={{ animationDelay: `${i * 45}ms` }}>
-            {ch}
-          </span>
-        ))}
-      </span>
-    </>
-  )
-}
-
-/** The dark balance card. On laptop it also holds the four main payment actions. */
-function BalanceHero({ withActions }: { withActions: boolean }) {
+/** The dark card on top: one tap to scan and pay. The balance is behind "Check balance" and a UPI PIN. */
+function ScanHero({ withActions }: { withActions: boolean }) {
   const { t } = useTranslation()
-  const [hidden, setHidden] = useState(false)
-  const account = useAccount()
   return (
     <HeroCard className="flex flex-col gap-4 p-5 lg:gap-5 lg:p-7">
-      <div className="flex items-center justify-between gap-3">
-        <span className="inline-flex items-center gap-2 rounded-full bg-[rgb(29_78_216/0.25)] py-1.5 pr-3 pl-2 text-[13px] font-bold text-[#dde3ff]">
-          <ShieldCheck size={16} aria-hidden />
-          {t('shell.protectionOn')}
+      <span className="inline-flex items-center gap-2 self-start rounded-full bg-[rgb(29_78_216/0.25)] py-1.5 pr-3 pl-2 text-[13px] font-bold text-[#dde3ff]">
+        <ShieldCheck size={16} aria-hidden />
+        {t('shell.protectionOn')}
+      </span>
+      <Link to="/scan" className="press flex items-center gap-4 text-white no-underline lg:gap-6">
+        <span className="relative flex size-20 shrink-0 items-center justify-center rounded-[24px] bg-[linear-gradient(145deg,#ffa23a,#f2600c)] shadow-[0_16px_32px_-12px_rgb(242_96_12/0.75)] lg:size-24">
+          <ScanLine size={42} aria-hidden />
         </span>
-        <span className="text-[13px] text-[#a9b3d6] lg:text-sm">
-          <span className="hidden lg:inline">{account.bank.name} </span>
-          <span className="lg:hidden">{account.bank.label} </span>••{account.last4}
+        <span className="flex min-w-0 flex-1 flex-col gap-1">
+          <span className="font-display text-[28px] leading-8 font-extrabold lg:text-[34px] lg:leading-10">{t('home.scanPay')}</span>
+          <span className="text-sm leading-5 text-[#c7d2fe]">{t('home.scanPayBody')}</span>
         </span>
-      </div>
-      <div className="flex flex-col gap-1">
-        <span className="text-[13px] text-[#a9b3d6] lg:text-sm">{t('home.balance')}</span>
-        <div className="flex items-center gap-2.5">
-          <span className="font-money text-[38px] leading-none font-semibold tracking-tight lg:text-[50px]" aria-live="polite">
-            {hidden ? '₹ ••••••' : account.ready ? <RollingAmount text={rupees(account.balance, { paise: true })} /> : '₹ …'}
-          </span>
-          <button
-            type="button"
-            onClick={() => setHidden((h) => !h)}
-            aria-label={hidden ? t('home.showBalance') : t('home.hideBalance')}
-            aria-pressed={hidden}
-            className="inline-flex cursor-pointer rounded-lg border-0 bg-transparent p-2 text-[#c7d2fe] hover:text-white"
-          >
-            {hidden ? <Eye size={20} aria-hidden /> : <EyeOff size={20} aria-hidden />}
-          </button>
-        </div>
-        <span className="flex items-center gap-2 text-[13px] text-[#c7d2fe] lg:text-sm">
-          <span aria-hidden className="live-dot" />
-          {t('home.watching')}
-        </span>
-      </div>
+        <ChevronRight size={26} aria-hidden className="shrink-0 text-[#c7d2fe]" />
+      </Link>
+      <span className="flex items-center gap-2 text-[13px] text-[#c7d2fe] lg:text-sm">
+        <span aria-hidden className="live-dot" />
+        {t('home.watching')}
+      </span>
       {withActions ? (
         <div className="grid grid-cols-4 gap-2.5">
           {ACTIONS.slice(0, 4).map(({ key, to, icon: Icon }) => (
@@ -158,9 +128,17 @@ function QuickActions() {
 /** Share of payments by safety level, as a bar (phone) or ring (laptop). */
 function SafetySnapshot({ ring }: { ring: boolean }) {
   const { t, i18n } = useTranslation()
-  const { safe, warned, stopped, saved } = SAMPLE_MONTH
+  const { payments, uid } = useAccount()
+  const [thisMonth] = useState(() => new Date().toISOString().slice(0, 7))
+  // The demo account shows its sample month. Everyone else sees their own payments.
+  const own = payments.filter((p) => p.at.slice(0, 7) === thisMonth)
+  const count = (s: string) => own.filter((p) => p.status === s).length
+  const { month: which, safe, warned, stopped, saved } =
+    uid === DEMO_UID
+      ? SAMPLE_MONTH
+      : { month: thisMonth, safe: count('safe'), warned: count('warned'), stopped: count('stopped'), saved: own.filter((p) => p.status === 'stopped').reduce((n, p) => n + p.amount, 0) }
   const total = safe + warned + stopped
-  const month = new Date(`${SAMPLE_MONTH.month}-01`).toLocaleDateString(localeFor(i18n.resolvedLanguage ?? 'en'), { month: 'long' })
+  const month = new Date(`${which}-01`).toLocaleDateString(localeFor(i18n.resolvedLanguage ?? 'en'), { month: 'long' })
   const parts = [
     { key: 'safe', value: safe, color: '#12A150', bg: 'bg-safe' },
     { key: 'warned', value: warned, color: '#F2600C', bg: 'bg-caution' },
@@ -185,7 +163,7 @@ function SafetySnapshot({ ring }: { ring: boolean }) {
             <svg width="140" height="140" viewBox="0 0 140 140" role="img" aria-label={t('home.snapshotLabel', { safe, warned, stopped })}>
               <circle cx="70" cy="70" r={r} fill="none" stroke="#EEF1F6" strokeWidth="18" />
               {parts.map((p) => {
-                const len = (p.value / total) * c
+                const len = (p.value / Math.max(total, 1)) * c
                 const el = (
                   <circle
                     key={p.key}
@@ -248,13 +226,13 @@ function SafetySnapshot({ ring }: { ring: boolean }) {
   )
 }
 
-function TrustedPeople() {
+function People() {
   const { t } = useTranslation()
-  const people = CONTACTS.filter((c) => c.trust === 'trusted').slice(0, 4)
+  const people = usePeople().slice(0, 4)
   return (
     <Card className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
-        <h2 className="m-0 text-base font-extrabold">{t('home.trusted')}</h2>
+        <h2 className="m-0 text-base font-extrabold">{t('home.people')}</h2>
         <Link to="/pay" className="text-sm font-semibold text-blue-600 no-underline">
           {t('home.seeAll')}
         </Link>
@@ -421,11 +399,11 @@ function PhoneHome() {
         </div>
         <NotificationsButton />
       </header>
-      <BalanceHero withActions={false} />
+      <ScanHero withActions={false} />
       <QuickActions />
       <VoiceBar />
       <SafetySnapshot ring={false} />
-      <TrustedPeople />
+      <People />
       <RecentPhone />
     </div>
   )
@@ -467,11 +445,11 @@ function LaptopHome() {
         </ButtonLink>
       </header>
       <div className="grid grid-cols-[repeat(auto-fit,minmax(380px,1fr))] gap-6">
-        <BalanceHero withActions />
+        <ScanHero withActions />
         <SafetySnapshot ring />
       </div>
       <div className="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-6">
-        <TrustedPeople />
+        <People />
         <GuardianChecks />
         <SafetyTools />
       </div>

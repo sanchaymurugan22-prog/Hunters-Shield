@@ -77,6 +77,28 @@ describe('practice account and payments', () => {
     await assertFails(batch.commit())
   })
 
+  it('lets someone link a second bank and pay from it, taking only that balance', async () => {
+    await seedAccount('meena')
+    const db = verifiedAs('meena')
+    const more = (bank: string) => doc(db, 'accounts', 'meena', 'more', bank)
+    const fields = { bankCode: 'HDFC', last4: '8093', upiId: 'meena.8093@hshield' }
+    await assertFails(setDoc(more('HDFC'), { balancePaise: 90000000, ...fields }))
+    await assertFails(setDoc(more('MYBANK'), { balancePaise: 5000000, ...fields, bankCode: 'MYBANK' }))
+    await assertSucceeds(setDoc(more('HDFC'), { balancePaise: 5000000, ...fields }))
+    await assertFails(updateDoc(more('HDFC'), { balancePaise: 6000000 }))
+
+    const good = writeBatch(db)
+    good.set(doc(db, 'users', 'meena', 'payments', 'm1'), { ...payment(64000), account: 'HDFC' })
+    good.update(more('HDFC'), { balancePaise: increment(-64000), lastPaymentId: 'm1' })
+    await assertSucceeds(good.commit())
+
+    const wrongAccount = writeBatch(db)
+    wrongAccount.set(doc(db, 'users', 'meena', 'payments', 'm2'), { ...payment(64000), account: 'HDFC' })
+    wrongAccount.update(doc(db, 'accounts', 'meena'), { balancePaise: increment(-64000), lastPaymentId: 'm2' })
+    await assertFails(wrongAccount.commit())
+    await assertFails(getDoc(doc(verifiedAs('ravi'), 'accounts', 'meena', 'more', 'HDFC')))
+  })
+
   it('records a stopped scam without moving money', async () => {
     await seedAccount('meena')
     await assertSucceeds(setDoc(doc(verifiedAs('meena'), 'users', 'meena', 'payments', 'p4'), payment(4800000, 'stopped')))

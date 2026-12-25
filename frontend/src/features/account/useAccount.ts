@@ -1,6 +1,6 @@
 import { BANKS, SAMPLE_UPI_ID, SAMPLE_USER } from '../../lib/sample'
 import { useSession } from '../session/session'
-import { useLedger } from './ledger'
+import { accountsOf, useLedger } from './ledger'
 
 /** Everything the money screens show about the person's account, with safe fallbacks while it loads. */
 export function useAccount() {
@@ -18,5 +18,10 @@ export function useAccount() {
     upiId: profile?.upiId ?? SAMPLE_UPI_ID,
     usualAmount: profile?.usualAmount,
     payments: ledger.payments,
+    /** Every linked account, the main one first. */
+    accounts: accountsOf(ledger),
+    uid: ledger.uid,
   }
 }
+
+export const bankOf = (code?: string) => BANKS.find((b) => b.code === code) ?? BANKS[0]

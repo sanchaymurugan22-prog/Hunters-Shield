@@ -2,17 +2,16 @@ import { CircleCheck, MessageCircle } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useNavigate } from 'react-router'
-import { Button, ButtonLink, Card, StatusHero, Toggle } from '../../components/ui'
+import { Button, ButtonLink, Card, StatusHero } from '../../components/ui'
 import { rupees, timeOf } from '../../lib/format'
 import { WhyScore } from '../shield/WhyScore'
-import { readPayment, savePayment } from './draft'
+import { pinStep, readPayment, savePayment } from './draft'
 
 /** Amber: a short, plain warning, then the person decides. Nothing is blocked. */
 export function AmberWarningPage() {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const [draft] = useState(readPayment)
-  const [trust, setTrust] = useState(false)
   if (!draft?.result || !draft.at) return <Navigate to="/pay" replace />
   const { result } = draft
 
@@ -46,9 +45,6 @@ export function AmberWarningPage() {
             </li>
           ) : null}
         </ol>
-        <div className="rounded-2xl bg-surface-soft px-4">
-          <Toggle label={t('amber.saveTrusted', { name: draft.name })} checked={trust} onChange={setTrust} />
-        </div>
       </Card>
       <WhyScore result={result} />
       <div className="flex flex-col gap-3">
@@ -56,8 +52,8 @@ export function AmberWarningPage() {
           size="lg"
           block
           onClick={() => {
-            savePayment({ ...draft, trusted: trust })
-            void navigate('/pay/pin')
+            savePayment({ ...draft, cleared: true })
+            void navigate(pinStep(draft))
           }}
         >
           {t('amber.continue')}

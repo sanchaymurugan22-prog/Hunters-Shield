@@ -1,5 +1,5 @@
-import { CircleCheck, Clock, ListChecks, Mic, Phone, PhoneOff, ShieldAlert, Sparkles, Volume2 } from 'lucide-react'
-import { useEffect, useState, type FormEvent } from 'react'
+import { CircleCheck, Clock, House, ListChecks, Mic, Phone, PhoneOff, ShieldAlert, ShieldCheck, ShieldX, Sparkles, Volume2, VolumeX, X } from 'lucide-react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { Button, Card, StatusHero } from '../../components/ui'
@@ -7,17 +7,22 @@ import { cn } from '../../lib/cn'
 import { rupees } from '../../lib/format'
 import { PAYMENTS } from '../../lib/sample'
 import { useIsLaptop } from '../../lib/useMediaQuery'
-import { alertFamily, useFamily } from '../account/community'
+import { alertFamily, SCAM_FROM, useFamily, useReports } from '../account/community'
 import { CASE } from '../family/data'
-import { recordPayment } from '../account/ledger'
+import { DEMO_UID, recordPayment } from '../account/ledger'
+import { ScamLabel } from '../shield/ScamLabel'
 import { useAccount } from '../account/useAccount'
 import { guardianReply, type AgentStep, type GuardianTurn } from '../../lib/agents'
 import { checkInput } from '../../lib/guardrails'
 import { endCallNow } from '../../lib/native'
-import { canListen, listen, speak, stopSpeaking } from '../../lib/voice'
+import { canListen, listenClosely, speak, stopListening, stopSpeaking, type Heard } from '../../lib/voice'
+import { CallGate, type CallKind } from './CallGate'
+import { isTalking, useLiveCall } from './call'
+import { SCAM_SIGNS } from './score'
 import { WhyScore } from '../shield/WhyScore'
-import { readPayment, savePayment, type PaymentDraft } from './draft'
-import { guardianRules, type GuardianVerdict } from './guardianRules'
+import { FULL_CHECK_FROM } from './checks'
+import { pinStep, readPayment, savePayment, type PaymentDraft } from './draft'
+import { guardianRules, isScamStory, type GuardianVerdict } from './guardianRules'
 
 const FAMILY_PHONE = 'tel:+919876500011'
 
@@ -29,13 +34,23 @@ const DEMO: PaymentDraft = {
   result: { score: 94, level: 'red', reasons: PAYMENTS[0].reasons ?? [], good: [], scamSign: true },
   onCall: true,
   caller: CASE.caller,
+  check: 'big',
+  facts: { reports: 142, timesPaid: 0, usual: 8000 },
 }
 
-type Step = 'asking' | 'thinking' | 'answered' | 'callerAsked' | 'hungUp' | 'cleared'
+type Step = 'asking' | 'thinking' | 'cleared' | 'cancelled'
+
+/** After a stopped payment the app goes back to Home by itself. */
+const HOME_AFTER = 12_000
+
+/** A long silence or very fast speech can mean pressure. It only earns one more question: it is never proof. */
+const soundsPushed = (h: Heard) => h.pause > 6 || h.pace > 4.5
 
 /**
- * Red: Hunter Guardian steps in before the PIN. It puts the call on hold, asks the person
- * who wants the money and why, then asks the caller for official details. Scammers hang up.
+ * Hunter Guardian steps in before the PIN: for every payment of ₹5,000 or more, whoever it goes to, and for any
+ * payment with signs of a scam. It opens by itself, speaks, listens, and asks who wants the money and why.
+ * A real reason opens the PIN screen. A scam story cancels the payment and goes back to Home.
+ * On a call, the call has to be cut first, so the caller can't hear the check or tell the person what to say.
  * The conversation runs on the Gemini agent when the backend is reachable, and on the same rules in the
  * app when it is not. Guardian speaks its questions aloud and can listen to the answer.
  */
@@ -45,37 +60,70 @@ export function GuardianPage() {
   const laptop = useIsLaptop()
   const [draft] = useState(() => {
     const d = readPayment()
-    return d?.result?.level === 'red' ? d : DEMO
+    return d?.result && !d.reference && (d.result.level === 'red' || d.check) ? d : DEMO
   })
   const result = draft.result!
   /** A clear scam sign, or only an unusual payment that deserves a question? The words on screen differ. */
-  const sure = result.scamSign ?? true
+  const red = result.level === 'red'
+  /** The pretend call of the demo account and the Demo Control Panel. */
+  const acted = draft.caller === CASE.caller
+  // Being on a call is a reason to ask, not proof: friends call too.
+  const onlyCall = !acted && !!draft.onCall && !result.reasons.some((r) => r.key !== 'reportedCall' && SCAM_SIGNS.has(r.key))
+  const sure = red && !onlyCall && (result.scamSign ?? true)
   const arrest = sure && result.reasons.some((r) => r.key === 'authorityName' || r.key === 'reportedCall')
   const sample = t(arrest ? 'guardian.sampleAnswer' : 'guardian.sampleShop')
   const [answer, setAnswer] = useState('')
   /** What the agent looked up, by the turn it came before. */
   const [looked, setLooked] = useState<Record<number, AgentStep[]>>({})
-  const [turns, setTurns] = useState<GuardianTurn[]>(() => [{ role: 'guardian', text: t('guardian.question') }])
+  /** The question Guardian opens with. Everyone gets asked from ₹5,000, so a payment to family is asked kindly, not as a suspect. */
+  const opening = (lng?: string) =>
+    draft.onCall
+      ? t('guardian.callQuestion', { lng })
+      : sure || !draft.check
+      ? t('guardian.question', { lng })
+      : draft.check === 'split'
+        ? t('guardian.splitQuestion', { lng, sent: rupees(draft.sentToday ?? 0), name: draft.name, amount: rupees(draft.amount) })
+        : t('guardian.bigQuestion', { lng, name: draft.name, amount: rupees(draft.amount) })
+  // What they already wrote (or said) about the payment is the first answer.
+  const [turns, setTurns] = useState<GuardianTurn[]>(() => [
+    ...(draft.note
+      ? [
+          { role: 'guardian' as const, text: t('amount.noteAsk') },
+          { role: 'person' as const, text: draft.note },
+        ]
+      : []),
+    { role: 'guardian', text: opening() },
+  ])
+  const [first] = useState(turns.length - 1)
   const [step, setStep] = useState<Step>('asking')
   const [listening, setListening] = useState(false)
-  const [voiceOn, setVoiceOn] = useState(false)
+  const [voiceOn, setVoiceOn] = useState(true)
+  const voice = useRef(true)
+  /** The person started typing: stop taking over with the microphone. */
+  const typing = useRef(false)
+  const pushed = useRef(false)
   const lang = i18n.resolvedLanguage ?? 'en'
   const family = useFamily()
   const me = useAccount()
+  const info = useReports(draft.upi)
+  const isDemo = me.uid === DEMO_UID
   const [waitUntil, setWaitUntil] = useState<number | null>(null)
   const [now, setNow] = useState(() => Date.now())
   const english = i18n.resolvedLanguage === 'en'
 
+  // ---------- the call ----------
+  const live = useLiveCall()
+  /** The pretend call, or a call the person told us about, until it is cut. */
+  const [callOver, setCallOver] = useState(!(acted || draft.callTold))
+  const talking: CallKind | null = isTalking(live) ? (live.kind as CallKind) : !callOver ? (acted ? 'phone' : 'told') : null
+  /** They can't cut the call: the check goes on by typing, and we stay silent so the caller hears nothing. */
+  const [typeOnly, setTypeOnly] = useState(false)
+  const gate = talking && !typeOnly && step !== 'cancelled' && step !== 'cleared' ? talking : null
+  const quiet = useRef(!!talking)
   useEffect(() => {
-    if (step === 'answered' && draft.onCall) {
-      const timer = setTimeout(() => setStep('callerAsked'), 1200)
-      return () => clearTimeout(timer)
-    }
-    if (step === 'callerAsked') {
-      const timer = setTimeout(() => setStep('hungUp'), 2200)
-      return () => clearTimeout(timer)
-    }
-  }, [step, draft.onCall])
+    quiet.current = !!talking
+  }, [talking])
+  const wasOnCall = useRef(!!draft.onCall)
 
   useEffect(() => {
     if (!waitUntil) return
@@ -83,11 +131,80 @@ export function GuardianPage() {
     return () => clearInterval(timer)
   }, [waitUntil])
 
-  const say = (text: string) => {
-    if (voiceOn) speak(text, lang)
+  const alive = useRef(true)
+  const answerWith = useRef<(text: string) => void>(() => {})
+
+  const hear = async () => {
+    if (!canListen() || typing.current || !alive.current || quiet.current) return
+    setListening(true)
+    const heard = await listenClosely(lang)
+    if (!alive.current) return
+    setListening(false)
+    if (!heard) return
+    if (soundsPushed(heard)) pushed.current = true
+    answerWith.current(heard.text)
   }
 
-  useEffect(() => () => stopSpeaking(), [])
+  /** Speaks, then listens for the answer, like a person would. */
+  const say = (text: string, thenListen = false) => {
+    if (voice.current && !quiet.current) void speak(text, lang).then(() => (thenListen && voice.current ? hear() : undefined))
+  }
+
+  useEffect(() => {
+    alive.current = true
+    return () => {
+      alive.current = false
+      stopSpeaking()
+      stopListening()
+    }
+  }, [])
+
+  // The assistant starts by itself: it asks aloud, then listens. On a call it waits, silent, until the call is cut:
+  // the caller must not hear it, and during a call the phone gives us no microphone. Anyone who can't speak can type.
+  useEffect(() => {
+    if (talking) {
+      wasOnCall.current = true
+      stopSpeaking()
+      stopListening()
+      return
+    }
+    if (step !== 'asking') return
+    const last = turns[turns.length - 1]
+    let ask = last.text
+    // The call came during the check: ask about that call.
+    if (wasOnCall.current && !draft.onCall && !turns.some((x) => x.text === t('guardian.callQuestion'))) {
+      ask = t('guardian.callQuestion')
+      setTurns((all) => [...all, { role: 'guardian', text: ask }])
+    }
+    const timer = setTimeout(() => say(ask, true), 500)
+    return () => clearTimeout(timer)
+    // Only when a call starts or ends, and once when the screen opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [talking])
+
+  /** Saves the stopped payment (no money moves) and tells the family. */
+  const stopPayment = (talk: GuardianTurn[]) => {
+    // In the Android app this ends the scammer's call; on the website the person hangs up.
+    void endCallNow()
+    const at = new Date().toISOString()
+    // The stopped payment goes in the history; if it can't be saved, the person is still protected.
+    void recordPayment({
+      name: draft.name,
+      upi: draft.upi,
+      amount: draft.amount,
+      status: 'stopped',
+      score: result.score,
+      reasons: result.reasons,
+      label: 'guardianStopped',
+      note: draft.note,
+      at,
+    }).catch(() => {})
+    // Everyone who protects this person hears that a scam was stopped (no balance or account details).
+    void alertFamily('scamStopped', draft.amount, draft.name, family?.guardians.map((g) => g.to) ?? [], me.name).catch(() => {})
+    // Only ordinary answers go into the complaint: never a PIN, an OTP or something said in distress.
+    const said = talk.filter((x) => x.role === 'person' && checkInput(x.text) === null).map((x) => x.text)
+    savePayment({ ...draft, at, said, cleared: false })
+  }
 
   const send = async (text: string) => {
     const clean = text.trim()
@@ -105,87 +222,109 @@ export function GuardianPage() {
       say(reply)
       return setStep('asking')
     }
-    const ai = await guardianReply({
+    // Reported by enough people: whatever the reason sounds like, this one is a scam.
+    const known = Math.max(info.count, draft.facts?.reports ?? 0) >= SCAM_FROM
+    const ai = known ? null : await guardianReply({
       amount: draft.amount,
       payee: draft.name,
       score: result.score,
       reasons: result.reasons.map((r) => r.key),
       conversation,
       language: lang,
-      reports: draft.facts?.reports,
+      reports: Math.max(info.count, draft.facts?.reports ?? 0),
       times_paid: draft.facts?.timesPaid,
       usual_amount: draft.facts?.usual,
       unusual: result.unusual,
     })
     const notice = ai?.notice ?? local
-    let verdict: GuardianVerdict = ai?.verdict ?? guardianRules(answers, result.score)
+    let verdict: GuardianVerdict = known ? 'scam' : (ai?.verdict ?? guardianRules(answers, result.score))
+    // Asked only because of the amount, twice answered, and nothing worrying was said: let them pay.
+    const own = conversation.length - first
+    if (!red && verdict === 'ask' && !notice && own >= (!ai || ai.by === 'rules' ? 4 : 6) && !isScamStory(answers.join('. '))) verdict = 'safe'
     // A secret or a trick in the answer never clears a payment.
     if (notice && verdict === 'safe') verdict = 'ask'
+    // How it was said is only a small hint: one more calm question, once.
+    const hint = verdict === 'safe' && pushed.current
+    if (hint) {
+      verdict = 'ask'
+      pushed.current = false
+    }
     if (ai?.steps.length) setLooked((l) => ({ ...l, [conversation.length]: ai.steps }))
     const reply =
       notice && notice !== 'not_found' && !(notice === 'secret' && ai?.by === 'ai') && verdict !== 'scam'
         ? t(`notice.${notice}`)
-        : ai?.reply ?? t(verdict === 'scam' ? (draft.onCall ? 'guardian.reply' : 'guardian.replyNoCall') : verdict === 'safe' ? 'guardian.clearReply' : 'guardian.askMore')
+        : hint
+          ? t('guardian.calmQuestion')
+          : known
+            ? t('guardian.knownScam', { people: Math.max(info.count, draft.facts?.reports ?? 0).toLocaleString('en-IN') })
+            : ai?.reply ?? t(verdict === 'scam' ? 'guardian.replyNoCall' : verdict === 'safe' ? 'guardian.clearReply' : 'guardian.askMore')
     setTurns([...conversation, { role: 'guardian', text: reply }])
-    say(reply)
-    setStep(verdict === 'scam' ? 'answered' : verdict === 'safe' ? 'cleared' : 'asking')
+    say(reply, verdict === 'ask')
+    if (verdict === 'scam') {
+      stopPayment(conversation)
+      return setStep('cancelled')
+    }
+    setStep(verdict === 'safe' ? 'cleared' : 'asking')
   }
+  useEffect(() => {
+    answerWith.current = (text) => void send(text)
+  })
 
-  const voiceAnswer = async () => {
-    setVoiceOn(true)
-    setListening(true)
-    const heard = await listen(lang)
-    setListening(false)
-    if (heard) void send(heard)
+  // Keep the newest answer, or the result, on screen.
+  const end = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (turns.length > first + 1) end.current?.scrollIntoView?.({ block: 'center', behavior: 'smooth' })
+  }, [turns.length, step, first])
+
+  const voiceAnswer = () => {
+    typing.current = false
+    stopSpeaking()
+    if (listening) return stopListening()
+    void hear()
   }
 
   const proceed = () => {
-    savePayment({ ...draft })
-    void navigate('/pay/pin', { replace: true })
+    savePayment({ ...draft, cleared: true, callOk: !!talking })
+    void navigate(pinStep(draft), { replace: true })
   }
   const onSubmit = (e: FormEvent) => {
     e.preventDefault()
     void send(answer)
   }
-  // Only ordinary answers go into the complaint: never a PIN, an OTP or something said in distress.
-  const said = turns.filter((x) => x.role === 'person' && checkInput(x.text) === null).map((x) => x.text)
   const cancel = () => {
-    // In the Android app this ends the scammer's call; on the website the person hangs up.
-    void endCallNow()
-    const at = new Date().toISOString()
-    // The stopped payment goes in the history (no money moves); if it can't be saved, the person is still protected.
-    void recordPayment({
-      name: draft.name,
-      upi: draft.upi,
-      amount: draft.amount,
-      status: 'stopped',
-      score: result.score,
-      reasons: result.reasons,
-      label: 'guardianStopped',
-      at,
-    }).catch(() => {})
-    // Everyone who protects this person hears that a scam was stopped (no balance or account details).
-    void alertFamily('scamStopped', draft.amount, draft.name, family?.guardians.map((g) => g.to) ?? [], me.name).catch(() => {})
-    savePayment({ ...draft, at, said })
+    // They changed their mind about an ordinary payment: nothing to report.
+    if (!red) {
+      if (talking) void endCallNow()
+      return void navigate('/', { replace: true })
+    }
+    stopPayment(turns)
     void navigate('/pay/stopped', { replace: true })
   }
+  useEffect(() => {
+    if (step !== 'cancelled') return
+    const timer = setTimeout(() => void navigate('/', { replace: true }), HOME_AFTER)
+    return () => clearTimeout(timer)
+  }, [step, navigate])
+  const wasOver = !!draft.onCall && !talking && step !== 'cancelled'
   const left = waitUntil ? Math.max(0, waitUntil - now) : 0
   const mm = `${String(Math.floor(left / 60000)).padStart(2, '0')}:${String(Math.floor((left % 60000) / 1000)).padStart(2, '0')}`
 
-  // Only when there really is a call: a website can't see calls, so it never pretends to.
-  const callCard = draft.onCall ? (
-    <div className={cn('flex items-center gap-3 rounded-2xl px-4 py-3', step === 'hungUp' ? 'bg-white/10' : 'bg-danger/90')}>
+  // Only while there really is a call (or the demo's pretend one).
+  const callCard = talking ? (
+    <div className="flex shrink-0 items-center gap-3 rounded-2xl bg-danger px-4 py-3">
       <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white/15">
-        {step === 'hungUp' ? <PhoneOff size={20} aria-hidden /> : <Phone size={20} aria-hidden />}
+        <Phone size={20} aria-hidden />
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="truncate text-sm font-bold">{draft.caller ? t('guardian.call', { number: draft.caller }) : t('guardian.callUnknown')}</span>
-        {draft.caller === CASE.caller ? <span className="truncate text-xs opacity-85">{t('guardian.callInfo', { count: 14 })}</span> : null}
-      </span>
-      <span className="rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-extrabold tracking-wide">
-        {step === 'hungUp' ? t('guardian.ended') : t('guardian.hold')}
+        <span className="truncate text-xs opacity-85">{acted ? t('guardian.callInfo', { count: 14 }) : t('onCall.dontRead')}</span>
       </span>
     </div>
+  ) : wasOver ? (
+    <p role="status" className="m-0 flex shrink-0 items-center gap-2 self-start rounded-full bg-[#34d399]/20 px-4 py-2 text-sm font-bold text-[#7ee2b0]">
+      <PhoneOff size={16} aria-hidden />
+      {t('onCall.ended')}
+    </p>
   ) : null
 
   const bubble = (turn: GuardianTurn, i: number) =>
@@ -206,8 +345,8 @@ export function GuardianPage() {
           <Sparkles size={18} aria-hidden />
         </span>
         <div className="flex flex-col gap-1 rounded-2xl rounded-tl-md bg-white/12 px-4 py-3">
-          <span className={cn(i === 0 ? 'text-[17px] font-semibold' : 'text-[15px]')}>{turn.text}</span>
-          {i === 0 && !english ? <span lang="en" className="text-[13px] opacity-75">Who asked you to send this money, and why?</span> : null}
+          <span className={cn(i === first ? 'text-[17px] font-semibold' : 'text-[15px]')}>{turn.text}</span>
+          {i === first && !english ? <span lang="en" className="text-[13px] opacity-75">{opening('en')}</span> : null}
         </div>
       </div>
       </div>
@@ -222,22 +361,10 @@ export function GuardianPage() {
     <div className="flex flex-col gap-3" aria-live="polite">
       {turns.map(bubble)}
       {step === 'thinking' ? <span className="ml-11 text-sm text-[#c7d2fe]">{t('guardian.thinking')}</span> : null}
-      {step === 'callerAsked' || step === 'hungUp' ? (
-        <div className="rounded-2xl border border-white/15 bg-white/6 px-4 py-3">
-          <span className="text-[11px] font-extrabold tracking-wide text-[#ffd29a]">{t('guardian.toCaller')}</span>
-          <p className="m-0 mt-1 text-sm">“{t('guardian.callerLine')}”</p>
-        </div>
-      ) : null}
-      {step === 'hungUp' ? (
-        <p role="status" className="m-0 flex items-center gap-2 self-center rounded-full bg-[#34d399]/20 px-4 py-2 text-sm font-bold text-[#7ee2b0]">
-          <PhoneOff size={16} aria-hidden />
-          {t('guardian.hungUp')}
-        </p>
-      ) : null}
       {step === 'cleared' ? (
         <div role="status" className="flex flex-col gap-3 rounded-2xl bg-[#34d399]/15 p-4">
           <span className="flex items-center gap-2 font-bold text-[#7ee2b0]">
-            <CircleCheck size={18} aria-hidden />
+            <CircleCheck size={18} aria-hidden className="shrink-0" />
             {t('guardian.cleared')}
           </span>
           <Button variant="safe" onClick={proceed}>
@@ -245,9 +372,24 @@ export function GuardianPage() {
           </Button>
         </div>
       ) : null}
+      {step === 'cancelled' ? (
+        <div role="status" className="flex flex-col gap-3 rounded-2xl bg-white p-5 text-ink">
+          <span className="flex items-center gap-2.5 text-lg font-extrabold text-danger-600">
+            <ShieldX size={24} aria-hidden />
+            {t('guardian.cancelled')}
+          </span>
+          <p className="m-0 text-[15px] leading-[22px]">{t('guardian.cancelledBody', { amount: rupees(draft.amount) })}</p>
+          <Button size="lg" block icon={<House size={18} aria-hidden />} onClick={() => void navigate('/', { replace: true })}>
+            {t('guardian.goHome')}
+          </Button>
+          <Button variant="secondary" block onClick={() => void navigate('/pay/stopped', { replace: true })}>
+            {t('guardian.seeWhy')}
+          </Button>
+        </div>
+      ) : null}
       {step === 'asking' ? (
         <form onSubmit={onSubmit} className="flex flex-col gap-2">
-          {turns.length === 1 ? (
+          {isDemo && red && turns.length === first + 1 ? (
             <button
               type="button"
               onClick={() => void send(sample)}
@@ -259,7 +401,11 @@ export function GuardianPage() {
           <div className="flex items-center gap-2 rounded-2xl border border-white/20 bg-white/8 p-1.5 pl-4">
             <input
               value={answer}
-              onChange={(e) => setAnswer(e.target.value)}
+              onChange={(e) => {
+                setAnswer(e.target.value)
+                typing.current = true
+                stopListening()
+              }}
               aria-label={t('guardian.answerLabel')}
               placeholder={listening ? t('guardian.listening') : t('guardian.answerLabel')}
               className="min-w-0 flex-1 border-0 bg-transparent text-[15px] text-white outline-none placeholder:text-white/55"
@@ -269,7 +415,7 @@ export function GuardianPage() {
                 type="button"
                 aria-label={t('guardian.speak')}
                 aria-pressed={listening}
-                onClick={() => void voiceAnswer()}
+                onClick={voiceAnswer}
                 className={cn('flex size-10 cursor-pointer items-center justify-center rounded-xl border-0 text-white', listening ? 'bg-danger' : 'bg-white/15')}
               >
                 <Mic size={20} aria-hidden />
@@ -280,21 +426,52 @@ export function GuardianPage() {
               aria-label={t('guardian.readAloud')}
               aria-pressed={voiceOn}
               onClick={() => {
+                voice.current = !voiceOn
+                setVoiceOn(!voiceOn)
+                if (voiceOn) return stopSpeaking()
                 const last = [...turns].reverse().find((x) => x.role === 'guardian')
-                setVoiceOn(true)
-                if (last) speak(last.text, lang)
+                if (last) say(last.text)
               }}
               className="flex size-10 cursor-pointer items-center justify-center rounded-xl border-0 bg-white/15 text-white"
             >
-              <Volume2 size={20} aria-hidden />
+              {voiceOn ? <Volume2 size={20} aria-hidden /> : <VolumeX size={20} aria-hidden />}
             </button>
           </div>
+          <span className="px-1 text-[13px] text-[#c7d2fe]" role={listening ? 'status' : undefined}>
+            {t(listening ? 'guardian.listeningNow' : canListen() ? 'guardian.speakOrType' : 'guardian.typeOnly')}
+          </span>
         </form>
       ) : null}
+      <div ref={end} />
     </div>
   )
 
-  const risk = (
+  const gateCard = gate ? (
+    <CallGate
+      kind={gate}
+      onCut={async () => {
+        if (acted) {
+          setCallOver(true)
+          return true
+        }
+        return endCallNow()
+      }}
+      onOver={() => setCallOver(true)}
+      onType={() => setTypeOnly(true)}
+      onCancel={cancel}
+    />
+  ) : null
+
+  const risk = !red ? (
+    <section className="flex shrink-0 flex-col gap-2 rounded-[24px] border border-white/12 bg-white/8 p-5">
+      <span className="flex items-center gap-2 font-extrabold">
+        <ShieldCheck size={20} aria-hidden className="shrink-0 text-[#7ee2b0]" />
+        {t(draft.onCall ? 'onCall.tag' : draft.check === 'light' ? 'guardian.noteTag' : 'guardian.everyone', { amount: rupees(FULL_CHECK_FROM) })}
+      </span>
+      <p className="m-0 text-sm leading-[21px] text-[#c7d2fe]">{t(draft.onCall ? 'onCall.tagBody' : 'guardian.everyoneBody')}</p>
+      <p className="m-0 rounded-2xl bg-white/10 px-3.5 py-2.5 text-sm font-semibold">{t('guardian.ruleOther')}</p>
+    </section>
+  ) : (
     <StatusHero tone="danger" className="flex shrink-0 flex-col gap-3">
       <div className="flex items-center gap-4">
         <span className="font-display flex size-18 shrink-0 items-center justify-center rounded-full border-[6px] border-white/85 text-[28px] font-extrabold">
@@ -316,14 +493,14 @@ export function GuardianPage() {
 
   const actions = (
     <div className="flex flex-col gap-3">
-      <Button size="lg" variant="danger" block icon={<PhoneOff size={20} aria-hidden />} onClick={cancel}>
-        {t(draft.onCall ? 'guardian.cut' : 'guardian.cancel')}
+      <Button size="lg" variant={red ? 'danger' : 'secondary'} block icon={talking === 'phone' ? <PhoneOff size={20} aria-hidden /> : <X size={20} aria-hidden />} onClick={cancel}>
+        {t(talking === 'phone' ? 'guardian.cut' : 'guardian.cancel')}
       </Button>
-      <a href={FAMILY_PHONE} className="inline-flex h-14 items-center justify-center gap-2 rounded-2xl border border-line bg-white text-base font-bold text-ink no-underline">
+      {isDemo ? <a href={FAMILY_PHONE} className="inline-flex h-14 items-center justify-center gap-2 rounded-2xl border border-line bg-white text-base font-bold text-ink no-underline">
         <Phone size={20} aria-hidden />
         {t('guardian.callFamily', { name: 'Arjun' })}
-      </a>
-      {waitUntil ? (
+      </a> : null}
+      {!red ? null : waitUntil ? (
         <p role="status" className="m-0 flex items-center justify-center gap-2 rounded-2xl bg-surface-soft px-4 py-3 text-sm font-semibold">
           <Clock size={18} aria-hidden className="text-caution-600" />
           {t('guardian.waiting', { time: mm })}
@@ -356,10 +533,15 @@ export function GuardianPage() {
       <div className="bg-mesh-dark fixed inset-0 z-40 flex flex-col gap-4 overflow-y-auto px-5 pt-5 pb-8 text-white">
         {callCard}
         {header}
-        {conversation}
-        {risk}
-        <WhyScore result={result} />
-        <Card className="text-ink">{actions}</Card>
+        <ScamLabel info={info} className="shrink-0" />
+        {gateCard ?? conversation}
+        {step === 'cancelled' || gate ? null : (
+          <>
+            {risk}
+            {red ? <WhyScore result={result} /> : null}
+            <Card className="text-ink">{actions}</Card>
+          </>
+        )}
       </div>
     )
   }
@@ -371,14 +553,15 @@ export function GuardianPage() {
           {header}
           <section className="flex flex-col gap-4 rounded-[28px] border border-white/12 bg-white/5 p-6 backdrop-blur-md">
             <span className="text-xs font-bold text-[#a9b3d6]">{t('guardian.speaking')}</span>
-            {conversation}
+            {gateCard ?? conversation}
           </section>
         </div>
         <aside className="flex flex-col gap-4">
           {callCard}
+          <ScamLabel info={info} />
           {risk}
-          <WhyScore result={result} />
-          <Card className="text-ink">{actions}</Card>
+          {red ? <WhyScore result={result} /> : null}
+          {step === 'cancelled' || gate ? null : <Card className="text-ink">{actions}</Card>}
         </aside>
       </div>
     </div>

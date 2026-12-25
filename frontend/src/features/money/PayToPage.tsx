@@ -1,27 +1,20 @@
-import { CircleAlert, CircleCheck, Info, MessageCircle, Search, ShieldAlert, ShieldCheck, UserRound } from 'lucide-react'
+import { CircleAlert, CircleCheck, Info, MessageCircle, Search, ShieldCheck, UserRound } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useSearchParams } from 'react-router'
-import { Avatar, Badge, Button, Card, PageHeader, Segmented, TextField } from '../../components/ui'
-import { CONTACTS, type Contact } from '../../lib/sample'
+import { Avatar, Button, Card, PageHeader, Segmented, TextField } from '../../components/ui'
+import { useReports, type ReportInfo } from '../account/community'
 import { isMobile, normaliseMobile } from '../onboarding/validation'
-import { checkReceiver, searchContacts, type ReceiverCheck } from './upi'
+import { ScamLabel } from '../shield/ScamLabel'
+import { usePeople } from './people'
+import { checkReceiver, type ReceiverCheck } from './upi'
 
 type Mode = 'contact' | 'upi' | 'phone'
 
 const amountLink = (upi: string) => `/pay/amount?to=${encodeURIComponent(upi)}`
 
-function TrustBadge({ contact }: { contact: Contact }) {
-  const { t } = useTranslation()
-  return contact.trust === 'trusted' ? (
-    <Badge tone="safe">{t('pay.trusted')}</Badge>
-  ) : (
-    <Badge tone="caution">{t('pay.paidOnce')}</Badge>
-  )
-}
-
 /** What we found out about the UPI ID being typed, shown as soon as it looks complete. */
-function ReceiverResult({ check }: { check: ReceiverCheck }) {
+function ReceiverResult({ check, info }: { check: ReceiverCheck; info: ReportInfo }) {
   const { t } = useTranslation()
   if (check.kind === 'empty') return null
   if (check.kind === 'invalid')
@@ -37,25 +30,14 @@ function ReceiverResult({ check }: { check: ReceiverCheck }) {
         <span className="flex flex-1 flex-col">
           <span className="font-bold">{check.contact.name}</span>
           <span className="text-[13px] text-safe-700">
-            {t('pay.nameMatches')} · {t(check.contact.trust === 'trusted' ? 'pay.trusted' : 'pay.paidOnce')}
-            <span className="hidden lg:inline"> · {t('pay.timesPaid', { count: check.contact.timesPaid })}</span>
+            {check.contact.upi}
           </span>
         </span>
         <CircleCheck size={22} aria-hidden className="text-safe-600" />
       </div>
     )
-  if (check.kind === 'reported')
-    return (
-      <div role="alert" className="flex items-center gap-3 rounded-2xl border border-[rgb(220_38_38/0.3)] bg-danger-100 p-3.5">
-        <span className="bg-danger flex size-11 shrink-0 items-center justify-center rounded-full text-white">
-          <ShieldAlert size={22} aria-hidden />
-        </span>
-        <span className="flex flex-1 flex-col">
-          <span className="font-bold text-danger-700">{t('pay.reportedTitle')}</span>
-          <span className="text-[13px] text-danger-700">{t('pay.reportedBody', { count: check.reports })}</span>
-        </span>
-      </div>
-    )
+  if (info.count) return <ScamLabel info={info} />
+  if (check.kind === 'reported') return null
   return (
     <div className="flex items-center gap-3 rounded-2xl border border-[rgb(242_96_12/0.25)] bg-caution-100 p-3.5">
       <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white text-caution-600">
@@ -71,11 +53,12 @@ function ReceiverResult({ check }: { check: ReceiverCheck }) {
 
 function RecentReceivers() {
   const { t } = useTranslation()
+  const people = usePeople().slice(0, 6)
   return (
     <section className="flex flex-col gap-1">
       <h2 className="m-0 mb-1 text-base font-extrabold">{t('pay.recent')}</h2>
       <ul className="m-0 list-none p-0">
-        {CONTACTS.filter((c) => c.name !== 'Arjun' && c.name !== 'Ravi Kumar').map((c) => (
+        {people.map((c) => (
           <li key={c.upi}>
             <Link to={amountLink(c.upi)} className="flex items-center gap-3 rounded-2xl px-1 py-2.5 text-ink no-underline hover:bg-surface-soft">
               <Avatar name={c.name} size="sm" className="size-10" />
@@ -83,7 +66,6 @@ function RecentReceivers() {
                 <span className="truncate font-bold">{c.name}</span>
                 <span className="truncate text-[13px] text-ink-muted">{c.upi}</span>
               </span>
-              <TrustBadge contact={c} />
             </Link>
           </li>
         ))}
@@ -93,13 +75,14 @@ function RecentReceivers() {
 }
 
 /** Laptop side panel: the three checks made on every receiver, for the one being typed. */
-function ChecksPanel({ check }: { check: ReceiverCheck }) {
+function ChecksPanel({ check, info }: { check: ReceiverCheck; info: ReportInfo }) {
   const { t } = useTranslation()
+  const people = usePeople().slice(0, 4)
   const known = check.kind === 'known' ? check.contact : null
   const stats = [
     { key: 'name', value: known ? t('pay.check.matches') : '—', good: !!known },
     { key: 'age', value: known ? t('pay.check.years', { count: known.upiAgeYears }) : '—', good: !!known },
-    { key: 'reports', value: check.kind === 'reported' ? String(check.reports) : known ? '0' : '—', good: check.kind !== 'reported' && !!known },
+    { key: 'reports', value: check.kind === 'empty' || check.kind === 'invalid' ? '—' : String(info.count), good: !info.count && !!known },
   ]
   return (
     <aside className="flex flex-col gap-6">
@@ -119,9 +102,9 @@ function ChecksPanel({ check }: { check: ReceiverCheck }) {
         </dl>
       </Card>
       <Card className="flex flex-col gap-4">
-        <h2 className="m-0 text-base font-extrabold">{t('home.trusted')}</h2>
+        <h2 className="m-0 text-base font-extrabold">{t('home.people')}</h2>
         <ul className="m-0 grid list-none grid-cols-4 gap-2 p-0">
-          {CONTACTS.filter((c) => c.trust === 'trusted').slice(0, 4).map((c) => (
+          {people.map((c) => (
             <li key={c.upi}>
               <Link to={amountLink(c.upi)} className="flex flex-col items-center gap-1.5 text-ink no-underline">
                 <Avatar name={c.name} />
@@ -154,7 +137,10 @@ export function PayToPage() {
   const [mobile, setMobile] = useState('')
   const [contactQuery, setContactQuery] = useState('')
   const check = checkReceiver(upi)
-  const canPayUpi = check.kind === 'known' || check.kind === 'new'
+  // A reported receiver is shown as a scam, but not blocked here: the check before the PIN decides.
+  const canPayUpi = check.kind === 'known' || check.kind === 'new' || check.kind === 'reported'
+  const info = useReports(mode === 'upi' && canPayUpi ? upi : '')
+  const people = usePeople().filter((p) => `${p.name} ${p.upi}`.toLowerCase().includes(contactQuery.trim().toLowerCase()))
   const mobileOk = isMobile(mobile)
 
   const onSubmit = (e: FormEvent) => {
@@ -194,7 +180,7 @@ export function PayToPage() {
                   />
                 </label>
                 <ul className="m-0 list-none p-0">
-                  {searchContacts(contactQuery).map((c) => (
+                  {people.map((c) => (
                     <li key={c.upi}>
                       <Link to={amountLink(c.upi)} className="flex items-center gap-3 rounded-2xl px-1 py-2.5 text-ink no-underline hover:bg-surface-soft">
                         <Avatar name={c.name} size="sm" className="size-10" />
@@ -202,7 +188,6 @@ export function PayToPage() {
                           <span className="truncate font-bold">{c.name}</span>
                           <span className="truncate text-[13px] text-ink-muted">{c.upi}</span>
                         </span>
-                        <TrustBadge contact={c} />
                       </Link>
                     </li>
                   ))}
@@ -222,7 +207,7 @@ export function PayToPage() {
                       onChange={(e) => setUpi(e.target.value)}
                     />
                     <div aria-live="polite">
-                      <ReceiverResult check={check} />
+                      <ReceiverResult check={check} info={info} />
                     </div>
                   </>
                 ) : (
@@ -252,7 +237,7 @@ export function PayToPage() {
           </p>
         </div>
         <div className="hidden lg:block">
-          <ChecksPanel check={check} />
+          <ChecksPanel check={check} info={info} />
         </div>
       </div>
     </div>

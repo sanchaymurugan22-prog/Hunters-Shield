@@ -4,22 +4,19 @@ import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 import { Button, ButtonLink, Card, ChipGroup, PageHeader, Segmented, TextField } from '../../components/ui'
 import { anchorEvidence } from '../../lib/agents'
-import { AlreadyReported, linkScammers, reportScam, saveEvidence, useScamList } from '../account/community'
+import { AlreadyReported, linkScammers, SCAM_FROM, reportScam, saveEvidence, useScamList } from '../account/community'
 import { fingerprint } from '../recovery/seal'
 
 type Target = 'phone' | 'upi' | 'link' | 'qr' | 'app'
 const KINDS = ['police', 'bank', 'care', 'job', 'other'] as const
 type Kind = (typeof KINDS)[number]
 
-/** Which label each kind of report shows on the list. */
-const TYPE_LABEL = { upi: 'upiArrest', link: 'siteKyc', phone: 'phoneCare', app: 'appTask', qr: 'qr' } as const
-
 /** Shown until the live Shared Scam List has reports. */
-const MOST_REPORTED: { count: number; what: string; type: string }[] = [
-  { count: 142, what: 'rbi.safe.acc@ybl', type: 'upiArrest' },
-  { count: 98, what: 'sbi-kyc-verify.in', type: 'siteKyc' },
-  { count: 76, what: '+91 70xxx x1180', type: 'phoneCare' },
-  { count: 41, what: '"Earn ₹5,000 daily" Telegram group', type: 'appTask' },
+const MOST_REPORTED: { count: number; what: string; target: Target; kind: Kind }[] = [
+  { count: 142, what: 'rbi.safe.acc@ybl', target: 'upi', kind: 'police' },
+  { count: 98, what: 'sbi-kyc-verify.in', target: 'link', kind: 'bank' },
+  { count: 76, what: '+91 70xxx x1180', target: 'phone', kind: 'care' },
+  { count: 41, what: '"Earn ₹5,000 daily" Telegram group', target: 'app', kind: 'job' },
 ]
 
 /** Report a scammer so everyone else gets warned. The person's name is never shown. */
@@ -40,7 +37,7 @@ export function ReportScamPage() {
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState<string | null>(null)
   const live = useScamList(6)
-  const shownList = live?.length ? live.map((r) => ({ count: r.count, what: r.shown, type: TYPE_LABEL[r.type] })) : MOST_REPORTED
+  const shownList = live?.length ? live.map((r) => ({ count: r.count, what: r.shown, target: r.type, kind: r.kind })) : MOST_REPORTED
   const fileRef = useRef<HTMLInputElement>(null)
 
   /** Turns the report into a small file and seals its fingerprint, so it can be proved later when it was made. */
@@ -171,7 +168,8 @@ export function ReportScamPage() {
                 <span className="font-display w-12 shrink-0 text-xl font-extrabold text-danger-600">{r.count}</span>
                 <span className="flex min-w-0 flex-col">
                   <span className="truncate text-sm font-bold">{r.what}</span>
-                  <span className="text-xs text-ink-muted">{t(`report2.type.${r.type}`)}</span>
+                  <span className="text-xs text-ink-muted">{t(`report2.target.${r.target}`)} · {t(`report2.kinds.${r.kind}`)}
+                    {r.count >= SCAM_FROM ? null : ` · ${t('scamLabel.notConfirmed')}`}</span>
                 </span>
               </li>
             ))}

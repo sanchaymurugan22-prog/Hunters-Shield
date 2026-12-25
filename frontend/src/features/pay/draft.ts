@@ -15,12 +15,24 @@ export interface PaymentDraft {
   facts?: { reports: number; timesPaid: number; usual: number }
   /** A phone call was going on: seen by the Android app, or acted out in the Demo Control Panel. */
   onCall?: boolean
+  /** They told us about the call themselves (the website can't see calls), so we wait until they say it is cut. */
+  callTold?: boolean
+  /** Checked while the call was still on, by typing: don't ask again at the PIN. */
+  callOk?: boolean
   /** The caller's number, when known. */
   caller?: string
   /** What the person told Guardian, in their own words, for the complaint. */
   said?: string[]
-  /** Set when the receiver was saved as trusted from the amber warning. */
-  trusted?: boolean
+  /** Which check it needs: the voice check for ₹5,000 or more, or when small payments to one person add up to that. */
+  check?: 'light' | 'big' | 'split'
+  /** Already sent to this person today, when that is why it is checked. */
+  sentToday?: number
+  /** Set once our check let it through. The PIN screen opens only then. */
+  cleared?: boolean
+  /** The linked bank account that pays. */
+  account?: string
+  /** Pay with a connected app instead: our check first, then that app asks for its own PIN. */
+  app?: { id: string; name: string; upi: string }
   /** UPI reference number once the bank confirms. */
   reference?: string
   at?: string
@@ -43,6 +55,9 @@ export function savePayment(draft: PaymentDraft) {
     /* storage blocked: the flow still works within this page */
   }
 }
+
+/** Where a payment goes once the check is passed: our PIN screen, or the connected app. */
+export const pinStep = (draft: PaymentDraft) => (draft.app ? '/pay/open-app' : '/pay/pin')
 
 /** The best name we know for a UPI ID: a saved contact, the bank's verified name, or the ID itself. */
 export function displayName(upi: string) {

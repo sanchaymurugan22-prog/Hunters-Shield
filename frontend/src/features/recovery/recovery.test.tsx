@@ -80,7 +80,7 @@ describe('family and recovery screens', () => {
     renderApp('/recovery')
     fireEvent.click(await screen.findByRole('button', { name: 'Pause payments' }))
     await expect(recordPayment({ name: 'Ravi', upi: 'ravi.kumar@okhdfc', amount: 100, status: 'safe' })).rejects.toThrow('paused')
-    fireEvent.click(screen.getByRole('button', { name: 'Turn payments back on' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Turn payments back on' }))
     await expect(recordPayment({ name: 'Ravi', upi: 'ravi.kumar@okhdfc', amount: 100, status: 'safe' })).resolves.toBeTruthy()
   })
 })

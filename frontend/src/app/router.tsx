@@ -52,6 +52,11 @@ const BUILT: Record<string, RouteObject['lazy']> = {
   aboutYou: async () => ({ Component: (await import('../features/onboarding/AboutYouPage')).AboutYouPage }),
   linkBank: async () => ({ Component: (await import('../features/onboarding/LinkBankPage')).LinkBankPage }),
   setPin: async () => ({ Component: (await import('../features/onboarding/SetPinPage')).SetPinPage }),
+  setUpiPin: async () => ({ Component: (await import('../features/onboarding/SetUpiPinPage')).SetUpiPinPage }),
+  myAccounts: async () => ({ Component: (await import('../features/onboarding/AccountsPage')).AccountsPage }),
+  balance: async () => ({ Component: (await import('../features/money/BalancePage')).BalancePage }),
+  connectedApps: async () => ({ Component: (await import('../features/settings/ConnectedAppsPage')).ConnectedAppsPage }),
+  handOff: async () => ({ Component: (await import('../features/pay/HandOffPage')).HandOffPage }),
   systemCheck: async () => ({
     Component: (await import('../features/system/SystemCheckPage')).SystemCheckPage,
   }),

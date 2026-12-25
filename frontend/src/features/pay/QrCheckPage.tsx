@@ -4,14 +4,15 @@ import { Link, Navigate, useSearchParams } from 'react-router'
 import { Badge, ButtonLink, Card, PageHeader, StatusHero } from '../../components/ui'
 import { rupees } from '../../lib/format'
 import { UPI_REGISTRY } from '../../lib/sample'
+import { useReports } from '../account/community'
+import { ScamLabel } from '../shield/ScamLabel'
 
 /** Compares what the QR says with what the bank says about that UPI ID. */
-function checkQr(pa: string, pn: string | null) {
+function checkQr(pa: string, pn: string | null, reported: number) {
   const record = UPI_REGISTRY[pa.toLowerCase()]
   const shown = pn?.trim() || null
   const nameMismatch = !!(record && shown && record.name.toLowerCase() !== shown.toLowerCase())
   const young = !!record && record.ageDays < 30
-  const reported = record?.reports ?? 0
   return { record, shown, nameMismatch, young, reported, risky: nameMismatch || young || reported > 0 || !record }
 }
 
@@ -23,10 +24,11 @@ export function QrCheckPage() {
   const { t } = useTranslation()
   const [params] = useSearchParams()
   const pa = params.get('pa')
+  const info = useReports(pa ?? '')
   if (!pa) return <Navigate to="/scan" replace />
   const pn = params.get('pn')
   const am = params.get('am')
-  const c = checkQr(pa, pn)
+  const c = checkQr(pa, pn, info.count)
   const shop = c.shown ?? pa
   const amountLink = `/pay/amount?to=${encodeURIComponent(pa)}${am ? `&am=${encodeURIComponent(am)}` : ''}`
 
@@ -64,6 +66,7 @@ export function QrCheckPage() {
         <h1 className="m-0 text-[26px] leading-8 font-extrabold">{t('qr.warnTitle', { shop })}</h1>
         <p className="m-0 text-[15px] opacity-95">{t('qr.warnBody')}</p>
       </StatusHero>
+      <ScamLabel info={info} />
       <Card className="flex flex-col gap-4">
         <ul className="m-0 flex list-none flex-col gap-3.5 p-0">
           {signs.map(({ icon: Icon, text }) => (

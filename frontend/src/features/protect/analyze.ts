@@ -179,6 +179,13 @@ export function withModel(result: ScanResult, m: { probability: number; words: s
   return { ...result, verdict, confidence, model: { percent, words: percent >= 50 ? m.words : [] } }
 }
 
+/** Adds what other people reported on the Shared Scam List: one report makes it suspicious, five or more a scam. */
+export function withReports(result: ScanResult, reports: number): ScanResult {
+  const scam = reports >= 5 || result.verdict === 'scam'
+  const tricks = result.tricks.some((x) => x.key === 'reported') ? result.tricks : [...result.tricks, { key: 'reported' as const, words: [result.input] }]
+  return { ...result, tricks, verdict: scam ? 'scam' : 'suspicious', confidence: Math.max(result.verdict === 'safe' ? 0 : result.confidence, scam ? 90 : 60) }
+}
+
 /** Splits text into plain parts and the words a trick points at, for highlighting. */
 export function highlight(text: string, tricks: Trick[]) {
   const words = tricks.flatMap((t) => t.words).filter((w) => w.length > 1)

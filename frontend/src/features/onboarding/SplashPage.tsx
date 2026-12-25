@@ -11,10 +11,10 @@ export function SplashPage() {
   const session = useSession()
   const next = homeFor(session)
 
-  // Someone already signed in sees the splash briefly, then their Home, like any banking app.
+  // Someone who has used the app before sees the splash briefly, then Home (or the login screen after logging out).
   useEffect(() => {
-    if (next !== '/') return
-    const timer = setTimeout(() => void navigate('/', { replace: true }), 1200)
+    if (next !== '/' && next !== '/login') return
+    const timer = setTimeout(() => void navigate(next, { replace: true }), 1200)
     return () => clearTimeout(timer)
   }, [next, navigate])
   return (

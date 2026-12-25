@@ -55,9 +55,9 @@ export function SignupPage() {
 
   return (
     <form noValidate onSubmit={(e) => void onSubmit(e)} className="flex flex-col gap-6">
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-4 pr-[124px] lg:pr-0">
         <BackLink to="/welcome" />
-        <StepProgress step={1} total={4} />
+        <StepProgress step={1} total={5} />
       </div>
       <div className="flex flex-col gap-2">
         <h1 className="m-0 text-[28px] font-extrabold">{t('signup.title')}</h1>

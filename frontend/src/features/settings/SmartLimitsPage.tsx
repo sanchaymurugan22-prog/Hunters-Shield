@@ -8,13 +8,14 @@ import { updateSettings, useSettings } from './settings'
 
 /** How often she pays in each hour of the day (0–1), learned from 6 months of payments. */
 const HOURS = [0, 0, 0, 0, 0, 0.02, 0.1, 0.25, 0.45, 0.7, 0.85, 0.75, 0.6, 0.5, 0.4, 0.35, 0.5, 0.7, 0.8, 0.6, 0.3, 0.1, 0.04, 0.02]
-const STEPS = [1000, 2000, 3000, 5000, 7500, 10000, 15000, 25000, 50000]
+// The voice check always starts at ₹5,000 at the latest; people can only make it start earlier.
+const STEPS = [500, 1000, 2000, 3000, 4000, 5000]
 const SPENT_TODAY = 2140
 
 export function SmartLimitsPage() {
   const { t } = useTranslation()
   const saved = useSettings()
-  const [checkAbove, setCheckAbove] = useState(saved.checkAbove)
+  const [checkAbove, setCheckAbove] = useState(Math.min(5000, saved.checkAbove))
   const [nightShift, setNightShift] = useState(saved.nightShift)
   const [trusted, setTrusted] = useState(saved.trusted)
   const [adding, setAdding] = useState('')
@@ -73,7 +74,7 @@ export function SmartLimitsPage() {
             <span>{rupees(STEPS[0])}</span>
             <span>{rupees(STEPS.at(-1) ?? 0)}</span>
           </div>
-          <p className="m-0 text-sm text-ink-muted">{t('limits.suggest', { you: rupees(5000), shop: rupees(25000) })}</p>
+          <p className="m-0 text-sm text-ink-muted">{t('limits.suggest', { you: rupees(5000) })}</p>
           <div className="mt-2 flex flex-col gap-2 rounded-2xl bg-surface-soft p-4">
             <span className="flex flex-wrap items-baseline justify-between gap-x-3">
               <span className="font-bold">{t('limits.daily')}</span>

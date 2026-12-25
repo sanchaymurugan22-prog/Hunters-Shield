@@ -44,10 +44,10 @@ The Shield model is trained in the separate `ML System` folder; the trained mode
 
 ```mermaid
 flowchart LR
-  P[Person pays] --> S{Shield Score<br/>rules + ML model}
-  S -- Green --> PIN[UPI PIN] --> OK[Paid, receipt]
-  S -- Amber --> W[One question] --> PIN
-  S -- Red --> G[Hunter Guardian<br/>AI + voice]
+  P[Person pays<br/>and says what it is for] --> S{Shield Score<br/>rules + ML model}
+  S -- under ₹5,000 --> N[Light check of the note] --> PIN[UPI PIN] --> OK[Paid, receipt picture]
+  N -- sounds like a scam --> G
+  S -- ₹5,000 or more, or Red --> G[Hunter Guardian<br/>AI + voice]
   G -- everyday reason --> PIN
   G -- scam --> X[Payment stopped<br/>call ended]
   X --> F[Family alerted]
@@ -55,6 +55,22 @@ flowchart LR
   X --> E[Evidence sealed<br/>with a fingerprint]
   R[Reports from users] --> L[(Shared Scam List)] --> S
 ```
+
+**Who gets checked.** Every payment needs a few words (typed or spoken) about what it is for. From ₹5,000, to anyone,
+even family, Hunter Guardian opens by itself, asks why and listens before the PIN. Small payments to one person that add up
+to ₹5,000 in a day get the same check. A first payment to someone new is always confirmed.
+
+**Paying during a call.** Scammers stay on the line while people pay, so the call has to be cut before the check starts. In the browser
+the app can't see or cut calls: it asks ("Are you on a call?"), uses a hint (a call takes the microphone away from every other app) and
+continues when the person comes back. The Android app sees phone, WhatsApp and video calls, and can cut a normal phone call with one tap.
+
+**Scam label.** When people report a UPI ID or phone number, everyone who tries to pay it sees how many reported it. From five
+different people it is marked as a scam. The label warns; the check before the PIN is what stops the payment.
+
+**Locks.** An app PIN (or fingerprint) every time the app opens, and a separate UPI PIN for each linked bank account.
+
+**What is practice.** Bank accounts, money and UPI PINs are for practice, and every receipt says so. Connected apps (Google Pay,
+PhonePe and others) are a demo: only payments started in Hunter's Shield can be checked.
 
 ## Run it
 

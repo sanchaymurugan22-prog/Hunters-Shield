@@ -3,6 +3,11 @@ import { useTranslation } from 'react-i18next'
 import { Outlet, useMatches } from 'react-router'
 import { Brand } from '../../components/shell/Brand'
 import { LanguageSwitcher } from '../../components/shell/LanguageSwitcher'
+import { LockScreen } from '../../features/session/LockScreen'
+import { DEMO_UID } from '../../features/account/ledger'
+import { hasPin } from '../../features/account/practice'
+import { useUnlocked } from '../../features/session/lock'
+import { useSession } from '../../features/session/session'
 import type { Screen } from '../screens'
 
 const PROMISES = ['check', 'talk', 'languages'] as const
@@ -45,6 +50,11 @@ export function OnboardingLayout() {
   const { t } = useTranslation()
   const screen = (useMatches().at(-1)?.handle as { screen?: Screen } | undefined)?.screen
   const asideKey = screen?.id ?? 'login'
+  const session = useSession()
+  const uid = session.uid ?? DEMO_UID
+  const unlocked = useUnlocked(uid)
+  // Setup screens can change the PIN and the bank accounts, so they sit behind the app lock too once a PIN is set.
+  if (screen?.path.startsWith('/setup/') && session.signedIn && uid !== DEMO_UID && hasPin(uid) && !unlocked) return <LockScreen uid={uid} name={session.name} />
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[minmax(460px,1fr)_minmax(520px,1fr)]">

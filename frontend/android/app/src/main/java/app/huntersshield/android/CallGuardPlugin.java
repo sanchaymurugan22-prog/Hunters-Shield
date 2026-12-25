@@ -5,6 +5,7 @@ import android.app.role.RoleManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.media.AudioManager;
 import android.os.Build;
 import android.telecom.TelecomManager;
 import androidx.activity.result.ActivityResult;
@@ -24,12 +25,15 @@ import org.json.JSONException;
 
 /**
  * CallGuard: what Android lets an ordinary app do about scam calls.
- * - isOnCall: is a phone call going on right now (a strong scam signal for the Shield Score)
+ * - isOnCall: asks once for the phone permission and says whether a phone call is going on
+ * - callState: the same without ever asking, for checking every second while someone pays. It also sees
+ *   WhatsApp and video calls (through the phone's sound mode), and tells a held call from an active one
  * - endCall: end the call when Hunter Guardian stops a scam (Android may refuse on newer versions;
  *   the app then asks the person to hang up)
  * - setBlockedNumbers + requestScreening: reject calls from numbers on the Shared Scam List before
  *   they ring, through Android's call screening role
- * Putting a call on hold is only possible for the phone's dialer app, so CallGuard does not try.
+ * Putting a call on hold is only possible for the phone's dialer app, so the app cuts the call instead.
+ * WhatsApp and other internet calls can be seen but not cut by another app: the person hangs up.
  */
 @CapacitorPlugin(
     name = "CallGuard",
@@ -76,6 +80,39 @@ public class CallGuardPlugin extends Plugin {
         out.put("onCall", onCall);
         out.put("allowed", true);
         call.resolve(out);
+    }
+
+    /** What is going on right now: kind = none, phone or internet (WhatsApp, video call); held = on hold. Never asks anything. */
+    @PluginMethod
+    public void callState(PluginCall call) {
+        AudioManager audio = (AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
+        int mode = audio == null ? AudioManager.MODE_NORMAL : audio.getMode();
+        String kind = "none";
+        boolean held = false;
+        if (mode == AudioManager.MODE_IN_CALL) {
+            kind = "phone";
+        } else if (mode == AudioManager.MODE_IN_COMMUNICATION) {
+            // Calls over Wi-Fi made by the phone app can use this mode too: those the phone can cut.
+            kind = inManagedCall() ? "phone" : "internet";
+        } else if (mode == AudioManager.MODE_NORMAL && inManagedCall()) {
+            // A call exists but the phone's sound is not in call mode: it is on hold.
+            kind = "phone";
+            held = true;
+        }
+        JSObject out = new JSObject();
+        out.put("kind", kind);
+        out.put("held", held);
+        call.resolve(out);
+    }
+
+    private boolean inManagedCall() {
+        if (getPermissionState("phone") != PermissionState.GRANTED) return false;
+        try {
+            TelecomManager telecom = (TelecomManager) getContext().getSystemService(Context.TELECOM_SERVICE);
+            return telecom != null && telecom.isInManagedCall();
+        } catch (SecurityException ignored) {
+            return false;
+        }
     }
 
     @PluginMethod

@@ -15,7 +15,7 @@ import { understand, type Person, type Screen } from './intents'
 import { VOICE_EVENT } from './open'
 
 const ROUTE: Record<Screen, string> = {
-  balance: '/',
+  balance: '/balance',
   lost: '/recovery',
   scanner: '/scanner',
   history: '/history',

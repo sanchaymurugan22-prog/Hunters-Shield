@@ -34,8 +34,8 @@ const guardianOut = z.object({
   notice,
 })
 export type GuardianTurn = { role: 'guardian' | 'person'; text: string }
-export const guardianReply = (body: { amount: number; payee: string; score: number; reasons: string[]; conversation: GuardianTurn[]; language: string; reports?: number; times_paid?: number; usual_amount?: number; unusual?: number }) =>
-  tryApi('/v1/guardian/reply', guardianOut, body, 14000)
+export const guardianReply = (body: { amount: number; payee: string; score: number; reasons: string[]; conversation: GuardianTurn[]; language: string; reports?: number; times_paid?: number; usual_amount?: number; unusual?: number }, ms = 14000) =>
+  tryApi('/v1/guardian/reply', guardianOut, body, ms)
 
 const scanOut = z.object({
   verdict: z.enum(['scam', 'suspicious', 'safe']),

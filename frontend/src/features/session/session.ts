@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { hasPin } from '../account/practice'
 
 /**
  * Who is using the app on this device, and how far they got through setup.
@@ -18,6 +19,8 @@ export interface Session {
   mode?: 'cloud' | 'device'
   /** Email link opened. Device accounts are verified with a tap. */
   verified?: boolean
+  /** Someone has logged in on this device before, so after logging out they start at the login screen. */
+  returning?: boolean
 }
 
 const KEY = 'hs.session'
@@ -51,7 +54,7 @@ export function updateSession(change: Partial<Session>) {
 
 /** Log out: forget the person, keep their language. */
 export function signOut() {
-  updateSession({ signedIn: false, setupDone: false, name: undefined, email: undefined, uid: undefined, mode: undefined, verified: undefined })
+  updateSession({ returning: true, signedIn: false, setupDone: false, name: undefined, email: undefined, uid: undefined, mode: undefined, verified: undefined })
 }
 
 /** For tests: start from a clean device. */
@@ -77,10 +80,14 @@ export function useSession(): Session {
   )
 }
 
+/** Setup goes: app PIN, about you, bank account, UPI PIN. Someone who stopped halfway carries on from there. */
+export const setupStep = (session: Session) => (hasPin(session.uid ?? 'demo') ? '/setup/about-you' : '/setup/pin')
+
 /** Where someone should land when they open the app. */
 export function homeFor(session: Session): string {
+  if (!session.signedIn && session.returning) return '/login'
   if (!session.signedIn) return session.languageChosen ? '/welcome' : '/language'
   if (session.verified === false) return '/verify'
-  if (!session.setupDone) return '/setup/about-you'
+  if (!session.setupDone) return setupStep(session)
   return '/'
 }

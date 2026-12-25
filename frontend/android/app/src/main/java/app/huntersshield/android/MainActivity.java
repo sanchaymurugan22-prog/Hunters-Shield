@@ -9,6 +9,8 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(CallGuardPlugin.class);
+        registerPlugin(DeviceVoicePlugin.class);
+        registerPlugin(AppLockPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
     }

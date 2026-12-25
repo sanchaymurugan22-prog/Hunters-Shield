@@ -1,11 +1,36 @@
 import { CircleHelp, Fingerprint, Gauge, KeyRound, Languages, MonitorSmartphone, ShieldCheck, Volume2 } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Card, PageHeader, Segmented, Toggle } from '../../components/ui'
 import { LANGUAGE_NAMES } from '../../i18n/languageNames'
 import type { LanguageCode } from '../../i18n'
 import { isAndroidApp, turnOnCallScreening } from '../../lib/native'
+import { DEMO_UID } from '../account/ledger'
+import { canUseBiometric, forgetBiometric, hasBiometric, turnOnBiometric } from '../session/biometric'
+import { useSession } from '../session/session'
 import { LinkRow, SectionTitle } from './SettingsRow'
 import { updateSettings, useSettings, type Settings } from './settings'
+
+/** Turns fingerprint or face unlock on or off on this phone. Shown only where the phone has one. */
+function FingerprintToggle() {
+  const { t } = useTranslation()
+  const session = useSession()
+  const uid = session.uid ?? DEMO_UID
+  const [available, setAvailable] = useState(false)
+  const [on, setOn] = useState(() => hasBiometric(uid))
+  useEffect(() => {
+    void canUseBiometric().then(setAvailable)
+  }, [])
+  if (!available || uid === DEMO_UID) return null
+  const change = async (want: boolean) => {
+    if (!want) {
+      forgetBiometric(uid)
+      return setOn(false)
+    }
+    setOn(await turnOnBiometric(uid, session.name ?? ''))
+  }
+  return <Toggle label={t('settings.fingerprint')} checked={on} onChange={(v) => void change(v)} />
+}
 
 /** How Hunter protects you. Every safe default is already on. */
 export function SettingsPage() {
@@ -65,7 +90,7 @@ export function SettingsPage() {
           <section className="flex flex-col gap-2">
             <SectionTitle>{t('settings.security')}</SectionTitle>
             <Card className="flex flex-col divide-y divide-line py-1">
-              <Toggle label={t('settings.fingerprint')} checked={s.fingerprint} onChange={set('fingerprint')} />
+              <FingerprintToggle />
               <LinkRow to="/setup/pin" icon={KeyRound} label={t('settings.changePin')} />
               <LinkRow to="/settings/privacy" icon={ShieldCheck} label={t('privacy.title')} />
               <LinkRow to="/settings" icon={MonitorSmartphone} label={t('settings.devices')} value={t('settings.devicesValue')} />

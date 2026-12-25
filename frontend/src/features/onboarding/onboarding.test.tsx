@@ -69,9 +69,10 @@ describe('getting started', () => {
   it('confirms the email, then moves on to setup', async () => {
     signedIn(await getAuthClient().signUp('Meena', 'meena@example.in', 'safe-pass-123'))
     const router = renderApp('/verify')
-    fireEvent.click(await screen.findByRole('button', { name: 'Confirm my email' }))
-    await screen.findByRole('heading', { name: 'Help us learn what is normal for you' })
-    expect(router.state.location.pathname).toBe('/setup/about-you')
+    expect(await screen.findByRole('heading', { name: 'Confirm your email' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm my email' }))
+    await screen.findByRole('heading', { name: 'Set your app PIN' })
+    expect(router.state.location.pathname).toBe('/setup/pin')
   })
 
   it('asks for the app PIN twice and starts again if they do not match', async () => {
@@ -86,7 +87,7 @@ describe('getting started', () => {
     press('123456')
     await screen.findByRole('heading', { name: 'Enter the same PIN again' })
     press('123456')
-    expect(screen.getByRole('button', { name: 'Finish setup' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Save app PIN' })).toBeEnabled()
   })
 
   it('finds the account once a bank is chosen', async () => {

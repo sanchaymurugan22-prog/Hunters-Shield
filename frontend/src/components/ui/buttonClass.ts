@@ -13,7 +13,7 @@ export interface StyleProps {
 }
 
 const base =
-  'inline-flex items-center justify-center gap-2 rounded-2xl font-bold no-underline transition ' +
+  '[&>svg]:shrink-0 inline-flex items-center justify-center gap-2 rounded-2xl font-bold no-underline transition ' +
   'active:scale-[0.97] disabled:pointer-events-none disabled:opacity-45 disabled:shadow-none cursor-pointer select-none'
 
 const variants: Record<ButtonVariant, string> = {

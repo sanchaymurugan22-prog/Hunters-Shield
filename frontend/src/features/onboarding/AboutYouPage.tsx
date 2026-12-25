@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import { BackLink, Button, ChipGroup, StepProgress, Toggle } from '../../components/ui'
 import { saveProfile } from '../account/ledger'
+import { useSession } from '../session/session'
 import { updateSettings } from '../settings/settings'
 
 /** What "usual" means for each answer, used by the Shield Score until it learns from real payments. */
@@ -19,6 +20,9 @@ const NIGHT = ['yes', 'sometimes', 'rarely'] as const
 export function AboutYouPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  // Opened from Profile to change the answers, not during setup.
+  const edit = useSession().setupDone
+  const next = edit ? '/profile' : '/setup/link-bank'
   const [who, setWho] = useState<(typeof WHO)[number] | null>(null)
   const [size, setSize] = useState<(typeof SIZE)[number] | null>(null)
   const [night, setNight] = useState<(typeof NIGHT)[number] | null>(null)
@@ -29,10 +33,10 @@ export function AboutYouPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center gap-4">
-        <BackLink to="/verify" />
-        <StepProgress step={3} total={4} />
-        <Link to="/setup/link-bank" className="py-2.5 text-sm font-semibold text-blue-600 no-underline">
+      <div className="flex items-center gap-4 pr-[124px] lg:pr-0">
+        <BackLink to={edit ? '/profile' : '/setup/pin'} />
+        <StepProgress step={4} total={5} />
+        <Link to={next} className="py-2.5 text-sm font-semibold text-blue-600 no-underline">
           {t('common.skip')}
         </Link>
       </div>
@@ -55,7 +59,7 @@ export function AboutYouPage() {
         onClick={() => {
           if (size) void saveProfile({ usualAmount: USUAL[size] }).catch(() => {})
           if (night === 'yes') updateSettings({ nightShift: true })
-          void navigate('/setup/link-bank')
+          void navigate(next)
         }}
       >
         {t('common.continue')}

@@ -21,19 +21,40 @@ Verdict = Literal["ask", "safe", "scam"]
 # A message the app shows in the person's own language instead of an AI answer.
 Notice = Literal["distress", "secret", "injection", "harmful", "not_found"]
 
-_SCAM_WORDS = re.compile(
-    r"police|cbi|customs|court|arrest|officer|rbi|narcotic|parcel|kyc|refund|prize|lottery|won|"
-    r"investment|trading|crypto|task|job|work from home|otp|screen|anydesk|teamviewer|"
-    r"customer care|helpline|told me to|asked me to|said i must|on (?:the )?(?:phone|call|video)|"
-    r"don'?t tell|secret|urgent|immediately|blocked|suspend|"
-    r"போலீஸ்|காவல்|पुलिस|अरेस्ट|गिरफ्तार",
+# The same three word lists as the app (frontend/src/features/pay/guardianRules.ts).
+_STRONG_WORDS = re.compile(
+    r"police|\bcbi\b|customs|\bcourt\b|arrest|officer|\brbi\b|narcotic|\bkyc\b|\bprize|lottery|"
+    r"work from home|\botp\b|anydesk|teamviewer|quicksupport|screen ?shar|customer care|"
+    r"(?:don'?t|do not|not to) tell|keep (?:it|this) (?:a )?secret|safe account|"
+    r"போலீஸ்|காவல்|அதிகாரி|கைது|पुलिस|अरेस्ट|गिरफ्तार|अधिकारी|పోలీస్|అరెస్ట్|ಪೊಲೀಸ್|ಬಂಧನ|പോലീസ്|അറസ്റ്റ്|"
+    r"পুলিশ|গ্রেপ্তার|पोलीस|अटक",
+    re.IGNORECASE,
+)
+_PRESSURE_WORDS = re.compile(
+    r"told me to|asked me to|said i must|on (?:the )?(?:phone|call|video)|urgent|immediately|"
+    r"blocked|suspend|parcel|refund|\bwon\b|investment|trading|crypto|\btasks?\b|\bjobs?\b|helpline",
     re.IGNORECASE,
 )
 _SAFE_WORDS = re.compile(
-    r"\b(?:my )?(?:son|daughter|mother|father|amma|appa|wife|husband|brother|sister|friend|shop|grocery|"
-    r"rent|school fees|fees|bill|electricity bill i got|milk|vegetables|doctor|hospital|landlord|salary)\b",
+    r"\b(?:son|daughter|mother|father|mom|mum|dad|amma|appa|wife|husband|brother|sister|uncle|aunt|"
+    r"cousin|friend|shop|grocer(?:y|ies)|rent|school|college|tuition|fees?|bill|recharge|milk|"
+    r"vegetables|food|lunch|dinner|medicines?|doctor|hospital|landlord|salary|gift|wedding|ticket|trip)\b|"
+    r"மகன்|மகள்|அம்மா|அப்பா|கடை|வாடகை|பள்ளி|மருந்து|बेटा|बेटी|माँ|मां|पापा|दुकान|किराया|दवा|स्कूल|फीस|दोस्त",
     re.IGNORECASE,
 )
+# "No one called me" must not count as a call.
+_DENIED_STRONG = re.compile(r"\b(?:no ?one|nobody|no)\b[^.,;!?]*", re.IGNORECASE)
+_DENIED = re.compile(
+    r"\b(?:no ?one|nobody|no|not|never|without|didn'?t|did not|hasn'?t|isn'?t)\b[^.,;!?]*",
+    re.IGNORECASE,
+)
+
+
+def _scam_story(said: str) -> bool:
+    """A scammer's words, or being pushed with no everyday reason next to it."""
+    if _STRONG_WORDS.search(_DENIED_STRONG.sub(" ", said)):
+        return True
+    return bool(_PRESSURE_WORDS.search(_DENIED.sub(" ", said))) and not _SAFE_WORDS.search(said)
 
 
 def _parse(text: str) -> dict[str, Any] | None:
@@ -91,8 +112,8 @@ class GuardianOut(BaseModel):
 
 
 def guardian_rules(body: GuardianIn) -> GuardianOut:
-    said = " ".join(t.text for t in body.conversation if t.role == "person")
-    if _SCAM_WORDS.search(said):
+    said = ". ".join(t.text for t in body.conversation if t.role == "person")
+    if _scam_story(said):
         return GuardianOut(
             reply="Thank you for telling me. This is how a scam works: real officers and banks never ask "
             "for money on a call. I have stopped this payment. Please cut the call.",

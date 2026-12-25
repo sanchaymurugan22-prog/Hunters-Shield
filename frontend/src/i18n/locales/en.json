@@ -135,8 +135,16 @@
         "body": "Hunter sits between you and your bank and checks every payment before it leaves."
       },
       "setPin": {
-        "title": "One last lock.",
-        "body": "This app lock keeps Hunter's Shield safe if someone else picks up your device. It is not your UPI PIN."
+        "title": "A lock for your app.",
+        "body": "We ask for this PIN every time the app is opened, so nobody else can use it. It is not your UPI PIN."
+      },
+      "setUpiPin": {
+        "title": "One PIN for each account.",
+        "body": "The UPI PIN approves payments and shows your balance. Nobody from a bank will ever ask you for it."
+      },
+      "myAccounts": {
+        "title": "All your banks in one place.",
+        "body": "Add as many accounts as you use, and choose one each time you pay."
       }
     }
   },
@@ -199,7 +207,7 @@
       "titleStart": "The payment app that",
       "titleHighlight": "talks back",
       "titleEnd": "to scammers.",
-      "body": "Pay like you do today. If something looks wrong, Hunter Guardian pauses the payment, puts the scam call on hold, and helps you get out safely, in your own language.",
+      "body": "Pay like you do today. If something looks wrong, Hunter Guardian pauses the payment, asks you to cut the scam call, and helps you get out safely, in your own language.",
       "startFree": "Start free",
       "watch": "Watch a scam get stopped",
       "scoreLabel": "SHIELD SCORE",
@@ -321,7 +329,7 @@
     },
     "family": {
       "label": "I often send money to family",
-      "body": "They will stay green, never stopped"
+      "body": "Hunter learns who you pay often"
     }
   },
   "linkBank": {
@@ -335,7 +343,9 @@
     "account": "Savings account ••{{last4}}",
     "practice": "Practice mode: uses practice bank accounts with pretend money. Real UPI needs an NPCI partner bank.",
     "link": "Link account",
-    "linkNamed": "Link {{bank}} ••{{last4}}"
+    "linkNamed": "Link {{bank}} ••{{last4}}",
+    "another": "Add another bank account",
+    "failed": "The account could not be added. Check your internet and try again."
   },
   "setPin": {
     "title": "Set your app PIN",
@@ -344,24 +354,22 @@
     "confirmBody": "Just to be sure you remember it.",
     "mismatch": "The two PINs did not match. Please set it again.",
     "biometric": "Also unlock with fingerprint or face",
-    "finish": "Finish setup"
+    "finish": "Save app PIN",
+    "bodyAgain": "Set a {{count}}-digit PIN. We will ask for it every time you open the app on this phone."
   },
   "home": {
     "notifications": "Notifications, {{count}} new",
-    "balance": "Account balance",
-    "showBalance": "Show balance",
-    "hideBalance": "Hide balance",
     "watching": "Hunter Guardian is watching · 0 threats today",
     "quickActions": "Quick actions",
     "action": {
       "payContact": "Pay contact",
-      "scanQr": "Scan QR",
       "payUpi": "Pay UPI ID",
       "receive": "Receive",
       "scamCheck": "Scam check",
       "askHunter": "Ask Hunter",
       "family": "Family",
-      "gotScammed": "Got scammed?"
+      "gotScammed": "Got scammed?",
+      "balance": "Check balance"
     },
     "snapshot": "Safety snapshot · {{month}}",
     "fullReport": "Full report",
@@ -378,7 +386,6 @@
       "stopped": "scam stopped",
       "saved": "money saved"
     },
-    "trusted": "Trusted people",
     "seeAll": "See all",
     "add": "Add",
     "recent": "Recent payments",
@@ -407,7 +414,11 @@
       "evening": "Good evening, {{name}}"
     },
     "search": "Search people, payments or help",
-    "newPayment": "New payment"
+    "newPayment": "New payment",
+    "scanPay": "Scan & Pay",
+    "scanPayBody": "Scan any QR code. We check it before you pay.",
+    "people": "People",
+    "noPayments": "No payments yet. Your first one will show here."
   },
   "payment": {
     "notSent": "Not sent:",
@@ -431,7 +442,7 @@
     "reason": {
       "reportedCall": "Long call with an unknown, reported number",
       "unusualAmount": "Amount 6× your usual payment",
-      "newReportedUpi": "New UPI ID, 3 days old, reported twice",
+      "newReportedUpi": "New UPI ID, 3 days old, reported as a scam",
       "digitalArrest": "Story matched the \"digital arrest\" pattern",
       "appSwitching": "Switching between call and app while paying",
       "lateNight": "Late at night, when you rarely pay",
@@ -440,15 +451,15 @@
       "trustedReceiver": "Someone you pay often",
       "usualAmount": "A usual amount for you",
       "nameMatches": "Name matches the bank's records",
-      "family": "Family member you marked as trusted",
+      "family": "A family member you pay often",
       "verifiedBiller": "Verified biller"
     },
     "steps": "What happened, step by step",
     "event": {
       "callStarted": "Call from unknown number +91 90xxx x2741 started",
       "typedNewUpi": "You opened Hunter's Shield and typed a new UPI ID",
-      "turnedRed": "Payment turned red; call put on hold before the PIN",
-      "callerHungUp": "Caller hung up when asked for official details; payment cancelled",
+      "turnedRed": "Payment turned red and stopped before the PIN; call cut",
+      "callerHungUp": "The story was a scam; payment cancelled",
       "familyAlerted": "Arjun alerted; complaint draft prepared"
     },
     "proofTitle": "Proof sealed",
@@ -478,14 +489,6 @@
     },
     "upiLabel": "Receiver's UPI ID",
     "upiHint": "A UPI ID looks like name@bank.",
-    "nameMatches": "Name matches bank",
-    "trusted": "Trusted",
-    "paidOnce": "Paid once",
-    "timesPaid_one": "Paid once",
-    "timesPaid_other": "Paid {{count}} times",
-    "reportedTitle": "Reported as a scam",
-    "reportedBody_one": "Someone reported this UPI ID as a scam. Do not pay it.",
-    "reportedBody_other": "{{count}} people reported this UPI ID as a scam. Do not pay it.",
     "newReceiver": "New receiver: you haven't paid them before. We'll check them with the bank.",
     "recent": "Recent receivers",
     "searchContacts": "Search name or UPI ID",
@@ -609,7 +612,7 @@
     "unusualAmount": "Much more than you usually pay",
     "amountAboveUsual": "More than you usually pay",
     "lateNight": "You rarely pay this late at night",
-    "reportedCall": "You are on a call with an unknown number",
+    "reportedCall": "You are on a call right now",
     "screenSharing": "A screen-sharing app is open",
     "simChanged": "Your SIM card was changed in the last few days",
     "manyPayments": "Many payments in the last hour",
@@ -640,22 +643,20 @@
     "keypad": "Amount keypad",
     "enter": "Enter an amount",
     "pay": "Pay {{amount}}",
-    "from": "Pay from SBI ••{{last4}}",
-    "balance": "Balance {{amount}}",
-    "tooMuch": "That is more than your balance",
-    "note": "What is it for? (optional)",
-    "notePlaceholder": "Rent, groceries, gift…",
+    "tooMuch": "There is not enough money in this account.",
+    "note": "What is this payment for?",
+    "notePlaceholder": "For example: rent, lunch",
     "liveTitle": "Live safety check",
     "liveBody": "Updated as you type",
     "of100": "of 100",
     "level": {
-      "green": "Green · Safe to pay",
+      "green": "Green · Looks safe",
       "amber": "Amber · Check first",
       "red": "Red · Hunter Guardian will check"
     },
     "levelBody": {
-      "green": "Shield Score: 0 is safe, 100 is a scam. You can go straight to your PIN.",
-      "amber": "You'll see a short warning before your PIN, then you decide.",
+      "green": "Shield Score: 0 is safe, 100 is a scam. Nothing looks wrong.",
+      "amber": "Something is a little unusual. Check who you are paying.",
       "red": "Hunter Guardian will step in before your PIN to check this with you."
     },
     "coloursTitle": "What the colours mean",
@@ -665,13 +666,21 @@
       "red": "Red"
     },
     "colourMeans": {
-      "green": "goes straight to your PIN",
-      "amber": "a short warning, then you decide",
-      "red": "Hunter Guardian steps in before the PIN"
+      "green": "nothing looks wrong",
+      "amber": "a little unusual, be careful",
+      "red": "signs of a scam, Hunter Guardian steps in"
     },
     "mlChecked": "Checked by Hunter's rules and its AI model ({{ml}})",
     "paused": "You paused payments until {{time}}.",
-    "pausedOpen": "Change this"
+    "pausedOpen": "Change this",
+    "payFrom": "Pay from",
+    "noteSpeak": "Say it instead of typing",
+    "noteHelp": "Needed for every payment. Type it or tap the mic.",
+    "noteHelpType": "Needed for every payment. A few words are enough.",
+    "noteShort": "Please say in a few words what this payment is for.",
+    "noteAsk": "What is this payment for?",
+    "willAsk": "We will ask you one or two questions before your PIN.",
+    "checkingNote": "Checking your note…"
   },
   "qr": {
     "title": "QR check",
@@ -694,18 +703,18 @@
   },
   "upiPin": {
     "protected": "Protected by Hunter's Shield",
-    "paying": "Paying {{name}} from SBI ••{{last4}}",
     "enter": "Enter your {{count}}-digit UPI PIN",
     "sending": "Sending securely…",
-    "secure": "Practice keypad: your PIN is never stored. Real payments use the bank's own secure screen.",
-    "failed": "The payment did not go through: not enough balance, or no connection. No money left your account."
+    "secure": "Practice keypad. Never type your real UPI PIN here.",
+    "failed": "The payment did not go through. No money left your account. Please try again.",
+    "payingFrom": "Paying {{name}} from {{bank}} ••{{last4}}",
+    "demo": "Demo account UPI PIN: {{pin}}"
   },
   "amber": {
     "tag": "AMBER · CHECK BEFORE YOU PAY",
     "title": "Check before paying {{name}}",
     "why": "Why we are asking",
     "noReports": "No scam reports · name matches the bank's records",
-    "saveTrusted": "Save {{name}} as trusted",
     "continue": "Yes, continue",
     "cancel": "Cancel payment",
     "ask": "Not sure? Ask Hunter"
@@ -714,18 +723,12 @@
     "name": "Hunter Guardian",
     "title": "Let's check this payment together",
     "paused": "Payment paused before your PIN · {{amount}} to {{upi}}",
-    "call": "Call on hold · {{number}}",
+    "call": "On a call · {{number}}",
     "callInfo_one": "Unknown number · reported {{count}} time",
     "callInfo_other": "Unknown number · reported {{count}} times",
-    "hold": "ON HOLD",
-    "ended": "ENDED",
     "question": "Who asked you to send this money, and why?",
     "you": "YOU",
     "sampleAnswer": "A CBI officer called. He said my account is in a money-laundering case and I must move the money to a safe RBI account.",
-    "reply": "I have put the caller on hold. I am asking him for his name, office and official number now.",
-    "toCaller": "TO THE CALLER",
-    "callerLine": "This call is being checked by Hunter's Shield. Please tell your full name, office and official phone number.",
-    "hungUp": "Caller hung up after 4 seconds.",
     "answerLabel": "Type your answer",
     "speak": "Answer by voice",
     "speaking": "Speaking in your language · English shown below",
@@ -742,15 +745,30 @@
     "cleared": "Guardian checked this with you. You can continue.",
     "continuePay": "Continue to UPI PIN",
     "listening": "Listening…",
-    "readAloud": "Read Guardian's words aloud",
+    "readAloud": "Guardian's voice",
     "patternOther": "This payment has strong signs of a scam",
-    "callUnknown": "On a call with an unknown number",
-    "replyNoCall": "Thank you for telling me. This is how a scam works: real officers and banks never ask for money like this. Please don't pay.",
+    "callUnknown": "You are on a call",
+    "replyNoCall": "Thank you for telling me. This is how a scam works: real officers and banks never ask for money like this. I have cancelled the payment.",
     "sampleShop": "I am buying something from this shop. No one called me.",
     "redTagCheck": "RED · CHECK THIS FIRST",
     "patternUnusual": "This is not like your usual payments",
     "ruleOther": "If anyone is pushing you to pay fast, stop and call someone you trust.",
-    "cancel": "Cancel payment"
+    "cancel": "Cancel payment",
+    "bigQuestion": "You are sending {{amount}} to {{name}}. Why are you sending it, and did anyone ask you to?",
+    "splitQuestion": "You already sent {{sent}} to {{name}} today, and this is {{amount}} more. Why are you sending it in parts?",
+    "calmQuestion": "Take your time, there is no hurry. Is anyone on a call or next to you telling you to pay?",
+    "knownScam": "I have stopped this payment. {{people}} people reported this receiver as a scam. Please don't pay, whatever they told you.",
+    "everyone": "We ask this for every payment of {{amount}} or more",
+    "noteTag": "We want to check what you wrote",
+    "everyoneBody": "Even for family. Scammers often use a relative's name, and one question can save your money.",
+    "cancelled": "Payment cancelled",
+    "cancelledBody": "No money left your account. {{amount}} is safe. Taking you back to Home.",
+    "goHome": "Go to Home",
+    "seeWhy": "See why, or report it",
+    "listeningNow": "Listening… speak now",
+    "speakOrType": "Tap the mic to speak, or type your answer",
+    "typeOnly": "Type your answer",
+    "callQuestion": "Was the person on that call asking you to pay? Who are they, and why?"
   },
   "stopped": {
     "title": "Your money is safe, {{name}}",
@@ -797,11 +815,16 @@
       "reference": "UPI reference",
       "note": "Note"
     },
-    "checked": "Checked by Hunter's Shield · Shield Score {{score}} (safe)",
-    "trusted": "{{name}} is now saved as trusted.",
+    "checked": "Checked by Hunter's Shield · Shield Score {{score}}",
     "share": "Share receipt",
     "done": "Done",
-    "shareText": "Paid {{amount}} to {{name}} with Hunter's Shield. UPI reference {{ref}}."
+    "shareText": "{{from}} paid {{amount}} to {{name}} with Hunter's Shield. This is a practice payment: no real money moved. {{link}}",
+    "practice": "Practice payment. No real money moved.",
+    "checkedShort": "Checked by Hunter's Shield before paying",
+    "copied": "Receipt saved. The message is copied, ready to paste.",
+    "picture": "Receipt picture",
+    "pictureAlt": "Receipt for {{amount}} to {{name}}",
+    "save": "Save picture"
   },
   "report": {
     "title": "Safety Report",
@@ -837,7 +860,7 @@
     "blocked": "Scams blocked",
     "level": "Your safety level",
     "levelLabel": "Safety level rose from {{from}} to {{to}}",
-    "levelBody": "Up from {{from}} in July. Saving trusted people and finishing Scam School lessons raise it.",
+    "levelBody": "Up from {{from}} in July. Finishing Scam School lessons raises it.",
     "where": "Where your money goes",
     "spend": {
       "family": "Family",
@@ -1193,13 +1216,6 @@
     "sentBody": "We check every report. Once confirmed, everyone using Hunter's Shield is warned about it.",
     "reference": "Reference {{ref}}",
     "most": "Most reported this week",
-    "type": {
-      "upiArrest": "UPI ID · digital arrest",
-      "siteKyc": "Website · fake KYC",
-      "phoneCare": "Phone · fake customer care",
-      "appTask": "App · task scam",
-      "qr": "QR code"
-    },
     "already": "You have already reported this one. Thank you!",
     "failed": "The report could not be sent. Check your connection and try again.",
     "also": "Did they use anything else? (optional)",
@@ -1482,15 +1498,14 @@
     "stat": {
       "saved": "Money saved from scams",
       "checked": "Payments checked",
-      "reported": "Scams you reported",
-      "family": "Family protected"
+      "family": "Family protected",
+      "stopped": "Scams stopped"
     },
     "people_one": "{{count}} person",
     "people_other": "{{count}} people",
     "account": "My account",
     "app": "App",
     "banks": "Bank accounts",
-    "banksValue": "SBI ••{{last4}} · primary",
     "myQr": "My QR and UPI ID",
     "familyValue": "Arjun, Amma",
     "limitsValue": "Learned from your habits",
@@ -1550,7 +1565,7 @@
     "pattern": "Home and family payments",
     "patternBody": "Mostly small daytime payments to people you know. A large night payment to a stranger is unusual for you.",
     "checkAbove": "Check payments above",
-    "suggest": "Hunter suggests {{you}} for you. A shop owner might set {{shop}}.",
+    "suggest": "Every payment of {{you}} or more is always checked with you. You can make it start lower.",
     "daily": "Daily total",
     "dailyOf": "{{spent}} of your usual {{usual}}",
     "dailyWhy": "Going far over your daily total in one hour is a common scam sign.",
@@ -1837,7 +1852,7 @@
       "times_paid": "How often you paid them",
       "upi_age_log": "Age of the UPI ID",
       "reports": "Scam reports",
-      "on_call": "Call with an unknown number",
+      "on_call": "On a call while paying",
       "screen_share": "Screen sharing",
       "sim_recent": "Recent SIM change",
       "payments_last_hour": "Payments in the last hour",
@@ -1887,5 +1902,98 @@
       "cites_source": "Answers without a source",
       "agent_action": "Actions the AI isn't allowed"
     }
+  },
+  "lock": {
+    "title": "Welcome back, {{name}}",
+    "titlePlain": "Welcome back",
+    "body": "Enter your app PIN to open Hunter's Shield.",
+    "bodyFinger": "Use your fingerprint or face, or enter your app PIN.",
+    "finger": "Use fingerprint or face",
+    "forgot": "Forgot app PIN?",
+    "wait": "Too many wrong tries. Try again in {{seconds}} seconds.",
+    "wrong_one": "Wrong PIN. {{count}} try left.",
+    "wrong_other": "Wrong PIN. {{count}} tries left.",
+    "logInAgain": "Log in with your password. Then you can set a new app PIN.",
+    "usePin": "Use PIN"
+  },
+  "confirmEmail": {
+    "title": "Confirm your email"
+  },
+  "setUpiPin": {
+    "title": "Set a UPI PIN",
+    "body": "For {{bank}} ••{{last4}}. You need it to pay and to check your balance.",
+    "save": "Save UPI PIN",
+    "warning": "This is a practice account. Make up a new PIN. Never type your real UPI PIN here."
+  },
+  "accounts": {
+    "title": "Your bank accounts",
+    "body": "You can pay from any of these. Each account has its own UPI PIN.",
+    "add": "Add another account",
+    "setPin": "Set UPI PIN",
+    "pinSet": "UPI PIN is set"
+  },
+  "balance": {
+    "title": "Check balance",
+    "body": "Choose an account, then enter its UPI PIN.",
+    "check": "Check",
+    "enterPin": "Enter the UPI PIN for {{bank}} ••{{last4}}",
+    "practice": "Practice accounts with pretend money."
+  },
+  "newReceiver": {
+    "title": "You have never paid this person. Continue?",
+    "body": "Check the name before you send {{amount}}.",
+    "yes": "Yes, continue",
+    "no": "No, go back"
+  },
+  "scamLabel": {
+    "scam_one": "SCAM · reported by {{formatted}} person",
+    "scam_other": "SCAM · reported by {{formatted}} people",
+    "reported_one": "{{formatted}} person reported this as a scam",
+    "reported_other": "{{formatted}} people reported this as a scam",
+    "scamBody": "If you still try to pay, we will check it with you first.",
+    "reportedBody": "Not confirmed yet. Be careful: we will check the payment with you.",
+    "notConfirmed": "not confirmed yet"
+  },
+  "apps": {
+    "title": "Connected apps",
+    "none": "Not connected",
+    "body": "Add the UPI IDs of your other payment apps. Then you can start a payment here, and we check it before that app asks for its PIN.",
+    "other": "Another UPI app",
+    "notConnected": "Not connected",
+    "connect": "Connect",
+    "connectName": "Connect {{name}}",
+    "remove": "Remove",
+    "removeName": "Remove {{name}}",
+    "upiLabel": "Your {{name}} UPI ID",
+    "save": "Save",
+    "cancel": "Cancel",
+    "honest": "We can only check payments you start in Hunter's Shield. No app can stop a payment that starts inside Google Pay or PhonePe. This is a demo with practice money."
+  },
+  "handOff": {
+    "checked": "Our check is done",
+    "title": "Now {{app}} takes over",
+    "body": "{{app}} would open here and ask for its own UPI PIN. We never see that PIN.",
+    "practice": "Practice only: {{app}} is not really opened and no money moves.",
+    "finish": "Finish practice payment"
+  },
+  "onCall": {
+    "title": "Are you on a call with someone right now?",
+    "likelyTitle": "It looks like you are on a call. Are you?",
+    "body": "Scammers often stay on the call and tell you what to press.",
+    "yes": "Yes, I am",
+    "no": "No",
+    "gateTitle": "Cut the call first",
+    "gateBody": "Scammers stay on the call while you pay. Once the call is cut, we check this payment with you.",
+    "cut": "Cut the call and check",
+    "cutInternet": "This is a WhatsApp or video call, so only you can cut it. The check starts by itself after that.",
+    "cutTold": "Cut the call on your phone, then come back here.",
+    "done": "I have cut the call",
+    "still": "Your microphone is still in use, so the call may still be on. If you are sure it is cut, tap again.",
+    "refused": "Your phone didn't let us cut it. Please press the red button on your call screen. The check starts by itself after that.",
+    "typeInstead": "I can't cut the call. I will type my answer",
+    "ended": "Call ended",
+    "dontRead": "Don't read these questions to the caller",
+    "tag": "You were paying during a call",
+    "tagBody": "We ask this for every payment made during a call, even small ones. Real officers and banks never stay on a call while you pay."
   }
 }

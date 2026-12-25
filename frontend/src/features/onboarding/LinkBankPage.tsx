@@ -5,12 +5,13 @@ import { useNavigate } from 'react-router'
 import { BackLink, Button, StepProgress } from '../../components/ui'
 import { cn } from '../../lib/cn'
 import { BANKS, type Bank } from '../../lib/sample'
+import { useAccount } from '../account/useAccount'
 import { openAccount } from '../account/ledger'
 import { practiceLast4, practiceUpi } from '../account/practice'
 import { getSession } from '../session/session'
 import { readDraft, saveDraft } from './draft'
 
-function BankTile({ bank, size = 'md' }: { bank: Bank; size?: 'md' | 'lg' }) {
+export function BankTile({ bank, size = 'md' }: { bank: Bank; size?: 'md' | 'lg' }) {
   return (
     <span
       aria-hidden
@@ -36,16 +37,23 @@ export function LinkBankPage() {
   const [selected, setSelected] = useState<Bank | null>(() => BANKS.find((b) => b.code === readDraft().bankCode) ?? null)
   const [searching, setSearching] = useState(false)
   const [linking, setLinking] = useState(false)
+  const [failed, setFailed] = useState(false)
   const session = getSession()
-  const last4 = practiceLast4(session.uid ?? 'demo')
+  const { accounts } = useAccount()
+  const linked = accounts.map((a) => a.bankCode)
+  // The first account keeps the number it always had; each further bank gets its own.
+  const last4 = practiceLast4(`${session.uid ?? 'demo'}${accounts.length ? (selected?.code ?? '') : ''}`)
   const mobile = readDraft().mobile ?? ''
 
   const link = async () => {
     if (!selected) return
     setLinking(true)
     try {
-      await openAccount(selected.code, last4, practiceUpi(session.name ?? '', last4))
-      void navigate('/setup/pin')
+      const id = await openAccount(selected.code, last4, practiceUpi(session.name ?? '', last4))
+      saveDraft({ bankCode: undefined })
+      void navigate(`/setup/upi-pin?account=${id}`)
+    } catch {
+      setFailed(true)
     } finally {
       setLinking(false)
     }
@@ -58,17 +66,18 @@ export function LinkBankPage() {
     return () => clearTimeout(timer)
   }, [searching])
 
+  const free = BANKS.filter((b) => !linked.includes(b.code))
   const q = query.trim().toLowerCase()
-  const shown = (q ? BANKS.filter((b) => `${b.name} ${b.code}`.toLowerCase().includes(q)) : BANKS.slice(0, 8)).slice(0, 8)
+  const shown = (q ? free.filter((b) => `${b.name} ${b.code}`.toLowerCase().includes(q)) : free.slice(0, 8)).slice(0, 8)
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex items-center gap-4">
-        <BackLink to="/setup/about-you" />
-        <StepProgress step={4} total={4} />
+      <div className="flex items-center gap-4 pr-[124px] lg:pr-0">
+        <BackLink to={accounts.length ? '/setup/accounts' : '/setup/about-you'} />
+        {session.setupDone ? null : <StepProgress step={5} total={5} />}
       </div>
       <div className="flex flex-col gap-2">
-        <h1 className="m-0 text-[26px] font-extrabold">{t('linkBank.title')}</h1>
+        <h1 className="m-0 text-[26px] font-extrabold">{t(accounts.length ? 'linkBank.another' : 'linkBank.title')}</h1>
         <p className="m-0 text-sm leading-[21px] text-ink-muted">{t('linkBank.body')}</p>
       </div>
 
@@ -140,6 +149,11 @@ export function LinkBankPage() {
         {t('linkBank.practice')}
       </p>
 
+      {failed ? (
+        <p role="alert" className="m-0 rounded-2xl bg-danger-100 px-4 py-3 text-sm font-semibold text-danger-700">
+          {t('linkBank.failed')}
+        </p>
+      ) : null}
       <Button size="lg" block disabled={!selected || searching || linking} onClick={() => void link()}>
         {selected && !searching ? t('linkBank.linkNamed', { bank: selected.code, last4: last4 }) : t('linkBank.link')}
       </Button>

@@ -1,3 +1,4 @@
+import { speak as say } from '../../lib/voice'
 import type { ScanResult } from './analyze'
 
 /** The last check, so the result screen can be reopened or shared within this tab. */
@@ -48,11 +49,5 @@ export const RECENT_CHECKS = [
   { key: 'phone', kind: 'phone', verdict: 'suspicious', date: '2026-12-02' },
 ] as const
 
-/** Speak text with the browser's voice (Bhashini voices in step 18). */
-export function speak(text: string, lang = 'en-IN') {
-  if (!('speechSynthesis' in window)) return
-  const u = new SpeechSynthesisUtterance(text)
-  u.lang = lang
-  window.speechSynthesis.cancel()
-  window.speechSynthesis.speak(u)
-}
+/** Reads a text aloud. */
+export const speak = (text: string, lang = 'en') => void say(text, lang)

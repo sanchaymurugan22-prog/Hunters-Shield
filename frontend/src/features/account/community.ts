@@ -16,6 +16,7 @@ import {
 } from 'firebase/firestore'
 import { useEffect, useState } from 'react'
 import { getFirebase } from '../../lib/firebase'
+import { REPORTED_UPI, UPI_REGISTRY } from '../../lib/sample'
 import { getSession } from '../session/session'
 
 /**
@@ -171,6 +172,45 @@ export async function reportsFor(type: ReportType, value: string): Promise<numbe
   const snap = await getDoc(doc(c.db, 'scamList', key)).catch(() => null)
   return snap?.exists() ? (snap.data().count as number) : 0
 }
+
+/** From this many different people the app calls it a scam, for everyone. Below it: "reported, not confirmed". */
+export const SCAM_FROM = 5
+
+export interface ReportInfo {
+  count: number
+  kind?: ReportKind
+}
+
+/** Reports that ship with the app, so the warning also works for the practice scammers and with no connection. */
+const known = (upi: string) => Math.max(REPORTED_UPI[upi] ?? 0, UPI_REGISTRY[upi]?.reports ?? 0)
+
+/**
+ * How many people reported this receiver, live: when someone else sends a report, everybody's screen changes.
+ * A payment to a mobile number also looks at reports about that number.
+ */
+export function useReports(upiId: string): ReportInfo {
+  const upi = upiId.trim().toLowerCase()
+  const phone = /^\d{10}(?=@)/.exec(upi)?.[0]
+  const keys = upi ? [reportKey('upi', upi), ...(phone ? [reportKey('phone', phone)] : [])] : []
+  const joined = keys.join('|')
+  const [live, setLive] = useState<Record<string, ReportInfo>>({})
+  const mine = useLocal<ListedScam[]>('hs.reports', [])
+  useEffect(() => {
+    const c = cloud()
+    if (!c || !joined) return
+    const stops = joined.split('|').map((key) =>
+      onSnapshot(
+        doc(c.db, 'scamList', key),
+        (snap) => setLive((l) => ({ ...l, [key]: snap.exists() ? { count: snap.data().count as number, kind: snap.data().kind as ReportKind } : { count: 0 } })),
+        () => {},
+      ),
+    )
+    return () => stops.forEach((s) => s())
+  }, [joined])
+  const found = keys.map((key) => (cloud() ? live[key] : mine.find((r) => r.key === key))).filter((x): x is ReportInfo => !!x && x.count > 0)
+  return { count: found.reduce((n, r) => n + r.count, known(upi)), kind: found[0]?.kind ?? (known(upi) && OFFICIAL_NAME.test(upi) ? 'police' : undefined) }
+}
+const OFFICIAL_NAME = /rbi|police|cbi|customs/
 
 // ---------- Evidence fingerprints ----------
 

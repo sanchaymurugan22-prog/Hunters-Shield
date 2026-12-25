@@ -7,7 +7,8 @@ import { cn } from '../../lib/cn'
 import { localeFor } from '../../lib/format'
 import { parseUpiQr, qrDetector } from '../money/qr'
 import { loadMessageModel, readMessage } from '../shield/message'
-import { analyze, withModel, type ScanKind } from './analyze'
+import { reportsFor } from '../account/community'
+import { analyze, withModel, withReports, type ScanKind } from './analyze'
 import { RECENT_CHECKS, rememberScam, SAMPLE_MESSAGE, saveScan, speak } from './scanStore'
 
 const KINDS: { kind: ScanKind; icon: typeof Link2 }[] = [
@@ -40,6 +41,10 @@ export function ScamScannerPage() {
     if (k === 'message') {
       const model = await loadMessageModel()
       if (model) result = withModel(result, readMessage(model, value))
+    }
+    if (k === 'upi' || k === 'phone' || k === 'link') {
+      const reports = await reportsFor(k, value)
+      if (reports) result = withReports(result, reports)
     }
     if (result.verdict === 'scam') rememberScam()
     saveScan(result)

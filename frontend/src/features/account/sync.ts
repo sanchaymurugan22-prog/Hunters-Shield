@@ -1,5 +1,6 @@
 import { getSession, signOut as forgetSession, updateSession } from '../session/session'
 import { getAuthClient, setDemoMode, type AuthUser } from './auth'
+import { lockApp } from '../session/lock'
 import { DEMO_UID, getLedger, openLedger, resetLedger } from './ledger'
 
 /**
@@ -54,6 +55,7 @@ export async function logOut() {
     .catch(() => {})
   setDemoMode(false)
   forgetSession()
+  lockApp()
   resetLedger()
   subscribe()
 }

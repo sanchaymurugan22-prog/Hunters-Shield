@@ -6,6 +6,7 @@ import { Button, Card, PageHeader, Segmented } from '../../components/ui'
 import { cn } from '../../lib/cn'
 import { localeFor, rupees } from '../../lib/format'
 import { MONTHLY, PAY_PATTERN, REPORT, SPENDING } from '../../lib/sample'
+import { speak } from '../../lib/voice'
 import { useIsLaptop } from '../../lib/useMediaQuery'
 
 type Period = keyof typeof REPORT
@@ -157,7 +158,7 @@ function PayPattern() {
 }
 
 export function SafetyReportPage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const laptop = useIsLaptop()
   const [period, setPeriod] = useState<Period>('month')
   const r = REPORT[period]
@@ -168,11 +169,7 @@ export function SafetyReportPage() {
     { key: 'falseAlarms', value: String(r.falseAlarms), tone: '' },
   ]
   const listen = () => {
-    if (!('speechSynthesis' in window)) return
-    const u = new SpeechSynthesisUtterance(t('report.spoken', { checked: r.checked, stopped: r.stopped, saved: r.saved.toLocaleString('en-IN') }))
-    u.lang = 'en-IN'
-    window.speechSynthesis.cancel()
-    window.speechSynthesis.speak(u)
+    void speak(t('report.spoken', { checked: r.checked, stopped: r.stopped, saved: r.saved.toLocaleString('en-IN') }), i18n.resolvedLanguage)
   }
 
   return (

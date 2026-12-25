@@ -1,37 +1,83 @@
-import { CircleCheck, Share2, ShieldCheck } from 'lucide-react'
-import { useState } from 'react'
+import { CircleCheck, Download, Share2, ShieldCheck } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate } from 'react-router'
 import { Button, ButtonLink, Card, StatusHero } from '../../components/ui'
 import { localeFor, rupees } from '../../lib/format'
-import { useAccount } from '../account/useAccount'
+import { bankOf, useAccount } from '../account/useAccount'
 import { readPayment } from './draft'
+import { drawReceipt, type ReceiptText } from './receipt'
 
-/** The receipt. Shows exactly what a bank receipt shows, plus the safety check that was made. */
+const SITE = 'hunters-shield.web.app'
+
+/** The receipt: what a bank receipt shows, the safety check that was made, and a picture of it to share. */
 export function PaySuccessPage() {
   const { t, i18n } = useTranslation()
   const [draft] = useState(readPayment)
-  const account = useAccount()
-  if (!draft?.reference || !draft.at) return <Navigate to="/" replace />
-  const when = new Date(draft.at).toLocaleString(localeFor(i18n.resolvedLanguage ?? 'en'), {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-    timeZone: 'Asia/Kolkata',
-  })
-  const rows = [
-    ['to', draft.upi],
-    ['from', `${account.bank.label} ••${account.last4}`],
-    ['when', when],
-    ['reference', draft.reference],
-    ...(draft.note ? [['note', draft.note]] : []),
-  ]
+  const me = useAccount()
+  const [picture, setPicture] = useState<{ blob: Blob; url: string } | null>(null)
+  const [copied, setCopied] = useState(false)
+  const account = me.accounts.find((a) => a.id === draft?.account) ?? me.accounts[0]
+  const lang = i18n.resolvedLanguage ?? 'en'
+  const from = draft?.app ? `${draft.app.name} · ${draft.app.upi}` : account ? `${bankOf(account.bankCode).name} - ${account.last4}` : ''
+  const name = me.name
+
+  const receipt = useMemo<ReceiptText | null>(() => {
+    if (!draft?.reference || !draft.at) return null
+    const when = new Date(draft.at).toLocaleString(localeFor(lang), { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' })
+    return {
+      brand: t('app.name'),
+      title: t('done.title'),
+      amount: rupees(draft.amount),
+      practice: t('done.practice'),
+      rows: [
+        { label: t('done.row.to'), value: draft.name, small: draft.name === draft.upi ? undefined : draft.upi },
+        { label: t('done.row.when'), value: when },
+        { label: t('done.row.from'), value: name, small: from },
+        { label: t('done.row.reference'), value: draft.reference },
+        ...(draft.note ? [{ label: t('done.row.note'), value: draft.note }] : []),
+      ],
+      checked: t('done.checkedShort'),
+      footer: SITE,
+    }
+  }, [draft, lang, t, name, from])
+
+  useEffect(() => {
+    if (!receipt) return
+    let url: string | null = null
+    let live = true
+    void drawReceipt(receipt)
+      .catch(() => null)
+      .then((blob) => {
+        if (!blob || !live) return
+        url = URL.createObjectURL(blob)
+        setPicture({ blob, url })
+      })
+    return () => {
+      live = false
+      if (url) URL.revokeObjectURL(url)
+    }
+  }, [receipt])
+
+  if (!draft?.reference || !receipt) return <Navigate to="/" replace />
+
+  const fileName = `hunters-shield-${draft.reference}.png`
+  const save = () => {
+    if (!picture) return
+    const a = document.createElement('a')
+    a.href = picture.url
+    a.download = fileName
+    a.click()
+  }
   const share = async () => {
-    const text = t('done.shareText', { amount: rupees(draft.amount), name: draft.name, ref: draft.reference })
-    if (navigator.share) await navigator.share({ title: t('done.title'), text }).catch(() => {})
-    else await navigator.clipboard?.writeText(text).catch(() => {})
+    const text = t('done.shareText', { from: name, amount: rupees(draft.amount), name: draft.name, link: `https://${SITE}` })
+    const files = picture ? [new File([picture.blob], fileName, { type: 'image/png' })] : []
+    if (files.length && navigator.canShare?.({ files })) return void navigator.share({ files, text }).catch(() => {})
+    if (navigator.share) return void navigator.share({ text }).catch(() => {})
+    // A laptop with no share menu: save the picture and copy the message, ready to paste.
+    save()
+    await navigator.clipboard?.writeText(text).catch(() => {})
+    setCopied(true)
   }
 
   return (
@@ -44,20 +90,23 @@ export function PaySuccessPage() {
         <span className="font-money text-[48px] leading-none font-semibold">{rupees(draft.amount)}</span>
         <span className="text-sm opacity-95">{t('done.sentTo', { name: draft.name })}</span>
       </StatusHero>
+      <p className="m-0 rounded-2xl bg-caution-100 px-4 py-3 text-center text-sm font-bold text-caution-700">{t('done.practice')}</p>
       <Card className="flex flex-col">
         <dl className="m-0 flex flex-col">
-          {rows.map(([k, v]) => (
-            <div key={k} className="flex justify-between gap-4 border-b border-line py-3 text-sm last:border-0">
-              <dt className="text-ink-muted">{t(`done.row.${k}`)}</dt>
-              <dd className="m-0 text-right font-semibold break-all">{v}</dd>
+          {receipt.rows.map((row) => (
+            <div key={row.label} className="flex justify-between gap-4 border-b border-line py-3 text-sm last:border-0">
+              <dt className="shrink-0 text-ink-muted">{row.label}</dt>
+              <dd className="m-0 flex flex-col text-right font-semibold break-words">
+                {row.value}
+                {row.small ? <span className="text-[13px] font-normal break-all text-ink-muted">{row.small}</span> : null}
+              </dd>
             </div>
           ))}
         </dl>
         <p className="m-0 mt-2 flex items-center gap-2 rounded-xl bg-safe-100 px-3 py-2.5 text-[13px] font-bold text-safe-700">
-          <ShieldCheck size={16} aria-hidden />
+          <ShieldCheck size={16} aria-hidden className="shrink-0" />
           {t('done.checked', { score: draft.result?.score ?? 0 })}
         </p>
-        {draft.trusted ? <p className="m-0 mt-2 text-[13px] text-ink-muted">{t('done.trusted', { name: draft.name })}</p> : null}
       </Card>
       <div className="grid grid-cols-2 gap-3">
         <Button variant="secondary" size="lg" icon={<Share2 size={18} aria-hidden />} onClick={() => void share()}>
@@ -67,6 +116,23 @@ export function PaySuccessPage() {
           {t('done.done')}
         </ButtonLink>
       </div>
+      {copied ? (
+        <p role="status" className="m-0 text-center text-sm font-semibold text-safe-700">
+          {t('done.copied')}
+        </p>
+      ) : null}
+      {picture ? (
+        <figure className="m-0 flex flex-col gap-3">
+          <figcaption className="flex items-center justify-between text-sm font-bold">
+            {t('done.picture')}
+            <button type="button" onClick={save} className="inline-flex cursor-pointer items-center gap-1.5 border-0 bg-transparent p-2 text-sm font-bold text-blue-600">
+              <Download size={16} aria-hidden />
+              {t('done.save')}
+            </button>
+          </figcaption>
+          <img src={picture.url} alt={t('done.pictureAlt', { amount: rupees(draft.amount), name: draft.name })} className="w-full rounded-3xl shadow-[var(--shadow-card)]" />
+        </figure>
+      ) : null}
     </div>
   )
 }

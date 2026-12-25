@@ -89,9 +89,12 @@ const OFFICIAL = /\b(rbi|safe|police|cbi|customs|court|kyc|refund|care|officer|g
 const AUTHORITY = /(^|[^a-z])(rbi|police|cbi|customs|court|kyc|govt|narcotics|incometax|income tax)([^a-z]|$)/i
 
 /** Reasons that point to a scammer, not just to a payment that is new or bigger than usual. */
-const SCAM_SIGNS = new Set(['reportedUpi', 'reportedCall', 'screenSharing', 'simChanged', 'collectRequest', 'qrMismatch', 'scamMessage', 'newUpiId', 'authorityName'])
+export const SCAM_SIGNS = new Set(['reportedUpi', 'reportedCall', 'screenSharing', 'simChanged', 'collectRequest', 'qrMismatch', 'scamMessage', 'newUpiId', 'authorityName'])
 /** Most money lost to UPI fraud goes in payments above this, so a big one to a new receiver still gets a talk with Guardian. */
 const BIG_PAYMENT = 10_000
+/** Being on a call is the only sign: always asked about, but never called a sure scam. */
+const CALL_ONLY_MAX = 84
+const callOnly = (reasons: ScoreReason[]) => reasons.filter((r) => SCAM_SIGNS.has(r.key)).every((r) => r.key === 'reportedCall')
 const UNUSUAL_ONLY_MAX = 69
 const BIG_UNUSUAL_MAX = 74
 
@@ -114,7 +117,7 @@ export function featuresFor(ctx: PaymentContext): number[] {
     ctx.nightShift ? Number(hour >= 11 && hour < 16) : Number(night),
     Math.min(timesPaid || (findContact(upi)?.timesPaid ?? 0), 20),
     Math.log1p(known?.ageDays ?? (timesPaid ? 900 : 365)),
-    reports,
+    Math.min(reports, 20),
     Number(!!ctx.onUnknownCall),
     Number(!!ctx.screenSharing),
     Number(!!ctx.simRecent),
@@ -222,7 +225,7 @@ export function scorePayment(ctx: PaymentContext): ShieldResult {
   if (!model || ctx.amount <= 0) {
     reasons.sort((a, b) => b.points - a.points)
     const scamSign = reasons.some((r) => SCAM_SIGNS.has(r.key))
-    const score = atLeastAsk(scamSign ? rules : Math.min(rules, ctx.amount >= BIG_PAYMENT ? BIG_UNUSUAL_MAX : UNUSUAL_ONLY_MAX))
+    const score = atLeastAsk(scamSign ? (callOnly(reasons) ? Math.min(rules, CALL_ONLY_MAX) : rules) : Math.min(rules, ctx.amount >= BIG_PAYMENT ? BIG_UNUSUAL_MAX : UNUSUAL_ONLY_MAX))
     return { score, rules, level: levelFromScore(score), reasons, good, scamSign }
   }
   const signals = featuresFor(ctx)
@@ -232,9 +235,10 @@ export function scorePayment(ctx: PaymentContext): ShieldResult {
   // scams, and only a big payment is held for Guardian's questions.
   const scamSign = reasons.some((r) => SCAM_SIGNS.has(r.key))
   if (Math.max(rules, ml.score) >= 90) {
-    if (scamSign) score = Math.max(score, 85)
+    if (scamSign) score = Math.max(score, callOnly(reasons) ? 70 : 85)
     else if (ctx.amount >= BIG_PAYMENT) score = Math.max(score, 70)
   }
+  if (scamSign && callOnly(reasons)) score = Math.min(score, CALL_ONLY_MAX)
   if (!scamSign) score = Math.min(score, ctx.amount >= BIG_PAYMENT ? BIG_UNUSUAL_MAX : UNUSUAL_ONLY_MAX)
   score = atLeastAsk(Math.min(99, Math.max(1, score)))
   // The unusual-behaviour detector may ask one question about a payment to someone new. It never stops one alone.

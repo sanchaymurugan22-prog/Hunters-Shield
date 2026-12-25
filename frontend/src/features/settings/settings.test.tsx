@@ -30,11 +30,11 @@ describe('profile, settings and consoles', () => {
   it('saves smart limits', async () => {
     renderApp('/settings/limits')
     const slider = await screen.findByLabelText('Check payments above')
-    fireEvent.change(slider, { target: { value: '5' } })
+    fireEvent.change(slider, { target: { value: '2' } })
     fireEvent.change(screen.getByLabelText('Add a name or UPI ID'), { target: { value: 'Priya' } })
     fireEvent.click(screen.getByRole('button', { name: 'Add' }))
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
-    expect(getSettings().checkAbove).toBe(10000)
+    expect(getSettings().checkAbove).toBe(2000)
     expect(getSettings().trusted).toContain('Priya')
   })
 

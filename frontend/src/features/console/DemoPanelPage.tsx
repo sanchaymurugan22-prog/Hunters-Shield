@@ -94,14 +94,14 @@ export function DemoPanelPage() {
     const score = Math.min(99, Math.max(1, result.score + (scene === 'sim' ? 22 : 0) - (hardness - 3) * 4))
     const level = score >= 70 ? 'red' : score >= 40 ? 'amber' : 'green'
     const final = { ...result, score, level } as const
-    savePayment({ upi, name: newReceiver ? 'RBI Safe Account' : 'Ravi Kumar', amount, result: final, onCall: onCall || scene === 'arrest', caller: CASE.caller, at: at.toISOString() })
+    savePayment({ upi, name: newReceiver ? 'RBI Safe Account' : 'Ravi Kumar', amount, result: final, onCall: onCall || scene === 'arrest', caller: CASE.caller, at: at.toISOString(), cleared: level === 'green' })
     setLog([
       ...(onCall || scene === 'arrest' ? [{ at: stamp(2), text: 'call.start caller=+91 7XXXX unknown' }] : []),
       ...(scene === 'screen' ? [{ at: stamp(10), text: 'device.screen_share app=QuickSupport' }] : []),
       ...(scene === 'sim' ? [{ at: stamp(10), text: 'device.sim_changed 2h ago' }] : []),
       { at: stamp(31), text: `pay.intent ${rupees(amount)} → ${newReceiver ? 'new receiver' : 'known contact'}` },
       { at: stamp(31), text: `shield.score = ${score} ${level.toUpperCase()}`, level },
-      ...(level === 'red' ? [{ at: stamp(32), text: 'guardian.hold_call ✓' }] : []),
+      ...(level === 'red' ? [{ at: stamp(32), text: 'guardian.cut_call ✓' }] : []),
       ...(familyOnline && level !== 'green' ? [{ at: stamp(33), text: 'family.alert ✓' }] : []),
     ])
     void navigate(level === 'red' ? '/pay/guardian' : level === 'amber' ? '/pay/warning' : '/pay/pin')

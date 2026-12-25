@@ -28,20 +28,31 @@ service cloud.firestore {
         allow read, delete: if isUser(uid);
         allow update: if false;
         allow create: if isUser(uid) && verified() && validPayment()
-          && ((moves() && balanceTakenFor(uid, pid)) || (!moves() && balanceUnchanged(uid)));
+          && ((moves() && !('account' in data()) && balanceTakenFor(uid, pid))
+            || (moves() && 'account' in data() && moreTakenFor(uid, data().account, pid))
+            || (!moves() && !('account' in data()) && balanceUnchanged(uid)));
       }
     }
 
     function validPayment() {
-      return data().keys().hasOnly(['name', 'upi', 'amountPaise', 'at', 'status', 'score', 'label', 'reasons', 'note', 'ref'])
+      return data().keys().hasOnly(['name', 'upi', 'amountPaise', 'at', 'status', 'score', 'label', 'reasons', 'note', 'ref', 'account'])
         && data().keys().hasAll(['name', 'upi', 'amountPaise', 'at', 'status'])
         && shortText(data().name, 80) && shortText(data().upi, 80) && shortText(data().at, 40)
         && data().amountPaise is int && data().amountPaise > 0 && data().amountPaise <= 10000000
         && data().status in ['safe', 'warned', 'stopped']
         && (!('score' in data()) || (data().score is int && data().score >= 0 && data().score <= 100))
+        && (!('account' in data()) || (data().account is string && data().account.matches('^[A-Z]{2,12}$')))
         && (!('note' in data()) || shortText(data().note, 120));
     }
     function moves() { return data().status in ['safe', 'warned']; }
+    // The same check for an account linked later (`account` holds its bank code).
+    function moreTakenFor(uid, bank, pid) {
+      let before = get(/databases/$(database)/documents/accounts/$(uid)/more/$(bank)).data;
+      let after = getAfter(/databases/$(database)/documents/accounts/$(uid)/more/$(bank)).data;
+      return before.balancePaise >= data().amountPaise
+        && after.balancePaise == before.balancePaise - data().amountPaise
+        && after.lastPaymentId == pid;
+    }
     function balanceTakenFor(uid, pid) {
       let before = get(/databases/$(database)/documents/accounts/$(uid)).data;
       let after = getAfter(/databases/$(database)/documents/accounts/$(uid)).data;
@@ -70,7 +81,28 @@ service cloud.firestore {
         && !exists(/databases/$(database)/documents/users/$(uid)/payments/$(data().lastPaymentId))
         && existsAfter(/databases/$(database)/documents/users/$(uid)/payments/$(data().lastPaymentId))
         && getAfter(/databases/$(database)/documents/users/$(uid)/payments/$(data().lastPaymentId)).data.amountPaise
-             == resource.data.balancePaise - data().balancePaise;
+             == resource.data.balancePaise - data().balancePaise
+        && !('account' in getAfter(/databases/$(database)/documents/users/$(uid)/payments/$(data().lastPaymentId)).data);
+
+      // Accounts linked after the first one: one per bank, with the same rules for the money.
+      match /more/{bank} {
+        allow read: if isUser(uid);
+        allow delete: if false;
+        allow create: if isUser(uid) && verified()
+          && bank in ['SBI', 'HDFC', 'ICICI', 'AXIS', 'IB', 'CANARA', 'KOTAK', 'BOB', 'KVB', 'IOB', 'PNB', 'UBI']
+          && exists(/databases/$(database)/documents/accounts/$(uid))
+          && data().keys().hasOnly(['balancePaise', 'bankCode', 'last4', 'upiId', 'createdAt'])
+          && data().balancePaise == 5000000 && data().bankCode == bank
+          && shortText(data().last4, 4) && shortText(data().upiId, 80);
+        allow update: if isUser(uid) && verified()
+          && data().diff(resource.data).affectedKeys().hasOnly(['balancePaise', 'lastPaymentId'])
+          && data().balancePaise < resource.data.balancePaise
+          && !exists(/databases/$(database)/documents/users/$(uid)/payments/$(data().lastPaymentId))
+          && existsAfter(/databases/$(database)/documents/users/$(uid)/payments/$(data().lastPaymentId))
+          && getAfter(/databases/$(database)/documents/users/$(uid)/payments/$(data().lastPaymentId)).data.account == bank
+          && getAfter(/databases/$(database)/documents/users/$(uid)/payments/$(data().lastPaymentId)).data.amountPaise
+               == resource.data.balancePaise - data().balancePaise;
+      }
     }
 
     // ---------- family ----------

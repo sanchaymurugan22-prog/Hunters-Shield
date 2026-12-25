@@ -35,19 +35,40 @@ export interface Profile {
   setupDone: boolean
 }
 
+/** One practice bank account. The first one linked is the main account; its id is always `main`. */
+export interface BankAccount {
+  id: string
+  bankCode: string
+  last4: string
+  upiId: string
+  /** Rupees, with paise as decimals. */
+  balance: number
+}
+
 export interface LedgerState {
   ready: boolean
   uid: string | null
   profile: Profile | null
-  /** Rupees, with paise as decimals. */
+  /** Money in the main account. Rupees, with paise as decimals. */
   balance: number
+  /** Accounts linked after the first one, one per bank. */
+  more: BankAccount[]
   payments: Payment[]
+}
+
+export const MAIN = 'main'
+
+/** Every linked account, the main one first. */
+export function accountsOf(s: LedgerState): BankAccount[] {
+  const p = s.profile
+  if (!p?.bankCode || !p.last4) return s.more
+  return [{ id: MAIN, bankCode: p.bankCode, last4: p.last4, upiId: p.upiId ?? '', balance: s.balance }, ...s.more]
 }
 
 /** Every new practice account starts with this much pretend money. */
 export const STARTING_BALANCE = 50000
 
-const EMPTY: LedgerState = { ready: false, uid: null, profile: null, balance: 0, payments: [] }
+const EMPTY: LedgerState = { ready: false, uid: null, profile: null, balance: 0, more: [], payments: [] }
 let state: LedgerState = EMPTY
 const listeners = new Set<() => void>()
 let stopCloud: Unsubscribe[] = []
@@ -69,7 +90,7 @@ function ensureOpen() {
   const data = readDevice(uid) ?? (uid === DEMO_UID ? demoLedger() : null)
   if (!data) return
   mode = 'device'
-  state = { ready: true, uid, profile: data.profile, balance: data.balance, payments: data.payments }
+  state = { ready: true, uid, profile: data.profile, balance: data.balance, more: data.more ?? [], payments: data.payments }
 }
 
 export function useLedger(): LedgerState {
@@ -96,6 +117,7 @@ const deviceKey = (uid: string) => `hs.ledger.${uid}`
 interface DeviceLedger {
   profile: Profile
   balance: number
+  more?: BankAccount[]
   payments: Payment[]
 }
 
@@ -129,6 +151,7 @@ function demoLedger(): DeviceLedger {
       setupDone: true,
     },
     balance: SAMPLE_BALANCE,
+    more: [{ id: 'HDFC', bankCode: 'HDFC', last4: '8093', upiId: 'meena.8093@hshield', balance: 18400 }],
     payments: [...PAYMENTS],
   }
 }
@@ -146,6 +169,8 @@ interface PaymentDoc {
   reasons?: ScoreReason[]
   note?: string
   ref?: string
+  /** Which linked account paid. Left out for the main account. */
+  account?: string
 }
 
 const fromDoc = (id: string, d: PaymentDoc): Payment => ({
@@ -159,6 +184,8 @@ const fromDoc = (id: string, d: PaymentDoc): Payment => ({
   label: d.label,
   reasons: d.reasons,
   ref: d.ref,
+  note: d.note,
+  account: d.account,
 })
 
 function watchCloud(uid: string) {
@@ -172,6 +199,17 @@ function watchCloud(uid: string) {
       () => emit({ ready: true }),
     ),
     onSnapshot(doc(db, 'accounts', uid), (snap) => emit({ balance: snap.exists() ? (snap.data().balancePaise as number) / 100 : 0 })),
+    onSnapshot(
+      collection(db, 'accounts', uid, 'more'),
+      (snap) =>
+        emit({
+          more: snap.docs.map((d) => {
+            const a = d.data() as { balancePaise: number; bankCode: string; last4: string; upiId: string }
+            return { id: d.id, bankCode: a.bankCode, last4: a.last4, upiId: a.upiId, balance: a.balancePaise / 100 }
+          }),
+        }),
+      () => {},
+    ),
     onSnapshot(query(collection(db, 'users', uid, 'payments'), orderBy('at', 'desc'), limit(200)), (snap) =>
       emit({ payments: snap.docs.map((d) => fromDoc(d.id, d.data() as PaymentDoc)) }),
     ),
@@ -198,12 +236,29 @@ export function openLedger(uid: string | null, how: 'cloud' | 'device', start?: 
         : { profile: { name: start?.name ?? '', email: start?.email ?? '', setupDone: false }, balance: 0, payments: [] }
     writeDevice(uid, data)
   }
-  emit({ ready: true, profile: data.profile, balance: data.balance, payments: data.payments })
+  emit({ ready: true, profile: data.profile, balance: data.balance, more: data.more ?? [], payments: data.payments })
 }
 
 function saveDeviceState() {
   if (!state.uid || !state.profile) return
-  writeDevice(state.uid, { profile: state.profile, balance: state.balance, payments: state.payments })
+  writeDevice(state.uid, { profile: state.profile, balance: state.balance, more: state.more, payments: state.payments })
+}
+
+/** Waits until the signed-in person's profile has arrived (or it is clear that it won't). */
+export function profileLoaded(ms = 8000): Promise<Profile | null> {
+  if (state.ready) return Promise.resolve(state.profile)
+  return new Promise((resolve) => {
+    const finish = () => {
+      clearTimeout(timer)
+      listeners.delete(check)
+      resolve(state.profile)
+    }
+    const check = () => {
+      if (state.ready) finish()
+    }
+    const timer = setTimeout(finish, ms)
+    listeners.add(check)
+  })
 }
 
 /** Save what the person told us during setup. */
@@ -219,10 +274,25 @@ export async function saveProfile(change: Partial<Profile>) {
   if (mode === 'device') saveDeviceState()
 }
 
-/** Link the (practice) bank account and give it its starting balance, once. */
-export async function openAccount(bankCode: string, last4: string, upiId: string) {
+/**
+ * Link a (practice) bank account and give it its starting balance, once.
+ * The first one becomes the main account; more can be added, one per bank. Returns the account's id.
+ */
+export async function openAccount(bankCode: string, last4: string, upiId: string): Promise<string> {
   const uid = state.uid
-  if (!uid) return
+  if (!uid) return MAIN
+  if (state.profile?.bankCode === bankCode) return MAIN
+  if (state.profile?.bankCode) {
+    if (state.more.some((a) => a.id === bankCode)) return bankCode
+    if (mode === 'cloud') {
+      const fb = getFirebase()
+      if (!fb) throw new LedgerError('offline')
+      await setDoc(doc(fb.db, 'accounts', uid, 'more', bankCode), { balancePaise: STARTING_BALANCE * 100, bankCode, last4, upiId, createdAt: serverTimestamp() })
+    }
+    if (!state.more.some((a) => a.id === bankCode)) emit({ more: [...state.more, { id: bankCode, bankCode, last4, upiId, balance: STARTING_BALANCE }] })
+    if (mode === 'device') saveDeviceState()
+    return bankCode
+  }
   if (mode === 'cloud') {
     const fb = getFirebase()
     if (fb) {
@@ -236,6 +306,7 @@ export async function openAccount(bankCode: string, last4: string, upiId: string
     emit({ balance: STARTING_BALANCE })
   }
   await saveProfile({ bankCode, last4, upiId })
+  return MAIN
 }
 
 export interface NewPayment {
@@ -249,6 +320,8 @@ export interface NewPayment {
   note?: string
   ref?: string
   at?: string
+  /** Pay from this linked account (the main one if left out). */
+  account?: string
 }
 
 export class LedgerError extends Error {}
@@ -262,7 +335,9 @@ export async function recordPayment(p: NewPayment): Promise<Payment> {
   if (!uid) throw new LedgerError('signedOut')
   const moves = p.status === 'safe' || p.status === 'warned'
   if (moves && isPaused()) throw new LedgerError('paused')
-  if (moves && p.amount > state.balance) throw new LedgerError('balance')
+  const extra = p.account && p.account !== MAIN ? p.account : undefined
+  const from = extra ? state.more.find((a) => a.id === extra) : { balance: state.balance }
+  if (moves && (!from || p.amount > from.balance)) throw new LedgerError('balance')
   const at = p.at ?? new Date().toISOString()
   const amountPaise = Math.round(p.amount * 100)
   if (mode === 'cloud') {
@@ -276,13 +351,19 @@ export async function recordPayment(p: NewPayment): Promise<Payment> {
     if (p.reasons?.length) data.reasons = p.reasons
     if (p.note) data.note = p.note
     if (p.ref) data.ref = p.ref
+    if (moves && extra) data.account = extra
     batch.set(ref, data)
-    if (moves) batch.update(doc(fb.db, 'accounts', uid), { balancePaise: increment(-amountPaise), lastPaymentId: ref.id })
+    if (moves) batch.update(extra ? doc(fb.db, 'accounts', uid, 'more', extra) : doc(fb.db, 'accounts', uid), { balancePaise: increment(-amountPaise), lastPaymentId: ref.id })
     await batch.commit()
     return fromDoc(ref.id, data)
   }
-  const payment: Payment = { id: `p-${Date.now().toString(36)}`, name: p.name, upi: p.upi, amount: p.amount, at, status: p.status, score: p.score, label: p.label, reasons: p.reasons, ref: p.ref }
-  emit({ payments: [payment, ...state.payments], balance: moves ? Math.round((state.balance - p.amount) * 100) / 100 : state.balance })
+  const payment: Payment = { id: `p-${Date.now().toString(36)}`, name: p.name, upi: p.upi, amount: p.amount, at, status: p.status, score: p.score, label: p.label, reasons: p.reasons, ref: p.ref, note: p.note, account: extra }
+  const after = (balance: number) => Math.round((balance - p.amount) * 100) / 100
+  emit({
+    payments: [payment, ...state.payments],
+    balance: moves && !extra ? after(state.balance) : state.balance,
+    more: moves && extra ? state.more.map((a) => (a.id === extra ? { ...a, balance: after(a.balance) } : a)) : state.more,
+  })
   saveDeviceState()
   return payment
 }
