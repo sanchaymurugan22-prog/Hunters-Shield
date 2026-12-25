@@ -60,7 +60,7 @@ describe('History', () => {
     fireEvent.click(rows[0])
     expect(await screen.findByText('Why it was stopped')).toBeInTheDocument()
     expect(screen.getByText('Long call with an unknown, reported number')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Review and send complaint' })).toHaveAttribute('href', '/recovery/complaint')
+    expect(screen.getByRole('link', { name: 'Review and send complaint' })).toHaveAttribute('href', expect.stringMatching(/^\/recovery\/complaint\?payment=/))
   })
 
   it('explains when a payment cannot be found', async () => {

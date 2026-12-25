@@ -418,7 +418,13 @@
     "scanPay": "Scan & Pay",
     "scanPayBody": "Scan any QR code. We check it before you pay.",
     "people": "People",
-    "noPayments": "No payments yet. Your first one will show here."
+    "noPayments": "No payments yet. Your first one will show here.",
+    "complaint": {
+      "title": "Your complaint is ready",
+      "body": "{{amount}} to {{upi}}. Send it in a few taps.",
+      "later": "Not now",
+      "open": "Open"
+    }
   },
   "payment": {
     "notSent": "Not sent:",
@@ -477,7 +483,10 @@
     },
     "notFound": "We could not find this payment.",
     "backToHistory": "Back to history",
-    "notSentShort": "not sent"
+    "notSentShort": "not sent",
+    "wasScam": "Was this a scam?",
+    "wasScamBody": "We will write the complaint for you. You only check it and send it.",
+    "wasScamGo": "Write my complaint"
   },
   "pay": {
     "title": "Pay",
@@ -762,13 +771,15 @@
     "noteTag": "We want to check what you wrote",
     "everyoneBody": "Even for family. Scammers often use a relative's name, and one question can save your money.",
     "cancelled": "Payment cancelled",
-    "cancelledBody": "No money left your account. {{amount}} is safe. Taking you back to Home.",
+    "cancelledBody": "No money left your account. {{amount}} is safe.",
     "goHome": "Go to Home",
     "seeWhy": "See why, or report it",
     "listeningNow": "Listening… speak now",
     "speakOrType": "Tap the mic to speak, or type your answer",
     "typeOnly": "Type your answer",
-    "callQuestion": "Was the person on that call asking you to pay? Who are they, and why?"
+    "callQuestion": "Was the person on that call asking you to pay? Who are they, and why?",
+    "thenComplaint": "Your complaint is written. Opening it now…",
+    "seeComplaint": "See my complaint"
   },
   "stopped": {
     "title": "Your money is safe, {{name}}",
@@ -1222,7 +1233,8 @@
     "alsoPlaceholder": "Another number, UPI ID or website",
     "sealed": "Your report is sealed, so you can prove when you made it.",
     "notSealed": "Your report is saved in the Evidence Locker. You can seal it there later.",
-    "receipt": "Download the receipt"
+    "receipt": "Download the receipt",
+    "opening": "Your complaint is being written. Opening it now…"
   },
   "family": {
     "subtitle": "Family members who get an alert when a risky payment is stopped.",
@@ -1348,7 +1360,6 @@
     "title": "Your complaint is ready",
     "subtitle": "Read it, change anything you like, then send it yourself.",
     "notSent": "Draft · not sent yet",
-    "sentBadge": "Ready on the portal",
     "heading": "Complaint · National Cyber Crime Reporting Portal",
     "edit": "Edit",
     "doneEditing": "Done",
@@ -1358,7 +1369,9 @@
       "when": "Date and time",
       "amount": "Amount asked",
       "caller": "Caller number",
-      "upi": "Scammer UPI ID"
+      "upi": "Scammer UPI ID",
+      "reported": "Reported number, UPI ID or link",
+      "ref": "UPI reference"
     },
     "typeValue": "Impersonation · \"digital arrest\" call",
     "amountValue": "{{amount}} (stopped, not paid)",
@@ -1368,21 +1381,7 @@
     "evidence_one": "Evidence attached · {{count}} file",
     "evidence_other": "Evidence attached · {{count}} files",
     "sealed": "Each file is sealed with a digital fingerprint.",
-    "sendTo": "Send to",
-    "to": {
-      "portal": "cybercrime.gov.in",
-      "portalSub": "National Cyber Crime Reporting Portal",
-      "bankSub": "To block the scammer's UPI ID",
-      "family": "Copy to {{name}}",
-      "familySub": "Your Family Guardian"
-    },
-    "send": "Send complaint",
     "autoOff": "Nothing is ever sent on its own, so a mistake never becomes a complaint.",
-    "sentTitle": "Complaint copied",
-    "sentBody": "The portal is open in a new tab. Paste the complaint there and attach the files from your Evidence Locker.",
-    "openPortal": "Open cybercrime.gov.in",
-    "bankNote": "{{bank}} gets a letter asking to block the UPI ID",
-    "familyNote": "{{name}} gets a copy so he can help",
     "aiRewrite": "Write it again with AI",
     "aiWriting": "Writing…",
     "aiOff": "The AI writer isn't switched on yet. The draft above is ready to use.",
@@ -1397,7 +1396,46 @@
     "noEvidence": "No evidence files added yet",
     "noneTitle": "No scam to report",
     "noneBody": "No payment has been stopped on this account. If you lost money, pick that payment first.",
-    "nonePick": "Pick a payment"
+    "nonePick": "Pick a payment",
+    "copy": "Copy",
+    "copied": "Copied",
+    "steps": "Send it in a few taps",
+    "call": {
+      "title": "Money lost? Call 1930 first",
+      "body": "The bank can hold the money if you call early."
+    },
+    "portal": {
+      "title": "File it on the government website",
+      "body": "We copy the complaint and open cybercrime.gov.in. Sign in with your mobile number and OTP, then paste it.",
+      "go": "Copy and open the website"
+    },
+    "mail": {
+      "title": "Send it by email",
+      "body": "Your email app opens with everything filled in. You press Send.",
+      "cell": "Cyber cell",
+      "bank": "My bank",
+      "to": "Email address",
+      "find": "Find your state's official address",
+      "go": "Open my email",
+      "need": "Enter a full email address",
+      "test": "Practice account: this is a test address, so no one receives it.",
+      "subject": "Cyber fraud complaint: {{upi}}"
+    },
+    "family": {
+      "title": "Tell {{name}}"
+    },
+    "number": {
+      "title": "Save your complaint number",
+      "body": "The website gives you a number. Save it here to track your complaint.",
+      "label": "Complaint number",
+      "save": "Save number",
+      "saved": "Saved on {{date}}",
+      "track": "Track it on cybercrime.gov.in"
+    },
+    "filed": "Filed",
+    "practice": "Hunter's Shield uses practice money. File a real complaint only for a scam that really happened to you.",
+    "typeReport": "Scam reported by me",
+    "storyReport": "On {{when}} I came across a scam that used {{upi}}. I request action against it."
   },
   "evidence": {
     "title": "Evidence Locker",
@@ -1525,8 +1563,6 @@
     "stepInSub": "Guardian talks to you before you enter your PIN.",
     "holdCalls": "Block and cut scam calls",
     "holdCallsSub": "Works in the Android app: it rejects calls from reported numbers and ends a scam call. A website can't do this.",
-    "autoComplaint": "Send complaints by itself",
-    "autoComplaintSub": "Off: Guardian drafts it and you send it with one tap.",
     "askLevel": "How often should Hunter check with you?",
     "level": {
       "less": "Less",
@@ -1556,7 +1592,9 @@
     "helpQ": "Help and questions",
     "about": "About Hunter's Shield",
     "version": "Version 1.0",
-    "holdCallsApp": "Rejects calls from reported scam numbers before they ring, and ends a scam call when Guardian stops the payment."
+    "holdCallsApp": "Rejects calls from reported scam numbers before they ring, and ends a scam call when Guardian stops the payment.",
+    "openComplaint": "Open the complaint by itself",
+    "openComplaintSub": "After a scam, the written complaint opens. You always press Send yourself."
   },
   "limits": {
     "title": "Smart limits",

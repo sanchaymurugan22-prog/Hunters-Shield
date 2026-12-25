@@ -352,16 +352,18 @@ class ComplaintOut(BaseModel):
 
 
 async def write_complaint(ai: AiModel | None, body: ComplaintIn) -> ComplaintOut:
+    # A report about a scammer has no payment behind it.
+    paid = "was stopped and not paid" if body.stopped else "was paid"
+    money = f"Amount asked: ₹{body.amount:,.0f}. Payment {paid}." if body.amount else "No payment was made."
     facts = (
-        f"Type: {body.kind}. When: {body.when}. Amount asked: ₹{body.amount:,.0f}. "
-        f"Payment {'was stopped and not paid' if body.stopped else 'was paid'}. "
-        f"Caller: [PHONE]. Scammer UPI ID: [UPI_ID]. Notes: {mask(body.notes)}"
+        f"Type: {body.kind}. When: {body.when}. {money} "
+        f"{'Caller: [PHONE]. ' if body.caller else ''}Scammer UPI ID: [UPI_ID]. Notes: {mask(body.notes)}"
     )
     data = await _ask_ai(ai, prompts.COMPLAINT + prompts.in_language(body.language), facts)
     if data and isinstance(data.get("text"), str):
         text = (
             data["text"]
-            .replace("[PHONE]", body.caller or "[PHONE]")
+            .replace("[PHONE]", body.caller or "an unknown number")
             .replace("[UPI_ID]", body.upi or "[UPI_ID]")
         )
         facts_given = f"{facts} {body.caller} {body.upi}"

@@ -7,7 +7,8 @@ import { useSyncExternalStore } from 'react'
 export interface Settings {
   guardian: boolean
   holdCalls: boolean
-  autoComplaint: boolean
+  /** The written complaint opens by itself after a scam is stopped or reported. The person still sends it. */
+  openComplaint: boolean
   askLevel: 'less' | 'balanced' | 'more'
   coolingTime: boolean
   bigText: boolean
@@ -24,7 +25,7 @@ export interface Settings {
 export const DEFAULT_SETTINGS: Settings = {
   guardian: true,
   holdCalls: true,
-  autoComplaint: false,
+  openComplaint: true,
   askLevel: 'balanced',
   coolingTime: true,
   bigText: false,

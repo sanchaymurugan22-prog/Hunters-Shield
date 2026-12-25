@@ -19,10 +19,10 @@ describe('profile, settings and consoles', () => {
 
   it('keeps a changed setting', async () => {
     renderApp('/settings')
-    const auto = await screen.findByRole('switch', { name: /Send complaints by itself/ })
-    expect(auto).not.toBeChecked()
+    const auto = await screen.findByRole('switch', { name: /Open the complaint by itself/ })
+    expect(auto).toBeChecked()
     fireEvent.click(auto)
-    expect(getSettings().autoComplaint).toBe(true)
+    expect(getSettings().openComplaint).toBe(false)
     fireEvent.click(screen.getByRole('tab', { name: 'More' }))
     expect(getSettings().askLevel).toBe('more')
   })

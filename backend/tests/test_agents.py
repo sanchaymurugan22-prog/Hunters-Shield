@@ -113,3 +113,11 @@ def test_rate_limit_stops_floods(client: TestClient, path: str) -> None:
         for _ in range(45)
     ]
     assert 429 in codes
+
+
+async def test_complaint_about_a_reported_scammer_has_no_payment_or_caller_in_it() -> None:
+    ai = FakeAi({"text": "I came across a scam that used [UPI_ID]."})
+    body = service.ComplaintIn(kind="Scam reported by me", when="26 Dec 2026", amount=0, upi="fake.job@ybl")
+    out = await service.write_complaint(ai, body)
+    assert "fake.job@ybl" in out.text
+    assert "₹0" not in ai.prompts[0] and "[PHONE]" not in ai.prompts[0]

@@ -4,6 +4,7 @@ import {
   Bell,
   ChevronRight,
   CircleCheck,
+  FileText,
   Landmark,
   LifeBuoy,
   MessageCircle,
@@ -19,7 +20,7 @@ import {
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
-import { Avatar, ButtonLink, Card, HeroCard } from '../../components/ui'
+import { Avatar, Button, ButtonLink, Card, HeroCard } from '../../components/ui'
 import { cn } from '../../lib/cn'
 import { localeFor, partOfDay, rupees, shortDateTime } from '../../lib/format'
 import { initials } from '../../lib/initials'
@@ -28,6 +29,7 @@ import { DEMO_UID } from '../account/ledger'
 import { useAccount } from '../account/useAccount'
 import { useIsLaptop } from '../../lib/useMediaQuery'
 import { VoiceBar } from '../voice/VoiceBar'
+import { caseId, saveFiling, useFilings, waitingCase } from '../recovery/filing'
 import { usePeople } from './people'
 import { PaymentAmount, PaymentAvatar, PaymentRow, StatusBadge } from './PaymentRow'
 
@@ -105,6 +107,33 @@ function ScanHero({ withActions }: { withActions: boolean }) {
         </div>
       ) : null}
     </HeroCard>
+  )
+}
+
+/** A scam was stopped and its complaint is written, but not filed yet: one card until it is, or until "Not now". */
+function ComplaintWaiting() {
+  const { t } = useTranslation()
+  const { payments, uid } = useAccount()
+  const filed = useFilings(uid)
+  const [now] = useState(() => Date.now())
+  const p = waitingCase(payments, filed, now)
+  if (!p) return null
+  return (
+    <Card as="section" aria-label={t('home.complaint.title')} className="flex flex-wrap items-center gap-3">
+      <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-danger-100 text-danger-600">
+        <FileText size={22} aria-hidden />
+      </span>
+      <span className="flex min-w-[11rem] flex-1 flex-col">
+        <span className="font-extrabold">{t('home.complaint.title')}</span>
+        <span className="text-sm break-words text-ink-muted">{t('home.complaint.body', { amount: rupees(p.amount), upi: p.upi })}</span>
+      </span>
+      <span className="flex gap-2">
+        <Button variant="ghost" onClick={() => saveFiling(uid, caseId({ start: p.at, upi: p.upi }), { later: true })}>
+          {t('home.complaint.later')}
+        </Button>
+        <ButtonLink to={`/recovery/complaint?payment=${p.id}`}>{t('home.complaint.open')}</ButtonLink>
+      </span>
+    </Card>
   )
 }
 
@@ -400,6 +429,7 @@ function PhoneHome() {
         <NotificationsButton />
       </header>
       <ScanHero withActions={false} />
+      <ComplaintWaiting />
       <QuickActions />
       <VoiceBar />
       <SafetySnapshot ring={false} />
@@ -444,6 +474,7 @@ function LaptopHome() {
           {t('home.newPayment')}
         </ButtonLink>
       </header>
+      <ComplaintWaiting />
       <div className="grid grid-cols-[repeat(auto-fit,minmax(380px,1fr))] gap-6">
         <ScanHero withActions />
         <SafetySnapshot ring />

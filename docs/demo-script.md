@@ -11,9 +11,11 @@ Open <https://hunters-shield.web.app> on a laptop (and the same link on a phone,
    *Fake CBI "digital arrest" call*. The score turns red and **Hunter Guardian** takes over: it has the call cut first
    (**Cut the call and check**), then asks who wants the money. Answer by voice or tap the suggested answer. Open **Why this score?** to show what pushed it up. Guardian recognises the scam and the
    payment is cancelled. Show the Live log on the Demo panel: each signal, the score, the call cut.
-4. **After the scam** (60 s). Scam stopped → the complaint is already written (Recovery → Complaint); press
-   *Write it again with AI*. Evidence Locker → add a screenshot, then **Seal on the blockchain**. Copy the check link, open it in
-   a new window and choose the file: genuine. Change one letter in the file and try again: changed.
+4. **After the scam** (60 s). The payment is cancelled and the written complaint opens by itself. Show the copy buttons,
+   “Copy and open the website” (cybercrime.gov.in), the filled email (the demo only writes to a test address), and the
+   place to save the complaint number. The person always presses Send: the app never files by itself.
+   Evidence Locker → add a screenshot, then **Seal on the blockchain**. Copy the check link, open it in a new window and
+   choose the file: genuine. Change one letter in the file and try again: changed.
 5. **Protect others** (40 s). Scam Scanner: add a screenshot of a scam message; it is read on the phone, the tricks
    are highlighted and the message model gives its opinion. Ask Hunter: "Can police arrest me on a video call?" and
    open the official source. Tap the microphone and say "Pay Ravi 500 rupees". Report it: it appears on the **Shared Scam List**, which the Bank Control Room shows live.

@@ -1,11 +1,16 @@
-import { CircleCheck, ImagePlus, ShieldCheck } from 'lucide-react'
-import { useRef, useState, type FormEvent } from 'react'
+import { CircleCheck, FileText, ImagePlus, ShieldCheck } from 'lucide-react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useSearchParams } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { Button, ButtonLink, Card, ChipGroup, PageHeader, Segmented, TextField } from '../../components/ui'
 import { anchorEvidence } from '../../lib/agents'
 import { AlreadyReported, linkScammers, SCAM_FROM, reportScam, saveEvidence, useScamList } from '../account/community'
+import { saveReportCase } from '../recovery/myCase'
 import { fingerprint } from '../recovery/seal'
+import { useSettings } from '../settings/settings'
+
+/** Time to read the thank-you before the written complaint opens. */
+const COMPLAINT_AFTER = 6_000
 
 type Target = 'phone' | 'upi' | 'link' | 'qr' | 'app'
 const KINDS = ['police', 'bank', 'care', 'job', 'other'] as const
@@ -40,6 +45,15 @@ export function ReportScamPage() {
   const shownList = live?.length ? live.map((r) => ({ count: r.count, what: r.shown, target: r.type, kind: r.kind })) : MOST_REPORTED
   const fileRef = useRef<HTMLInputElement>(null)
 
+  // The complaint for this report opens by itself, already written. The person reads it and sends it.
+  const navigate = useNavigate()
+  const { openComplaint } = useSettings()
+  useEffect(() => {
+    if (!sent || !openComplaint) return
+    const timer = setTimeout(() => void navigate('/recovery/complaint?report=1'), COMPLAINT_AFTER)
+    return () => clearTimeout(timer)
+  }, [sent, openComplaint, navigate])
+
   /** Turns the report into a small file and seals its fingerprint, so it can be proved later when it was made. */
   const sealReport = async (reference: string) => {
     const at = new Date().toISOString()
@@ -69,6 +83,7 @@ export function ReportScamPage() {
     try {
       await reportScam(target, value, kind)
       const reference = `HS-${Date.now().toString(36).toUpperCase().slice(-6)}`
+      saveReportCase(value, story)
       setSent(reference)
       if (also.trim()) void linkScammers(value, also).catch(() => {})
       void sealReport(reference)
@@ -97,6 +112,10 @@ export function ReportScamPage() {
                 </a>
               </p>
             ) : null}
+            {openComplaint ? <p className="m-0 text-sm font-semibold">{t('report2.opening')}</p> : null}
+            <ButtonLink to="/recovery/complaint?report=1" icon={<FileText size={18} aria-hidden />}>
+              {t('guardian.seeComplaint')}
+            </ButtonLink>
             <ButtonLink to="/" variant="secondary">
               {t('stopped.home')}
             </ButtonLink>

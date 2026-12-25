@@ -167,8 +167,17 @@ export function PaymentDetailPage() {
             <Card className="flex flex-col gap-3">
               <h2 className="m-0 text-base font-extrabold">{t('payment.complaint')}</h2>
               <p className="m-0 text-sm text-ink-muted">{t('payment.complaintReady')}</p>
-              <ButtonLink to="/recovery/complaint" block>
+              <ButtonLink to={`/recovery/complaint?payment=${payment.id}`} block>
                 {t('payment.reviewComplaint')}
+              </ButtonLink>
+            </Card>
+          ) : null}
+          {payment.status !== 'stopped' ? (
+            <Card className="flex flex-col gap-3">
+              <h2 className="m-0 text-base font-extrabold">{t('payment.wasScam')}</h2>
+              <p className="m-0 text-sm text-ink-muted">{t('payment.wasScamBody')}</p>
+              <ButtonLink to={`/recovery/complaint?payment=${payment.id}`} variant="secondary" block>
+                {t('payment.wasScamGo')}
               </ButtonLink>
             </Card>
           ) : null}

@@ -1,4 +1,4 @@
-import { CircleCheck, Clock, House, ListChecks, Mic, Phone, PhoneOff, ShieldAlert, ShieldCheck, ShieldX, Sparkles, Volume2, VolumeX, X } from 'lucide-react'
+import { CircleCheck, Clock, FileText, House, ListChecks, Mic, Phone, PhoneOff, ShieldAlert, ShieldCheck, ShieldX, Sparkles, Volume2, VolumeX, X } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
@@ -6,6 +6,7 @@ import { Button, Card, StatusHero } from '../../components/ui'
 import { cn } from '../../lib/cn'
 import { rupees } from '../../lib/format'
 import { PAYMENTS } from '../../lib/sample'
+import { useSettings } from '../settings/settings'
 import { useIsLaptop } from '../../lib/useMediaQuery'
 import { alertFamily, SCAM_FROM, useFamily, useReports } from '../account/community'
 import { CASE } from '../family/data'
@@ -40,8 +41,8 @@ const DEMO: PaymentDraft = {
 
 type Step = 'asking' | 'thinking' | 'cleared' | 'cancelled'
 
-/** After a stopped payment the app goes back to Home by itself. */
-const HOME_AFTER = 12_000
+/** After a stopped payment the written complaint (or Home, if that setting is off) opens by itself. */
+const NEXT_AFTER = 12_000
 
 /** A long silence or very fast speech can mean pressure. It only earns one more question: it is never proof. */
 const soundsPushed = (h: Heard) => h.pause > 6 || h.pace > 4.5
@@ -49,7 +50,7 @@ const soundsPushed = (h: Heard) => h.pause > 6 || h.pace > 4.5
 /**
  * Hunter Guardian steps in before the PIN: for every payment of ₹5,000 or more, whoever it goes to, and for any
  * payment with signs of a scam. It opens by itself, speaks, listens, and asks who wants the money and why.
- * A real reason opens the PIN screen. A scam story cancels the payment and goes back to Home.
+ * A real reason opens the PIN screen. A scam story cancels the payment and opens the complaint, already written.
  * On a call, the call has to be cut first, so the caller can't hear the check or tell the person what to say.
  * The conversation runs on the Gemini agent when the backend is reachable, and on the same rules in the
  * app when it is not. Guardian speaks its questions aloud and can listen to the answer.
@@ -58,6 +59,7 @@ export function GuardianPage() {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const laptop = useIsLaptop()
+  const { openComplaint } = useSettings()
   const [draft] = useState(() => {
     const d = readPayment()
     return d?.result && !d.reference && (d.result.level === 'red' || d.check) ? d : DEMO
@@ -302,9 +304,9 @@ export function GuardianPage() {
   }
   useEffect(() => {
     if (step !== 'cancelled') return
-    const timer = setTimeout(() => void navigate('/', { replace: true }), HOME_AFTER)
+    const timer = setTimeout(() => void navigate(openComplaint ? '/recovery/complaint' : '/', { replace: true }), NEXT_AFTER)
     return () => clearTimeout(timer)
-  }, [step, navigate])
+  }, [step, navigate, openComplaint])
   const wasOver = !!draft.onCall && !talking && step !== 'cancelled'
   const left = waitUntil ? Math.max(0, waitUntil - now) : 0
   const mm = `${String(Math.floor(left / 60000)).padStart(2, '0')}:${String(Math.floor((left % 60000) / 1000)).padStart(2, '0')}`
@@ -378,11 +380,14 @@ export function GuardianPage() {
             <ShieldX size={24} aria-hidden />
             {t('guardian.cancelled')}
           </span>
-          <p className="m-0 text-[15px] leading-[22px]">{t('guardian.cancelledBody', { amount: rupees(draft.amount) })}</p>
-          <Button size="lg" block icon={<House size={18} aria-hidden />} onClick={() => void navigate('/', { replace: true })}>
+          <p className="m-0 text-[15px] leading-[22px]">{t('guardian.cancelledBody', { amount: rupees(draft.amount) })} {openComplaint ? t('guardian.thenComplaint') : null}</p>
+          <Button size="lg" block icon={<FileText size={18} aria-hidden />} onClick={() => void navigate('/recovery/complaint', { replace: true })}>
+            {t('guardian.seeComplaint')}
+          </Button>
+          <Button variant="secondary" block icon={<House size={18} aria-hidden />} onClick={() => void navigate('/', { replace: true })}>
             {t('guardian.goHome')}
           </Button>
-          <Button variant="secondary" block onClick={() => void navigate('/pay/stopped', { replace: true })}>
+          <Button variant="ghost" block onClick={() => void navigate('/pay/stopped', { replace: true })}>
             {t('guardian.seeWhy')}
           </Button>
         </div>

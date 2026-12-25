@@ -57,7 +57,7 @@ export function SettingsPage() {
                   if (v) void turnOnCallScreening()
                 }}
               />
-              <Toggle label={t('settings.autoComplaint')} description={t('settings.autoComplaintSub')} checked={s.autoComplaint} onChange={set('autoComplaint')} />
+              <Toggle label={t('settings.openComplaint')} description={t('settings.openComplaintSub')} checked={s.openComplaint} onChange={set('openComplaint')} />
               <div className="flex flex-col gap-2 py-4">
                 <span className="font-bold">{t('settings.askLevel')}</span>
                 <Segmented
