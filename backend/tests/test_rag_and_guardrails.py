@@ -79,6 +79,28 @@ async def test_ask_says_it_does_not_know_instead_of_guessing() -> None:
     assert out.answer is None and out.notice == "not_found" and ai.prompts == []
 
 
+class MeaningAi(ScriptedAi):
+    """Like the real Gemini search: it always finds something, however far off the question is."""
+
+    async def embed(self, texts: list[str]) -> list[list[float]]:
+        return [[1.0, i / 100] for i in range(len(texts))]
+
+
+async def test_an_off_topic_question_gets_an_honest_no_even_when_the_meaning_search_finds_something() -> None:
+    ai = MeaningAi({"found": False, "answer": ""})
+    out = await service.ask_hunter(ai, service.AskIn(question="Who will win the cricket match tomorrow?"))
+    assert ai.prompts and out.answer is None and out.notice == "not_found" and out.sources == []
+
+
+async def test_a_garbled_word_is_asked_again() -> None:
+    ai = ScriptedAi(
+        {"found": True, "answer": "UPI PIN எnEnter செய்யத் தேவையில்லை [1]."},
+        {"found": True, "answer": "பணம் பெற UPI PINஐ உள்ளிடத் தேவையில்லை [1]."},
+    )
+    out = await service.ask_hunter(ai, service.AskIn(question="பணம் பெற UPI PIN போட வேண்டுமா?", language="ta"))
+    assert out.by == "ai" and "PINஐ" in str(out.answer) and len(ai.prompts) == 2
+
+
 # ---------- Guardrails ----------
 
 

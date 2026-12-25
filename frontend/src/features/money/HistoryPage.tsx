@@ -45,7 +45,7 @@ export function HistoryPage() {
   const count = (f: Filter) => payments.filter((p) => f === 'all' || p.status === f).length
 
   const chips = (
-    <div role="tablist" aria-label={t('history.filter')} className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+    <div role="tablist" aria-label={t('history.filter')} className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
       {FILTERS.map((f) => (
         <button
           key={f}

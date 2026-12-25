@@ -279,18 +279,20 @@ async def ask_hunter(ai: AiModel | None, body: AskIn) -> AskOut:
         Source(number=n, title=p.title, publisher=p.publisher, url=p.url) for n, p in enumerate(found, 1)
     ]
     material = "\n".join(f"[{n}] {p.publisher}, {p.title}: {p.text}" for n, p in enumerate(found, 1))
-    data = await _ask_ai(
-        ai,
-        prompts.ASK + prompts.in_language(body.language),
-        f"SOURCES:\n{material}\n\nQuestion: <person>{seen.text}</person>",
-    )
     checks = seen.checks
-    if data and data.get("found") is not False and isinstance(data.get("answer"), str):
+    for _ in range(2):  # one more try when an answer fails a check
+        data = await _ask_ai(
+            ai,
+            prompts.ASK + prompts.in_language(body.language),
+            f"SOURCES:\n{material}\n\nQuestion: <person>{seen.text}</person>",
+        )
+        if not data or data.get("found") is False or not isinstance(data.get("answer"), str):
+            break
         answer = data["answer"][:1200].strip()
         cited = {int(n) for n in re.findall(r"\[(\d)\]", answer)}
         ok, output = guardrails.check_output(answer, allowed_text=material, grounded=True)
         real = bool(cited) and cited <= {s.number for s in sources}
-        checks = [*checks, *output, guardrails.count("cites_source", "passed" if real else "replaced")]
+        checks = [*seen.checks, *output, guardrails.count("cites_source", "passed" if real else "replaced")]
         if ok and real:
             return AskOut(
                 answer=answer,
@@ -299,8 +301,14 @@ async def ask_hunter(ai: AiModel | None, body: AskIn) -> AskOut:
                 notice=notice,
                 checks=checks,
             )
-    # No AI, or its answer failed a check: the official advice itself is the answer.
-    return AskOut(answer=found[0].text, sources=sources[:1], by="guide", notice=notice, checks=checks)
+    # No AI, or its answer failed a check: the official advice itself is the answer. Only the word search
+    # can vouch for it here: the meaning search always finds something, even for a question about cricket.
+    sure = search.word_search(seen.text)
+    if not sure:
+        return AskOut(answer=None, by="rules", notice=notice or "not_found", checks=checks)
+    best = sure[0][0]
+    source = Source(number=1, title=best.title, publisher=best.publisher, url=best.url)
+    return AskOut(answer=best.text, sources=[source], by="guide", notice=notice, checks=checks)
 
 
 # ---------- Complaint writer ----------

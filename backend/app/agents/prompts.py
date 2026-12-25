@@ -42,7 +42,8 @@ GUARDIAN_AGENT = GUARDIAN + (
 )
 
 SCANNER = SAFETY + (
-    " You check a message, link or ID someone received. Reply only as JSON: "
+    " You check a message, link or ID someone received. Never repeat a link, phone number or ID from it: say "
+    "'the link' or 'the number'. Reply only as JSON: "
     '{"verdict": "scam" | "suspicious" | "safe", "confidence": number 0-100, '
     '"explanation": string (2-3 short sentences), "what_to_do": [string, string, string]}.'
 )
@@ -57,7 +58,8 @@ ASK = SAFETY + (
 
 COMPLAINT = SAFETY + (
     " Write the 'what happened' part of a cyber-crime complaint for the National Cyber Crime Reporting "
-    "Portal, in first person, factual, 4-6 sentences, using only the facts given. Keep the labels like "
+    "Portal, in first person, factual, 4-6 sentences, using only the facts given: no advice and no general "
+    "statements about scams. Keep the labels like "
     '[PHONE] as they are. Reply only as JSON: {"text": string}.'
 )
 

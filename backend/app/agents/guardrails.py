@@ -138,6 +138,9 @@ def _numbers(text: str) -> set[str]:
     return {n.replace(",", "").rstrip(".") for n in re.findall(r"\d[\d,]*(?:\.\d+)?", _digits(text))}
 
 
+_GARBLED = re.compile(r"[\u0900-\u0dff][A-Za-z]")
+
+
 def check_output(text: str, allowed_text: str = "", grounded: bool = False) -> tuple[bool, list[Check]]:
     """Runs on the AI's words. False means: do not show them, use the app's own answer.
 
@@ -172,6 +175,12 @@ def check_output(text: str, allowed_text: str = "", grounded: bool = False) -> t
     )
     checks.append(count("false_promise", "replaced" if promise else "passed"))
     ok &= not promise
+
+    # A word that switches from Indian letters to English ones in the middle ("எnEnter") is a slip of the
+    # model. The other way round is normal: "PINஐ", "UPIக்கு".
+    garbled = bool(_GARBLED.search(text))
+    checks.append(count("garbled_text", "replaced" if garbled else "passed"))
+    ok &= not garbled
 
     if grounded:
         without_marks = re.sub(r"\[\d\]", "", text)

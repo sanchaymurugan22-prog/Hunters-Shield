@@ -145,7 +145,7 @@ export function AskHunterPage() {
             <div ref={endRef} />
           </div>
           <div className="flex flex-col gap-3 border-t border-line p-4">
-            <div className="flex gap-2 overflow-x-auto pb-1">
+            <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
               {SUGGESTIONS.map((s) => (
                 <button
                   key={s}
