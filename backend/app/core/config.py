@@ -56,10 +56,20 @@ class Settings(BaseSettings):
     gemini_model: str = "gemini-3.5-flash-lite,gemini-3.1-flash-lite"
     # Bank Control Room / Hunter Engine API keys for partner banks, comma-separated.
     bank_api_keys: Annotated[list[str], NoDecode] = Field(default_factory=list)
-    # Polygon evidence anchoring (step 20): RPC address, contract and a relayer key.
-    polygon_rpc_url: str = "https://rpc-amoy.polygon.technology"
+    # Polygon evidence anchoring: free public addresses of the Amoy test network, tried in this order.
+    polygon_rpc_urls: Annotated[list[str], NoDecode] = Field(
+        default_factory=lambda: [
+            "https://polygon-amoy.drpc.org",
+            "https://polygon-amoy-bor-rpc.publicnode.com",
+            "https://polygon-amoy.api.onfinality.io/public",
+        ]
+    )
+    # Leave empty: the first seal puts our contract on the chain by itself.
     polygon_contract: str | None = None
-    polygon_private_key: SecretStr | None = None
+    # A test-only wallet. Never one that holds real money.
+    polygon_private_key: SecretStr | None = Field(
+        default=None, validation_alias=AliasChoices("POLYGON_WALLET_KEY", "HS_POLYGON_PRIVATE_KEY")
+    )
 
     @model_validator(mode="before")
     @classmethod
@@ -68,6 +78,9 @@ class Settings(BaseSettings):
             raw = data.get("cors_origins")
             if isinstance(raw, str):
                 data["cors_origins"] = [o.strip() for o in raw.split(",") if o.strip()]
+            rpcs = data.get("polygon_rpc_urls")
+            if isinstance(rpcs, str):
+                data["polygon_rpc_urls"] = [u.strip() for u in rpcs.split(",") if u.strip()]
             keys = data.get("bank_api_keys")
             if isinstance(keys, str):
                 data["bank_api_keys"] = [k.strip() for k in keys.split(",") if k.strip()]

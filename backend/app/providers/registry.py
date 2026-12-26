@@ -76,13 +76,15 @@ def _ai(settings: Settings) -> AiModel:
 
 
 def _ledger(settings: Settings) -> EvidenceLedger:
-    if settings.polygon_contract and settings.polygon_private_key:
+    # A wallet key on the server switches Polygon on. Without one, seals go to the practice ledger.
+    if settings.polygon_private_key and settings.polygon_private_key.get_secret_value().strip():
         from app.providers.live.polygon import PolygonEvidenceLedger
 
         return PolygonEvidenceLedger(
-            settings.polygon_rpc_url,
-            settings.polygon_contract,
-            settings.polygon_private_key.get_secret_value(),
+            settings.polygon_rpc_urls,
+            settings.polygon_private_key.get_secret_value().strip(),
+            practice=sandbox.SandboxEvidenceLedger(),
+            contract=settings.polygon_contract,
         )
     if settings.ledger_mode == "live":
         raise _live("ledger")

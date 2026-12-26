@@ -173,6 +173,17 @@ class AnchorReceipt(BaseModel):
     anchored_at: datetime
 
 
+class LedgerStatus(BaseModel):
+    """Where seals go now. A wallet address and a contract address are public by design."""
+
+    network: str
+    ready: bool
+    wallet: str | None = None
+    contract: str | None = None
+    test_pol: float | None = None
+    note: str | None = None
+
+
 class EvidenceLedger(ABC):
     """Live: smart contract on Polygon (Amoy testnet first, then mainnet). Only hashes go on-chain."""
 
@@ -185,6 +196,10 @@ class EvidenceLedger(ABC):
     @abstractmethod
     async def find(self, transaction_hash: str) -> AnchorReceipt | None:
         """Reads a seal back from the ledger, so anyone can check it without trusting this server."""
+
+    async def status(self) -> LedgerStatus:
+        """Which ledger is used, for the setup steps. A practice ledger is always ready."""
+        return LedgerStatus(network="practice-ledger", ready=True)
 
 
 # ---------- AI ----------

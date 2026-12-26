@@ -39,10 +39,14 @@ answer after a sleep can take up to a minute (the rules answer meanwhile).
 Why: without it, evidence fingerprints are sealed on a practice ledger inside the backend. With it,
 anyone can check them on <https://amoy.polygonscan.com>.
 
-1. Make a **new** wallet only for this (for example in MetaMask). Never use a wallet that holds real money.
-2. Get free test POL for it from <https://faucet.polygon.technology> (network: Amoy).
-3. In Render → hunters-shield-api → Environment, set `HS_POLYGON_PRIVATE_KEY` to that wallet's
-   private key. Type it there only.
+1. Make a **new** wallet key only for this. Never use a wallet that holds real money.
+2. In Render, make an Environment Group with one variable, `POLYGON_WALLET_KEY`, set to that key, and
+   link the group to `hunters-shield-api`. Type the key there only, never in a file or a chat.
+3. Open <https://hunters-shield-api.onrender.com/v1/evidence/ledger>. It shows the wallet's public address.
+4. Send free test POL to that address from an Amoy faucet
+   (<https://docs.polygon.technology/tools/gas/matic-faucet>).
+5. The same page then says `"ready": true`. The first seal puts `contracts/EvidenceRegistry.sol` on the
+   chain by itself. If Polygon is busy or the wallet is empty, the app uses the practice ledger and says so.
 
 ## 4. Optional: Android app
 

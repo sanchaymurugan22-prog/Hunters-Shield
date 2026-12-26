@@ -9,11 +9,18 @@ from fastapi import APIRouter, Request
 from pydantic import BaseModel, Field, field_validator
 
 from app.core.ratelimit import RateLimiter
+from app.providers.base import LedgerStatus
 
 router = APIRouter(prefix="/v1/evidence", tags=["evidence"])
 _limit = RateLimiter(limit=10, window_seconds=600)
 _limit_reads = RateLimiter(limit=60, window_seconds=600)
 HASH = re.compile(r"^0x[0-9a-f]{64}$")
+
+
+def _who(request: Request) -> str:
+    return request.headers.get("X-Forwarded-For", "").split(",")[0].strip() or (
+        request.client.host if request.client else "?"
+    )
 
 
 class AnchorIn(BaseModel):
@@ -46,10 +53,7 @@ def merkle_root(hashes: list[str]) -> str:
 
 @router.post("/anchor")
 async def anchor(body: AnchorIn, request: Request) -> AnchorOut:
-    who = request.headers.get("X-Forwarded-For", "").split(",")[0].strip() or (
-        request.client.host if request.client else "?"
-    )
-    _limit.check(who)
+    _limit.check(_who(request))
     receipt = await request.app.state.providers.ledger.anchor(merkle_root(body.hashes))
     explorer = (
         f"https://amoy.polygonscan.com/tx/{receipt.transaction_hash}"
@@ -62,6 +66,14 @@ async def anchor(body: AnchorIn, request: Request) -> AnchorOut:
         network=receipt.network,
         explorer_url=explorer,
     )
+
+
+@router.get("/ledger")
+async def ledger(request: Request) -> LedgerStatus:
+    """Says where seals go now: Polygon or the practice ledger."""
+    _limit_reads.check(_who(request))
+    status: LedgerStatus = await request.app.state.providers.ledger.status()
+    return status
 
 
 class VerifyIn(BaseModel):
@@ -94,10 +106,7 @@ class VerifyOut(BaseModel):
 @router.post("/verify")
 async def verify(body: VerifyIn, request: Request) -> VerifyOut:
     """Public check: works out the seal again and compares it with what the blockchain holds."""
-    _limit_reads.check(
-        request.headers.get("X-Forwarded-For", "").split(",")[0].strip()
-        or (request.client.host if request.client else "?")
-    )
+    _limit_reads.check(_who(request))
     if body.hash not in body.sealed_with:
         return VerifyOut(result="changed")
     receipt = await request.app.state.providers.ledger.find(body.transaction_hash)
