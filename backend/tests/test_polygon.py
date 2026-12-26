@@ -6,7 +6,8 @@ import pytest
 from eth_account import Account
 from fastapi.testclient import TestClient
 
-from app.core.config import Settings
+from app.core.config import Settings, get_settings
+from app.main import create_app
 from app.providers import sandbox
 from app.providers.live.polygon import NETWORK, PolygonEvidenceLedger
 from app.providers.registry import build_providers
@@ -105,8 +106,12 @@ async def test_someone_elses_transaction_is_not_our_seal() -> None:
 @pytest.mark.parametrize("name", ["POLYGON_WALLET_KEY", "HS_POLYGON_PRIVATE_KEY"])
 def test_a_wallet_key_alone_switches_polygon_on(monkeypatch: pytest.MonkeyPatch, name: str) -> None:
     monkeypatch.setenv(name, KEY)
+    get_settings.cache_clear()
     assert isinstance(build_providers(Settings(_env_file=None)).ledger, PolygonEvidenceLedger)  # type: ignore[call-arg]
+    assert TestClient(create_app()).get("/health").json()["providers"]["ledger"] == NETWORK
     monkeypatch.setenv(name, "")
+    get_settings.cache_clear()
+    assert TestClient(create_app()).get("/health").json()["providers"]["ledger"] == "sandbox"
     assert isinstance(build_providers(Settings(_env_file=None)).ledger, sandbox.SandboxEvidenceLedger)  # type: ignore[call-arg]
 
 

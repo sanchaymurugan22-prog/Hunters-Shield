@@ -27,7 +27,7 @@ its built-in rules, so people stay protected, just without AI-written answers.
    - `HS_GEMINI_API_KEY` (or `GEMINI_API_KEY`): your Gemini API key from <https://aistudio.google.com/apikey>.
      Type it only into Render, never into chat, email or the code.
    - `HS_BANK_API_KEYS`: leave empty for now (the demo key `hs_test_demo` works until you add one).
-   - `HS_POLYGON_PRIVATE_KEY`: leave empty unless you do step 3.
+   - `HS_POLYGON_PRIVATE_KEY`: leave empty. Step 3 sets the wallet key in its own group.
 5. Wait for "Live". The address should be `https://hunters-shield-api.onrender.com`.
    If Render gives a different address, tell Claude so the app is pointed at it.
 

@@ -98,6 +98,15 @@ class Settings(BaseSettings):
         return self
 
     @property
+    def polygon_key(self) -> str | None:
+        """The wallet key that switches Polygon on, or None when it is missing or empty."""
+        return (
+            (self.polygon_private_key.get_secret_value().strip() or None)
+            if self.polygon_private_key
+            else None
+        )
+
+    @property
     def provider_modes(self) -> dict[str, ProviderMode]:
         return {
             "payments": self.payments_mode,

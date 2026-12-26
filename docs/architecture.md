@@ -8,7 +8,7 @@
 | Backend API | `backend/` | Python 3.12, FastAPI, Pydantic | Render (staging); India region before launch |
 | Sign-in, database, files | `firebase/` | Firebase Authentication, Cloud Firestore (asia-south1), Cloud Storage | Firebase |
 | ML system | `ML System` folder, next to `Final Product` | Python, NumPy, XGBoost, scikit-learn | Trained offline; the three exported models run in the browser |
-| Blockchain evidence contract | `backend/contracts/` | Solidity, Hardhat | Polygon Amoy (testnet) |
+| Blockchain evidence contract | `backend/contracts/` | Solidity | Polygon Amoy (testnet) |
 | Android app | `frontend/android/` | Capacitor + native call-control and UPI SDKs | Google Play |
 
 ## How one payment is checked

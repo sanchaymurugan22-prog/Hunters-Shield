@@ -29,6 +29,7 @@ ANCHOR_SELECTOR = (
     "0xeecdf927"  # first 4 bytes of keccak("anchor(bytes32)"), see contracts/EvidenceRegistry.sol
 )
 MIN_TIP = 25 * 10**9  # Polygon nodes ignore transactions that pay a smaller tip
+MAX_TIP = 40 * 10**9  # nodes often suggest far more than a quiet test network needs
 
 
 class PolygonError(RuntimeError):
@@ -86,7 +87,7 @@ class PolygonEvidenceLedger(EvidenceLedger):
         call: dict[str, object] = {"from": self.address, "data": data, **({"to": to} if to else {})}
         gas = await self._number("eth_estimateGas", [call])
         nonce = await self._number("eth_getTransactionCount", [self.address, "pending"])
-        tip = max(await self._number("eth_maxPriorityFeePerGas", []), MIN_TIP)
+        tip = min(max(await self._number("eth_maxPriorityFeePerGas", []), MIN_TIP), MAX_TIP)
         block = await self._call("eth_getBlockByNumber", ["latest", False])
         base = int(block["baseFeePerGas"], 16) if isinstance(block, dict) else tip
         signed = self._account.sign_transaction(
