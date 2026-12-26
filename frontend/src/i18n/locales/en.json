@@ -779,7 +779,10 @@
     "typeOnly": "Type your answer",
     "callQuestion": "Was the person on that call asking you to pay? Who are they, and why?",
     "thenComplaint": "Your complaint is written. Opening it now…",
-    "seeComplaint": "See my complaint"
+    "seeComplaint": "See my complaint",
+    "tapSpeak": "Tap and speak your answer",
+    "typeInstead": "Can't speak? Type here",
+    "didntHear": "I didn't hear you. Tap and speak again."
   },
   "stopped": {
     "title": "Your money is safe, {{name}}",

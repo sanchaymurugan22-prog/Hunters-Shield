@@ -9,7 +9,7 @@ Open <https://hunters-shield.web.app> on a laptop (and the same link on a phone,
    why, even for family. Home → **Check balance** shows each bank account after its UPI PIN.
 3. **A scam stopped** (90 s). Open the **Demo Control Panel** (Profile → Demo Control Panel) and press play on
    *Fake CBI "digital arrest" call*. The score turns red and **Hunter Guardian** takes over: it has the call cut first
-   (**Cut the call and check**), then asks who wants the money. Answer by voice or tap the suggested answer. Open **Why this score?** to show what pushed it up. Guardian recognises the scam and the
+   (**Cut the call and check**), then asks who wants the money. Speak your answer into the big microphone (it starts listening by itself), or tap the suggested answer. **Can't speak? Type here** opens typing. Open **Why this score?** to show what pushed it up. Guardian recognises the scam and the
    payment is cancelled. Show the Live log on the Demo panel: each signal, the score, the call cut.
 4. **After the scam** (60 s). The payment is cancelled and the written complaint opens by itself. Show the copy buttons,
    “Copy and open the website” (cybercrime.gov.in), the filled email (the demo only writes to a test address), and the

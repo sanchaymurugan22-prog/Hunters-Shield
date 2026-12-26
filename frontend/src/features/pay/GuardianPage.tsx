@@ -50,6 +50,7 @@ const soundsPushed = (h: Heard) => h.pause > 6 || h.pace > 4.5
 /**
  * Hunter Guardian steps in before the PIN: for every payment of ₹5,000 or more, whoever it goes to, and for any
  * payment with signs of a scam. It opens by itself, speaks, listens, and asks who wants the money and why.
+ * Answering by voice is the main way; typing is there for anyone who can't speak.
  * A real reason opens the PIN screen. A scam story cancels the payment and opens the complaint, already written.
  * On a call, the call has to be cut first, so the caller can't hear the check or tell the person what to say.
  * The conversation runs on the Gemini agent when the backend is reachable, and on the same rules in the
@@ -103,6 +104,9 @@ export function GuardianPage() {
   const voice = useRef(true)
   /** The person started typing: stop taking over with the microphone. */
   const typing = useRef(false)
+  /** Voice is the main way to answer. Typing opens when they ask for it, or after we could not hear them twice. */
+  const [typeMode, setTypeMode] = useState(false)
+  const [unheard, setUnheard] = useState(0)
   const pushed = useRef(false)
   const lang = i18n.resolvedLanguage ?? 'en'
   const family = useFamily()
@@ -142,7 +146,12 @@ export function GuardianPage() {
     const heard = await listenClosely(lang)
     if (!alive.current) return
     setListening(false)
-    if (!heard) return
+    if (!heard) {
+      // Not a real try if they stopped it to type, or a call came in.
+      if (!typing.current && !quiet.current) setUnheard((n) => n + 1)
+      return
+    }
+    setUnheard(0)
     if (soundsPushed(heard)) pushed.current = true
     answerWith.current(heard.text)
   }
@@ -277,9 +286,22 @@ export function GuardianPage() {
   useEffect(() => {
     if (turns.length > first + 1) end.current?.scrollIntoView?.({ block: 'center', behavior: 'smooth' })
   }, [turns.length, step, first])
+  // On a small phone the microphone can sit below the fold: show it when it starts to listen.
+  useEffect(() => {
+    if (listening) end.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' })
+  }, [listening])
 
+  const byVoice = canListen() && !typeMode && !talking && unheard < 2
+  const typeInstead = () => {
+    typing.current = true
+    setTypeMode(true)
+    stopSpeaking()
+    stopListening()
+  }
   const voiceAnswer = () => {
     typing.current = false
+    setTypeMode(false)
+    if (unheard > 1) setUnheard(0)
     stopSpeaking()
     if (listening) return stopListening()
     void hear()
@@ -359,6 +381,24 @@ export function GuardianPage() {
       </div>
     )
 
+  const readAloud = (
+    <button
+      type="button"
+      aria-label={t('guardian.readAloud')}
+      aria-pressed={voiceOn}
+      onClick={() => {
+        voice.current = !voiceOn
+        setVoiceOn(!voiceOn)
+        if (voiceOn) return stopSpeaking()
+        const last = [...turns].reverse().find((x) => x.role === 'guardian')
+        if (last) say(last.text)
+      }}
+      className="flex size-10 cursor-pointer items-center justify-center rounded-xl border-0 bg-white/15 text-white"
+    >
+      {voiceOn ? <Volume2 size={20} aria-hidden /> : <VolumeX size={20} aria-hidden />}
+    </button>
+  )
+
   const conversation = (
     <div className="flex flex-col gap-3" aria-live="polite">
       {turns.map(bubble)}
@@ -403,6 +443,32 @@ export function GuardianPage() {
               {sample}
             </button>
           ) : null}
+          {byVoice ? (
+            <div className="flex flex-col items-center gap-3 rounded-[24px] border border-white/15 bg-white/8 px-4 pt-6 pb-4 text-center">
+              <button
+                type="button"
+                aria-label={t('guardian.speak')}
+                aria-pressed={listening}
+                onClick={voiceAnswer}
+                className={cn(
+                  'press flex size-24 cursor-pointer items-center justify-center rounded-full border-0 text-white shadow-[0_0_0_10px_rgb(255_255_255/0.08)] focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-white',
+                  listening ? 'gap-1.5 bg-danger' : 'bg-brand',
+                )}
+              >
+                {listening ? [14, 28, 20, 32, 16].map((h, n) => <span key={n} aria-hidden className="voice-bar" style={{ height: h, animationDelay: `${n * -170}ms` }} />) : <Mic size={42} aria-hidden />}
+              </button>
+              <span role="status" className="mt-1 text-base font-bold">
+                {t(listening ? 'guardian.listeningNow' : unheard ? 'guardian.didntHear' : 'guardian.tapSpeak')}
+              </span>
+              <div className="flex w-full items-center justify-between gap-3">
+                <button type="button" onClick={typeInstead} className="min-h-11 cursor-pointer border-0 bg-transparent px-1 text-left text-[13px] font-semibold text-[#c7d2fe] underline underline-offset-4">
+                  {t('guardian.typeInstead')}
+                </button>
+                {readAloud}
+              </div>
+            </div>
+          ) : (
+            <>
           <div className="flex items-center gap-2 rounded-2xl border border-white/20 bg-white/8 p-1.5 pl-4">
             <input
               value={answer}
@@ -413,9 +479,10 @@ export function GuardianPage() {
               }}
               aria-label={t('guardian.answerLabel')}
               placeholder={listening ? t('guardian.listening') : t('guardian.answerLabel')}
+              autoFocus={typeMode}
               className="min-w-0 flex-1 border-0 bg-transparent text-[15px] text-white outline-none placeholder:text-white/55"
             />
-            {canListen() ? (
+            {canListen() && !talking ? (
               <button
                 type="button"
                 aria-label={t('guardian.speak')}
@@ -426,25 +493,13 @@ export function GuardianPage() {
                 <Mic size={20} aria-hidden />
               </button>
             ) : null}
-            <button
-              type="button"
-              aria-label={t('guardian.readAloud')}
-              aria-pressed={voiceOn}
-              onClick={() => {
-                voice.current = !voiceOn
-                setVoiceOn(!voiceOn)
-                if (voiceOn) return stopSpeaking()
-                const last = [...turns].reverse().find((x) => x.role === 'guardian')
-                if (last) say(last.text)
-              }}
-              className="flex size-10 cursor-pointer items-center justify-center rounded-xl border-0 bg-white/15 text-white"
-            >
-              {voiceOn ? <Volume2 size={20} aria-hidden /> : <VolumeX size={20} aria-hidden />}
-            </button>
+            {readAloud}
           </div>
           <span className="px-1 text-[13px] text-[#c7d2fe]" role={listening ? 'status' : undefined}>
-            {t(listening ? 'guardian.listeningNow' : canListen() ? 'guardian.speakOrType' : 'guardian.typeOnly')}
+            {t(listening ? 'guardian.listeningNow' : canListen() && !talking ? 'guardian.speakOrType' : 'guardian.typeOnly')}
           </span>
+            </>
+          )}
         </form>
       ) : null}
       <div ref={end} />
