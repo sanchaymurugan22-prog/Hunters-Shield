@@ -1,4 +1,4 @@
-import { CircleCheck, CircleAlert, Delete, Loader2, Mic } from 'lucide-react'
+import { ChevronDown, CircleCheck, CircleAlert, Delete, Loader2, Mic } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
@@ -25,7 +25,7 @@ import { displayName, pinStep, savePayment, type PaymentDraft } from './draft'
 import { guardianRules, isEveryday } from './guardianRules'
 import { NewReceiverDialog } from './NewReceiverDialog'
 import { personalBaseline, scorePayment, type ShieldResult } from './score'
-import { WhyScore } from '../shield/WhyScore'
+import { WhyDetails, WhyScore } from '../shield/WhyScore'
 
 const LEVEL_STYLE = {
   green: { badge: 'safe', ring: 'border-safe-600 text-safe-600' },
@@ -55,18 +55,37 @@ function nextAmount(current: string, key: string) {
 function LiveCheck({ result, amount, compact }: { result: ShieldResult; amount: number; compact: boolean }) {
   const { t } = useTranslation()
   const style = LEVEL_STYLE[result.level]
+  const [open, setOpen] = useState(false)
   if (compact) {
+    const why = [...result.reasons.map((r) => t(`shieldReason.${r.key}`)), ...(result.reasons.length ? [] : result.good.map((g) => t(`shieldGood.${g}`)))]
+    const more = !!amount && (why.length > 2 || (result.ml !== undefined && !!result.factors?.length))
     return (
-      <div className="card flex items-center gap-3 px-4 py-3" aria-live="polite">
-        <span className={cn('font-display flex size-11 shrink-0 items-center justify-center rounded-full border-[3px] text-base font-extrabold', style.ring)}>
-          {amount ? result.score : '–'}
-        </span>
-        <span className="flex min-w-0 flex-col">
-          <span className="text-sm font-bold">{t(`amount.level.${result.level}`)}</span>
-          <span className="truncate text-[13px] text-ink-muted">
-            {(result.reasons.length ? result.reasons.map((r) => t(`shieldReason.${r.key}`)) : result.good.map((g) => t(`shieldGood.${g}`))).slice(0, 3).join(' · ')}
+      <div className="card flex flex-col gap-3 px-4 py-3">
+        <div className="flex items-start gap-3" aria-live="polite">
+          <span className={cn('font-display flex size-11 shrink-0 items-center justify-center rounded-full border-[3px] text-base font-extrabold', style.ring)}>
+            {amount ? result.score : '–'}
           </span>
-        </span>
+          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span className="text-sm font-bold">{t(`amount.level.${result.level}`)}</span>
+            <ul className="m-0 flex list-none flex-col gap-0.5 p-0 text-[13px] leading-[18px] text-ink-muted">
+              {why.slice(0, open ? undefined : 2).map((w) => (
+                <li key={w}>{w}</li>
+              ))}
+            </ul>
+          </span>
+        </div>
+        {more ? (
+          <button
+            type="button"
+            aria-expanded={open}
+            onClick={() => setOpen((v) => !v)}
+            className="-my-1 flex min-h-11 cursor-pointer items-center gap-2 border-0 border-t border-line bg-transparent p-0 text-left text-sm font-bold text-blue-600"
+          >
+            <span className="flex-1">{t('why.title')}</span>
+            <ChevronDown size={18} aria-hidden className={cn('shrink-0 transition', open && 'rotate-180')} />
+          </button>
+        ) : null}
+        {more && open ? <WhyDetails result={result} /> : null}
       </div>
     )
   }
