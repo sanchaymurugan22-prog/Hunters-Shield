@@ -1,10 +1,10 @@
-import { CircleCheck, MessageCircle } from 'lucide-react'
+import { MessageCircle } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { Button, ButtonLink, Card, StatusHero } from '../../components/ui'
 import { rupees, timeOf } from '../../lib/format'
-import { WhyScore } from '../shield/WhyScore'
+import { WhyDetails } from '../shield/WhyScore'
 import { pinStep, readPayment, savePayment } from './draft'
 
 /** Amber: a short, plain warning, then the person decides. Nothing is blocked. */
@@ -31,22 +31,8 @@ export function AmberWarningPage() {
       </StatusHero>
       <Card className="flex flex-col gap-3.5">
         <h2 className="m-0 text-base font-extrabold">{t('amber.why')}</h2>
-        <ol className="m-0 flex list-none flex-col gap-3 p-0">
-          {result.reasons.map((r, i) => (
-            <li key={r.key} className="flex items-start gap-3 text-[15px]">
-              <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-caution-100 text-sm font-extrabold text-caution-700">{i + 1}</span>
-              <span className="pt-0.5">{t(`shieldReason.${r.key}`)}</span>
-            </li>
-          ))}
-          {result.good.includes('noReports') ? (
-            <li className="flex items-start gap-3 text-[15px]">
-              <CircleCheck size={28} aria-hidden className="shrink-0 text-safe-600" />
-              <span className="pt-0.5">{t('amber.noReports')}</span>
-            </li>
-          ) : null}
-        </ol>
+        <WhyDetails result={result} heading={false} />
       </Card>
-      <WhyScore result={result} />
       <div className="flex flex-col gap-3">
         <Button
           size="lg"

@@ -1,66 +1,55 @@
-import { BrainCircuit, ChevronDown } from 'lucide-react'
+import { ChevronDown, CircleAlert, CircleCheck, CircleHelp } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Card } from '../../components/ui'
 import { cn } from '../../lib/cn'
-import { isAndroidApp } from '../../lib/native'
 import type { ShieldResult } from '../pay/score'
+import { whyLines, type WhyLine } from './why'
 
-/** A website can't see calls or screen sharing, so it must not say there is none. The Android app can. */
-const HIDDEN_ON_WEB = new Set<string>(['on_call', 'screen_share'])
+/** Few enough to read before paying. The strongest reasons come first. */
+const MOST = 4
 
-/** The scores of the rules, the scam model and the unusual-payment model, and what pushed the model each way. */
-export function WhyDetails({ result }: { result: ShieldResult }) {
-  const { t } = useTranslation()
-  if (result.ml === undefined || !result.factors?.length) return null
-  const factors = result.factors.filter((f) => f.push > 0 || isAndroidApp() || !HIDDEN_ON_WEB.has(f.signal))
-  const most = Math.max(...factors.map((f) => Math.abs(f.push)))
+function Lines({ title, lines, tone }: { title: string; lines: WhyLine[]; tone: 'good' | 'amber' | 'red' }) {
+  if (!lines.length) return null
+  const Icon = tone === 'good' ? CircleCheck : CircleAlert
+  const colour = tone === 'good' ? 'text-safe-600' : tone === 'red' ? 'text-danger-600' : 'text-caution-600'
   return (
-    <>
-      <dl className="m-0 grid grid-cols-3 gap-3 text-center">
-        {[
-          ['rules', result.rules],
-          ['ml', result.ml],
-          ['unusual', result.unusual],
-        ].map(([k, v]) => (
-          <div key={k} className="flex flex-col-reverse justify-end gap-0.5 rounded-2xl bg-surface-soft px-2 py-3">
-            <dt className="text-xs leading-4 text-ink-muted">{t(`why.${k}`)}</dt>
-            <dd className="font-display m-0 text-xl font-extrabold">{v ?? '–'}</dd>
-          </div>
+    <section className="flex flex-col gap-2.5">
+      <h3 className="m-0 text-sm font-extrabold">{title}</h3>
+      <ul className="m-0 flex list-none flex-col gap-3 p-0" aria-label={title}>
+        {lines.slice(0, MOST).map((l) => (
+          <li key={l.key} className="flex items-start gap-2.5">
+            <Icon size={20} aria-hidden className={cn('mt-0.5 shrink-0', colour)} />
+            <span className="flex min-w-0 flex-col gap-0.5">
+              <span className="text-[15px] leading-[22px] font-semibold">{l.text}</span>
+              {l.note ? <span className="text-[13px] leading-[19px] text-ink-muted">{l.note}</span> : null}
+            </span>
+          </li>
         ))}
-      </dl>
-      <p className="m-0 text-[13px] leading-5 text-ink-muted">{t('why.how', { rules: result.rules, ml: result.ml })}</p>
-      <ul className="m-0 flex list-none flex-col gap-2.5 p-0" aria-label={t('why.signals')}>
-        {factors.map((f) => {
-          const up = f.push > 0
-          return (
-            <li key={f.signal} className="flex flex-col gap-1 text-sm">
-              <span className="flex justify-between gap-3">
-                <span>{t(`why.signal.${f.signal}`)}</span>
-                <span className={cn('shrink-0 font-bold', up ? 'text-danger-600' : 'text-safe-600')}>{t(up ? 'why.up' : 'why.down')}</span>
-              </span>
-              <span aria-hidden className="grid h-2 grid-cols-2">
-                <span className="flex justify-end border-r border-ink-muted/40">
-                  {up ? null : <span className="rounded-l-full bg-safe-600" style={{ width: `${(-f.push / most) * 100}%` }} />}
-                </span>
-                <span className="flex">{up ? <span className="rounded-r-full bg-danger-600" style={{ width: `${(f.push / most) * 100}%` }} /> : null}</span>
-              </span>
-            </li>
-          )
-        })}
       </ul>
-    </>
+    </section>
   )
 }
 
-/**
- * Explainable AI: opens up the Shield Score. Shows what the rules and the ML model each said, and which
- * signals pushed the model towards "scam" or towards "safe".
- */
+/** Explainable AI in plain words: why this payment got this score, using the facts of this payment. */
+export function WhyDetails({ result, heading = true }: { result: ShieldResult; heading?: boolean }) {
+  const { t } = useTranslation()
+  const { careful, good } = whyLines(t, result)
+  const goodList = <Lines key="good" title={t('why.good')} lines={good} tone="good" />
+  const carefulList = <Lines key="careful" title={t(result.level === 'red' ? 'why.warning' : 'why.careful')} lines={careful} tone={result.level === 'red' ? 'red' : 'amber'} />
+  return (
+    <div className="flex flex-col gap-4 text-ink">
+      {heading ? <p className="m-0 text-base leading-6 font-extrabold">{t(`why.head.${result.level}`)}</p> : null}
+      {result.level === 'green' ? [goodList, carefulList] : [carefulList, goodList]}
+      <p className="m-0 rounded-2xl bg-surface-soft px-3.5 py-3 text-[13px] leading-5">{t(`why.end.${result.level}`, { score: result.score })}</p>
+    </div>
+  )
+}
+
+/** The same reasons, closed until the person asks "Why this score?". */
 export function WhyScore({ result, open: startOpen = false, className }: { result: ShieldResult; open?: boolean; className?: string }) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(startOpen)
-  if (result.ml === undefined || !result.factors?.length) return null
   return (
     <Card className={cn('flex flex-col gap-4 text-ink', className)}>
       <button
@@ -69,13 +58,11 @@ export function WhyScore({ result, open: startOpen = false, className }: { resul
         onClick={() => setOpen((v) => !v)}
         className="flex cursor-pointer items-center gap-2.5 border-0 bg-transparent p-0 text-left text-base font-extrabold text-ink"
       >
-        <BrainCircuit size={20} aria-hidden className="shrink-0 text-blue-600" />
+        <CircleHelp size={20} aria-hidden className="shrink-0 text-blue-600" />
         <span className="flex-1">{t('why.title')}</span>
         <ChevronDown size={18} aria-hidden className={cn('shrink-0 text-ink-muted transition', open && 'rotate-180')} />
       </button>
-      {open ? (
-        <WhyDetails result={result} />
-      ) : null}
+      {open ? <WhyDetails result={result} /> : null}
     </Card>
   )
 }

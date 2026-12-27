@@ -60,8 +60,20 @@ export function personalBaseline(ctx: Pick<PaymentContext, 'history' | 'usualAmo
   return { timesPaid, usual: Math.max(usual, 100) }
 }
 
+/** What is known about this payment, so the reasons can use real numbers. */
+export interface PaymentFacts {
+  amount: number
+  /** Missing when we don't know it yet: too few payments and no answer at sign-up. */
+  usual?: number
+  timesPaid: number
+  reports: number
+  ageDays?: number
+}
+
 export interface ShieldResult {
   score: number
+  /** Missing only in a payment saved by an older version of the app. */
+  facts?: PaymentFacts
   /** The ML model's own score, when it was loaded. */
   ml?: number
   level: ShieldLevel
@@ -175,6 +187,14 @@ export function scorePayment(ctx: PaymentContext): ShieldResult {
   const known = UPI_REGISTRY[upi]
   const reports = (known?.reports ?? 0) + (ctx.sharedReports ?? 0)
   const record = known || reports ? { ageDays: known?.ageDays ?? 365, reports } : undefined
+  const sentCount = (ctx.history ?? []).filter((p) => p.status === 'safe' || p.status === 'warned').length
+  const facts: PaymentFacts = {
+    amount: ctx.amount,
+    usual: sentCount >= 5 || ctx.usualAmount ? usual : undefined,
+    timesPaid: timesPaid || (listed?.timesPaid ?? 0),
+    reports,
+    ageDays: known?.ageDays,
+  }
   const reasons: ScoreReason[] = []
   const good: string[] = []
   let base = 2
@@ -226,7 +246,7 @@ export function scorePayment(ctx: PaymentContext): ShieldResult {
     reasons.sort((a, b) => b.points - a.points)
     const scamSign = reasons.some((r) => SCAM_SIGNS.has(r.key))
     const score = atLeastAsk(scamSign ? (callOnly(reasons) ? Math.min(rules, CALL_ONLY_MAX) : rules) : Math.min(rules, ctx.amount >= BIG_PAYMENT ? BIG_UNUSUAL_MAX : UNUSUAL_ONLY_MAX))
-    return { score, rules, level: levelFromScore(score), reasons, good, scamSign }
+    return { score, facts, rules, level: levelFromScore(score), reasons, good, scamSign }
   }
   const signals = featuresFor(ctx)
   const ml = predict(model, signals)
@@ -257,5 +277,5 @@ export function scorePayment(ctx: PaymentContext): ShieldResult {
     .filter((f) => Math.abs(f.push) >= 0.15)
     .sort((a, b) => Math.abs(b.push) - Math.abs(a.push))
     .slice(0, 7)
-  return { score, ml: ml.score, rules, unusual, factors, level: levelFromScore(score), reasons, good, scamSign }
+  return { score, facts, ml: ml.score, rules, unusual, factors, level: levelFromScore(score), reasons, good, scamSign }
 }

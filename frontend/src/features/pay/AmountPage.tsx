@@ -1,4 +1,4 @@
-import { ChevronDown, CircleCheck, CircleAlert, Delete, Loader2, Mic } from 'lucide-react'
+import { ChevronDown, Delete, Loader2, Mic } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
@@ -25,7 +25,8 @@ import { displayName, pinStep, savePayment, type PaymentDraft } from './draft'
 import { guardianRules, isEveryday } from './guardianRules'
 import { NewReceiverDialog } from './NewReceiverDialog'
 import { personalBaseline, scorePayment, type ShieldResult } from './score'
-import { WhyDetails, WhyScore } from '../shield/WhyScore'
+import { WhyDetails } from '../shield/WhyScore'
+import { whyLines } from '../shield/why'
 
 const LEVEL_STYLE = {
   green: { badge: 'safe', ring: 'border-safe-600 text-safe-600' },
@@ -57,8 +58,10 @@ function LiveCheck({ result, amount, compact }: { result: ShieldResult; amount: 
   const style = LEVEL_STYLE[result.level]
   const [open, setOpen] = useState(false)
   if (compact) {
-    const why = [...result.reasons.map((r) => t(`shieldReason.${r.key}`)), ...(result.reasons.length ? [] : result.good.map((g) => t(`shieldGood.${g}`)))]
-    const more = !!amount && (why.length > 2 || (result.ml !== undefined && !!result.factors?.length))
+    const { careful, good } = whyLines(t, result)
+    // The short line under "Looks safe" says what is good, and the one under a warning says what to check.
+    const short = (result.level === 'green' && good.length ? good : careful).slice(0, 2)
+    const more = !!amount && careful.length + good.length > 0
     return (
       <div className="card flex flex-col gap-3 px-4 py-3">
         <div className="flex items-start gap-3" aria-live="polite">
@@ -67,11 +70,13 @@ function LiveCheck({ result, amount, compact }: { result: ShieldResult; amount: 
           </span>
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
             <span className="text-sm font-bold">{t(`amount.level.${result.level}`)}</span>
-            <ul className="m-0 flex list-none flex-col gap-0.5 p-0 text-[13px] leading-[18px] text-ink-muted">
-              {why.slice(0, open ? undefined : 2).map((w) => (
-                <li key={w}>{w}</li>
-              ))}
-            </ul>
+            {more && open ? null : (
+              <ul className="m-0 flex list-none flex-col gap-0.5 p-0 text-[13px] leading-[18px] text-ink-muted">
+                {short.map((l) => (
+                  <li key={l.key}>{l.text}</li>
+                ))}
+              </ul>
+            )}
           </span>
         </div>
         {more ? (
@@ -85,7 +90,7 @@ function LiveCheck({ result, amount, compact }: { result: ShieldResult; amount: 
             <ChevronDown size={18} aria-hidden className={cn('shrink-0 transition', open && 'rotate-180')} />
           </button>
         ) : null}
-        {more && open ? <WhyDetails result={result} /> : null}
+        {more && open ? <WhyDetails result={result} heading={result.level !== 'green'} /> : null}
       </div>
     )
   }
@@ -94,7 +99,6 @@ function LiveCheck({ result, amount, compact }: { result: ShieldResult; amount: 
       <div>
         <h2 className="m-0 text-base font-extrabold">{t('amount.liveTitle')}</h2>
         <p className="m-0 text-[13px] text-ink-muted">{t('amount.liveBody')}</p>
-        {amount && result.ml !== undefined ? <p className="m-0 mt-1 text-xs font-semibold text-blue-600">{t('amount.mlChecked', { ml: result.ml })}</p> : null}
       </div>
       <div className="flex items-center gap-4">
         <span className={cn('flex size-20 shrink-0 flex-col items-center justify-center rounded-full border-[6px]', style.ring)}>
@@ -108,21 +112,7 @@ function LiveCheck({ result, amount, compact }: { result: ShieldResult; amount: 
           <span className="text-[13px] leading-[19px] text-ink-muted">{t(`amount.levelBody.${result.level}`)}</span>
         </div>
       </div>
-      <ul className="m-0 flex list-none flex-col gap-2.5 p-0 text-sm">
-        {result.reasons.map((r) => (
-          <li key={r.key} className="flex items-start gap-2.5">
-            <CircleAlert size={18} aria-hidden className={cn('mt-0.5 shrink-0', result.level === 'red' ? 'text-danger-600' : 'text-caution-600')} />
-            <span className="flex-1">{t(`shieldReason.${r.key}`)}</span>
-            {r.points ? <span className="font-bold text-ink-muted">+{r.points}</span> : null}
-          </li>
-        ))}
-        {result.good.map((g) => (
-          <li key={g} className="flex items-start gap-2.5">
-            <CircleCheck size={18} aria-hidden className="mt-0.5 shrink-0 text-safe-600" />
-            {t(`shieldGood.${g}`)}
-          </li>
-        ))}
-      </ul>
+      {amount ? <WhyDetails result={result} heading={false} /> : null}
       <div className="flex flex-col gap-1.5 rounded-2xl bg-surface-soft p-3.5 text-[13px]">
         <span className="font-bold">{t('amount.coloursTitle')}</span>
         {(['green', 'amber', 'red'] as const).map((l) => (
@@ -473,7 +463,6 @@ export function AmountPage() {
         </Card>
         <div className="flex flex-col gap-6">
           <LiveCheck result={result} amount={amount} compact={false} />
-          {amount ? <WhyScore result={result} /> : null}
         </div>
       </div>
     </div>
