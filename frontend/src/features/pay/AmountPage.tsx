@@ -27,6 +27,7 @@ import { NewReceiverDialog } from './NewReceiverDialog'
 import { personalBaseline, scorePayment, type ShieldResult } from './score'
 import { WhyDetails } from '../shield/WhyScore'
 import { whyLines } from '../shield/why'
+import { useModelReady } from '../shield/ml'
 
 const LEVEL_STYLE = {
   green: { badge: 'safe', ring: 'border-safe-600 text-safe-600' },
@@ -158,6 +159,8 @@ export function AmountPage() {
   useEffect(() => {
     void onCallNow()
   }, [])
+  // Opened straight from a link, the page can be faster than the scam model: score again when it arrives.
+  const modelReady = useModelReady()
   const result = useMemo(
     () =>
       scorePayment({
@@ -175,7 +178,9 @@ export function AmountPage() {
         checkAbove: settings.checkAbove,
         recentScamMessage: scamSeenRecently(now),
       }),
-    [upi, amount, now, name, acct.payments, acct.usualAmount, acct.balance, settings.nightShift, settings.trusted, settings.checkAbove, shared, onCall],
+    // modelReady is here on purpose: the score reads the model itself.
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+    [upi, amount, now, name, acct.payments, acct.usualAmount, acct.balance, settings.nightShift, settings.trusted, settings.checkAbove, shared, onCall, modelReady],
   )
   // Any payment that needs the voice check goes there first: no money moves before it, and it must get its chance to talk.
   const paused = useIsPaused()

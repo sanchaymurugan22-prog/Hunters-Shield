@@ -1,3 +1,5 @@
+import { useSyncExternalStore } from 'react'
+
 /**
  * Runs the Shield model (trained in the ML System folder) right here in the browser, so a
  * payment is judged in milliseconds, even offline, and no payment details leave the phone.
@@ -72,6 +74,20 @@ export function loadModel(url = '/models/shield-model.json'): Promise<Prepared |
     .then((m) => (ready = m ? prepare(m) : null))
     .catch(() => null)
   return loaded
+}
+
+/** True once the model is here, so a score made before that is worked out again. */
+export function useModelReady() {
+  return useSyncExternalStore(
+    (changed) => {
+      let watching = true
+      void loadModel().then(() => watching && changed())
+      return () => {
+        watching = false
+      }
+    },
+    () => ready !== null,
+  )
 }
 
 export function modelIfReady() {
